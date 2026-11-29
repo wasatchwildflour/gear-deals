@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gear Deals</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5c4a'/%3E%3Cpath d='M4 25l8-12 5 7 4-5 7 10z' fill='%23fff'/%3E%3C/svg%3E">
+<title>Gear Deals · Outdoor gear on sale</title>
+<meta name="description" content="Ski, snow and outdoor gear on sale from dozens of shops, updated every morning.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%232f8a6b'/%3E%3Cpath transform='rotate%28-30 20 20%29' d='M14 9.5h15a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H14a2 2 0 0 1-1.5-.7l-6-8.2a2.2 2.2 0 0 1 0-2.6l6-8.2a2 2 0 0 1 1.5-.7z' fill='%23fff'/%3E%3Ccircle cx='11.6' cy='24.3' r='1.9' fill='%232f8a6b'/%3E%3Cpath d='M15.5 26l7-11 7 11z' fill='%232f8a6b'/%3E%3Cpath d='M20.15 18.7l2.35-3.7 2.35 3.7-1.2 1.1-1.15-1.1-1.15 1.1z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root {
   --bg: #f4f3ef; --card: #ffffff; --ink: #1b1d1f; --muted: #686d73; --line: #e2e0da; --soft: #efede8;
@@ -33,11 +34,12 @@ body { margin: 0; background: var(--bg); color: var(--ink);
 button, select, input { font: inherit; }
 
 /* Header */
-.titlebar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.mark { width: 38px; height: 38px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; flex: none; }
-.mark svg { width: 24px; height: 24px; }
-h1 { margin: 0; font-size: 26px; letter-spacing: -0.015em; line-height: 1.1; }
-.tagline { color: var(--muted); font-size: 13.5px; }
+.titlebar { display: flex; align-items: center; gap: 12px; }
+.titlebar > div:last-child { flex: 1; min-width: 0; }
+.mark { width: 48px; height: 48px; flex: none; }
+.mark svg { width: 100%; height: 100%; display: block; }
+h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; line-height: 1.1; }
+.tagline { color: var(--muted); font-size: 14.5px; margin-top: 3px; max-width: 70ch; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0 0; }
 .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); }
 .stat .k { font-size: 12px; color: var(--muted); }
@@ -45,7 +47,10 @@ h1 { margin: 0; font-size: 26px; letter-spacing: -0.015em; line-height: 1.1; }
 .stat .v small { font-size: 12.5px; font-weight: 500; color: var(--muted); margin-left: 4px; }
 .stat .v.deal { color: var(--deal); }
 .sources { margin-top: 10px; font-size: 13px; color: var(--muted); }
-.sources summary { cursor: pointer; width: fit-content; }
+.sources summary { cursor: pointer; width: fit-content; list-style: none; }
+.sources summary::-webkit-details-marker { display: none; }
+.sources summary::after { content: " · Show shops"; color: var(--accent); font-weight: 600; }
+.sources[open] summary::after { content: " · Hide shops"; }
 .sources summary b { color: var(--ink); font-weight: 600; }
 .srclist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .src { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
@@ -164,7 +169,7 @@ footer { margin-top: 44px; color: var(--muted); font-size: 12.5px; line-height: 
 footer code { background: var(--soft); padding: 0 4px; border-radius: 4px; }
 
 @media (max-width: 760px) {
-  h1 { font-size: 22px; } .tagline { font-size: 12.5px; } .mark { width: 34px; height: 34px; }
+  h1 { font-size: 23px; } .tagline { font-size: 13px; } .mark { width: 40px; height: 40px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
   .stat { padding: 8px 12px; } .stat .v { font-size: 19px; } .stat .v small { display: none; }
   /* Phone filters: a compact sticky bar; everything else opens as a panel. */
@@ -212,10 +217,10 @@ footer code { background: var(--soft); padding: 0 4px; border-radius: 4px; }
 <div class="wrap">
   <header>
     <div class="titlebar">
-      <div class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20l7-11 4 6 3-4 6 9z" fill="#fff"/></svg></div>
+      <div class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--accent)"/><path transform="rotate(-30 20 20)" d="M14 9.5h15a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H14a2 2 0 0 1-1.5-.7l-6-8.2a2.2 2.2 0 0 1 0-2.6l6-8.2a2 2 0 0 1 1.5-.7z" fill="#fff"/><circle cx="11.6" cy="24.3" r="1.9" fill="var(--accent)"/><path d="M15.5 26l7-11 7 11z" fill="var(--accent)"/><path d="M20.15 18.7l2.35-3.7 2.35 3.7-1.2 1.1-1.15-1.1-1.15 1.1z" fill="#fff"/></svg></div>
       <div>
         <h1>Gear Deals</h1>
-        <div class="tagline">Ski and outdoor gear on sale, checked daily.</div>
+        <div class="tagline" id="tagline">Ski, snow and outdoor gear on sale from dozens of shops, updated every morning.</div>
       </div>
     </div>
     <div class="stats" id="stats"></div>
@@ -226,7 +231,7 @@ footer code { background: var(--soft); padding: 0 4px; border-radius: 4px; }
   <div class="filters" id="filters">
     <div class="frow fbar">
       <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search name, colour, store…" autocomplete="off"></label>
+        <input id="q" type="search" placeholder="Search gear, brands, colours, shops…" autocomplete="off"></label>
       <div class="seg" id="gender">
         <button data-v="men" type="button">Men</button><button data-v="women" type="button">Women</button><button data-v="unisex" type="button">Unisex</button>
       </div>
@@ -259,9 +264,9 @@ footer code { background: var(--soft); padding: 0 4px; border-radius: 4px; }
   <button class="totop" id="totop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 
   <footer id="foot">
-    Prices and stock come from each store's website at scan time and can change quickly. Always confirm on the product page before buying.
-    "Gore-Tex", "Insulated" and other material tags are read from product names and descriptions, so items with short descriptions may be missing them.<br>
-    Settings live in <code>config.json</code>: the discount threshold and the stores scanned.
+    Prices and stock come from each shop's website when the page was last updated, and sales can end quickly, so check the shop before you buy.
+    Material tags like Gore-Tex and Insulated are read from product descriptions, so a few items may be missing them.
+    Gear Deals isn't connected to any of these shops.
   </footer>
 </div>
 
@@ -494,20 +499,27 @@ function renderHeader(list) {
   const fresh = list.filter(i => i.is_new || i.price_drop).length;
   const saved = list.reduce((s, i) => s + Math.max(0, (i.msrp || 0) - (i.price || 0)), 0);
   $("stats").innerHTML = `
-    <div class="stat"><div class="k">Deals matching</div><div class="v">${list.length.toLocaleString()}</div></div>
-    <div class="stat"><div class="k">Best discount</div><div class="v deal">${best ? best + "%" : "–"}</div></div>
-    <div class="stat"><div class="k">New or price drop</div><div class="v">${fresh.toLocaleString()}</div></div>
-    <div class="stat"><div class="k">Last scan</div><div class="v" title="${esc(g.toLocaleString())}">${esc(ago(g))}<small>${esc(g.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}))}</small></div></div>`;
+    <div class="stat"><div class="k">Deals shown</div><div class="v">${list.length.toLocaleString()}</div></div>
+    <div class="stat"><div class="k">Biggest discount</div><div class="v deal">${best ? best + "% off" : "–"}</div></div>
+    <div class="stat"><div class="k">New or cheaper today</div><div class="v">${fresh.toLocaleString()}</div></div>
+    <div class="stat"><div class="k">Prices checked</div><div class="v" title="${esc(g.toLocaleString())}">${esc(ago(g))}<small>${esc(g.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}))}</small></div></div>`;
 }
 function renderSources() {
-  const bad = DATA.sources.filter(s => !s.ok).length;
-  const items = DATA.sources.map(s => {
-    const parts = [s.count ? `${s.count} deals` : "", s.watching ? `${s.watching} watched` : ""].filter(Boolean).join(", ") || "nothing today";
-    return `<span class="src ${s.ok ? "" : "bad"}">${esc(s.name)} · ${s.ok ? parts : "failed, showing last results"}</span>`;
-  }).join("");
-  $("sources").innerHTML = `<summary><b>${DATA.sources.length} sources</b> ${bad ? `· <span style="color:var(--deal)">${bad} failed</span>` : "· all OK"} · ${DATA.threshold}%+ counts as a great deal</summary><div class="srclist">${items}</div>`;
+  // One chip per shop, with how many deals it has at the great-deal mark (40%+).
+  const shops = new Map();
+  for (const i of DATA.items) {
+    const e = shops.get(i.source) || {n: 0};
+    if (i.discount >= DATA.threshold) e.n++;
+    shops.set(i.source, e);
+  }
+  const bad = DATA.sources.filter(s => !s.ok);
+  const list = [...shops.entries()].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0]));
+  const chips = list.map(([name, e]) => `<span class="src">${esc(name)} · ${e.n ? `${e.n.toLocaleString()} at ${DATA.threshold}%+` : "smaller sales"}</span>`).join("")
+    + bad.map(s => `<span class="src bad">${esc(s.name)} · couldn't be checked, showing earlier prices</span>`).join("");
+  $("tagline").textContent = `Ski, snow and outdoor gear on sale from ${shops.size} shops, updated every morning.`;
+  $("sources").innerHTML = `<summary><b>${shops.size} shops checked</b>${bad.length ? ` · <span style="color:var(--deal)">${bad.length} couldn't be reached</span>` : ""} · ${DATA.threshold}%+ off counts as a great deal</summary><div class="srclist">${chips}</div>`;
   const hrs = (Date.now() - new Date(DATA.generated).getTime()) / 36e5;
-  if (hrs > 12) $("warn").innerHTML = `<div class="warn">These prices are from ${Math.round(hrs) >= 48 ? Math.round(hrs / 24) + " days" : Math.round(hrs) + " hours"} ago, so some deals may be gone.${SHARE ? "" : " The scheduled scan may not be running."}</div>`;
+  if (hrs > 12) $("warn").innerHTML = `<div class="warn">These prices are from ${Math.round(hrs) >= 48 ? Math.round(hrs / 24) + " days" : Math.round(hrs) + " hours"} ago, so some deals may be gone.</div>`;
 }
 
 /* ---------- cards ---------- */
@@ -579,7 +591,7 @@ function render(resetPage = true) {
   LS.set("filters2", st);
   const list = DATA.items.filter(passes).sort(sorters[st.sort]);
   renderHeader(list);
-  $("count").textContent = `${list.length.toLocaleString()} of ${DATA.items.filter(i => i.discount >= (DATA.collect_from ?? T0)).length.toLocaleString()}`;
+  $("count").textContent = `${list.length.toLocaleString()} matching`;
   let empty = "No deals match these filters.";
   if (!list.length) {
     const saved = st.min; st.min = 0;
