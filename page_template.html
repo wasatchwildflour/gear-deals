@@ -243,8 +243,8 @@ footer code { background: var(--soft); padding: 0 4px; border-radius: 4px; }
       <div class="fl" id="brandwrap">Brand <div class="ms" id="brand"></div></div>
       <div class="fl" id="kindwrap">Type <div class="ms" id="kind"></div></div>
       <div class="fl" id="sizewrap">Size <div class="ms" id="size"></div></div>
-      <div class="fl" id="stypewrap">Shoe type <div class="ms" id="stype"></div></div>
       <div class="fl" id="shoewrap">Shoe size <div class="ms" id="shoe"></div></div>
+      <div class="fl" id="stypewrap">Shoe type <div class="ms" id="stype"></div></div>
       <div class="fl" id="matwrap">Material <div class="ms" id="mat"></div></div>
       <label>Min off <select id="min"></select></label>
       <label>Sort
@@ -386,9 +386,8 @@ function qOk(i) {
   return st.q.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ø/g, "o")
            .split(/\s+/).filter(Boolean).every(w => i._text.includes(w));
 }
-// Shoe types narrow the shoes. With Type left on "Everything", picking a shoe type also hides non-shoes;
-// with Type set (e.g. Jackets + Footwear), the other types still show.
-const stypeOk = (i) => any("stype") || (i.kind === "footwear" ? st.stype.includes(i.shoe_type) : !any("kind"));
+// Shoe type only narrows the shoes; clothing and gear still show. (Use Type to show shoes only.)
+const stypeOk = (i) => any("stype") || i.kind !== "footwear" || st.stype.includes(i.shoe_type);
 const baseOk = (i) => tierOk(i) && brandOk(i) && matOk(i) && shoeOk(i) && stypeOk(i) && qOk(i) && genderOk(i) && kindOk(i);
 function passes(i) {
   if (!baseOk(i) || !inSel(i)) return false;

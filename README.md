@@ -20,7 +20,7 @@ Canadian-dollar stores are skipped so prices stay in US dollars.
 ## The page
 - **Filters:** search, Men/Women/Unisex, Brand, Type, Size, Shoe type, Shoe size and Material take any number of ticks
   (none ticked means any). Min off and Sort pick one value. New & price drops is a single checkbox.
-  Size applies to clothing, Shoe size to shoes, and gear with no sizes always shows.
+  Size applies to clothing; Shoe size and Shoe type apply to shoes; gear with no sizes always shows.
 - **Cards** show the brand logo, Men's/Women's, material tags and sizes in stock.
   **CHECK PRICE** marks 75%+ off at a reseller, which is usually a wrong "original price" from the store.
 - **Prices change quickly.** Always check the store's page before buying.
