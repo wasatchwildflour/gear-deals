@@ -1,0 +1,457 @@
+{
+  "min_discount_percent": 40,
+  "collect_from_percent": 20,
+  "default_brand_tier": "S",
+  "brand_tiers": {
+    "S": [
+      "Arc'teryx",
+      "Norrøna",
+      "Mammut",
+      "Patagonia",
+      "Strafe",
+      "Kjus"
+    ],
+    "A": [
+      "Black Diamond",
+      "Mountain Hardwear",
+      "Outdoor Research",
+      "Flylow",
+      "Trew Gear",
+      "Stio",
+      "Helly Hansen",
+      "The North Face",
+      "Rab",
+      "Ortovox",
+      "Dynafit",
+      "Haglöfs",
+      "Peak Performance",
+      "Burton",
+      "Jones"
+    ]
+  },
+  "sizes": {
+    "men": {
+      "pants": [],
+      "pants_preferred": [],
+      "tops": [],
+      "gloves": []
+    },
+    "women": {
+      "pants": [],
+      "pants_preferred": [],
+      "tops": [],
+      "gloves": []
+    }
+  },
+  "watchlist": [],
+  "store_searches": [],
+  "request_delay_seconds": 1.0,
+  "catalog_stores": [
+    {
+      "store": "Sports Basement",
+      "base_url": "https://www.sportsbasement.com",
+      "watch_only": true
+    },
+    {
+      "store": "Ski Essentials",
+      "base_url": "https://skiessentials.com",
+      "watch_only": true
+    },
+    {
+      "store": "Burton",
+      "base_url": "https://www.burton.com",
+      "watch_only": true
+    },
+    {
+      "store": "Glacier Ski Shop",
+      "base_url": "https://www.glacierskishop.com",
+      "watch_only": true
+    },
+    {
+      "store": "Gear Exchange",
+      "base_url": "https://www.gearx.com",
+      "watch_only": true
+    },
+    {
+      "store": "Campmor",
+      "base_url": "https://campmor.com",
+      "watch_only": true
+    },
+    {
+      "store": "EMS",
+      "base_url": "https://www.ems.com",
+      "watch_only": true
+    },
+    {
+      "store": "Outdoor Research",
+      "base_url": "https://www.outdoorresearch.com",
+      "watch_only": true
+    },
+    {
+      "store": "Trew Gear",
+      "base_url": "https://www.trewgear.com",
+      "watch_only": true
+    },
+    {
+      "store": "Strafe",
+      "base_url": "https://www.strafeouterwear.com",
+      "watch_only": true
+    },
+    {
+      "store": "Ascent Outdoors",
+      "base_url": "https://www.ascentoutdoors.com",
+      "watch_only": true
+    },
+    {
+      "store": "Neptune Mountaineering",
+      "base_url": "https://www.neptunemountaineering.com",
+      "watch_only": true
+    },
+    {
+      "store": "Tahoe Mountain Sports",
+      "base_url": "https://www.tahoemountainsports.com",
+      "watch_only": true
+    },
+    {
+      "store": "Mountain High Outfitters",
+      "base_url": "https://www.mountainhighoutfitters.com",
+      "watch_only": true
+    },
+    {
+      "store": "Next Adventure",
+      "base_url": "https://www.nextadventure.net",
+      "watch_only": true
+    },
+    {
+      "store": "Alpine Start",
+      "base_url": "https://alpinestart.com",
+      "watch_only": true
+    },
+    {
+      "store": "Alpenglow Sports",
+      "base_url": "https://www.alpenglowsports.com",
+      "watch_only": true
+    },
+    {
+      "store": "Gravity Coalition",
+      "base_url": "https://www.gravitycoalition.com",
+      "watch_only": true
+    },
+    {
+      "store": "Paragon Sports",
+      "base_url": "https://www.paragonsports.com",
+      "watch_only": true
+    },
+    {
+      "store": "Jones Snowboards",
+      "base_url": "https://www.jonessnowboards.com",
+      "watch_only": true
+    },
+    {
+      "store": "Stio",
+      "base_url": "https://www.stio.com",
+      "watch_only": true
+    },
+    {
+      "store": "Black Diamond",
+      "base_url": "https://www.blackdiamondequipment.com",
+      "watch_only": true
+    },
+    {
+      "store": "Aspen Ski and Board",
+      "base_url": "https://www.aspenskiandboard.com",
+      "watch_only": true
+    },
+    {
+      "store": "Gearhead Outfitters",
+      "base_url": "https://www.gearheadoutfitters.com",
+      "watch_only": true
+    },
+    {
+      "store": "Cripple Creek Backcountry",
+      "base_url": "https://www.cripplecreekbc.com",
+      "watch_only": true
+    },
+    {
+      "store": "Skirack",
+      "base_url": "https://www.skirack.com",
+      "watch_only": true
+    },
+    {
+      "store": "Ski Barn",
+      "base_url": "https://www.skibarn.com",
+      "watch_only": true
+    },
+    {
+      "store": "Jans",
+      "base_url": "https://www.jans.com",
+      "watch_only": true
+    },
+    {
+      "store": "Mountain Man Outdoors",
+      "base_url": "https://www.mountainmanoutdoors.com",
+      "watch_only": true
+    },
+    {
+      "store": "Proozy",
+      "base_url": "https://www.proozy.com",
+      "watch_only": true
+    },
+    {
+      "store": "Outdoor Play",
+      "base_url": "https://www.outdoorplay.com",
+      "watch_only": true
+    },
+    {
+      "store": "Lowa",
+      "base_url": "https://www.lowaboots.com",
+      "watch_only": true,
+      "footwear_only": true
+    },
+    {
+      "store": "Altra",
+      "base_url": "https://www.altrarunning.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "default_shoe_type": "Running"
+    },
+    {
+      "store": "Xero Shoes",
+      "base_url": "https://xeroshoes.com",
+      "watch_only": true,
+      "footwear_only": true
+    },
+    {
+      "store": "Oboz",
+      "base_url": "https://www.obozfootwear.com",
+      "watch_only": true,
+      "footwear_only": true
+    },
+    {
+      "store": "Lems",
+      "base_url": "https://lemsshoes.com",
+      "watch_only": true,
+      "footwear_only": true
+    },
+    {
+      "store": "KEEN",
+      "base_url": "https://www.keenfootwear.com",
+      "watch_only": true,
+      "footwear_only": true
+    },
+    {
+      "store": "Runners Plus",
+      "base_url": "https://www.runnersplus.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "default_shoe_type": "Running"
+    },
+    {
+      "store": "Portland Running Company",
+      "base_url": "https://www.portlandrunningcompany.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "default_shoe_type": "Running"
+    },
+    {
+      "store": "XTRATUF",
+      "base_url": "https://www.xtratuf.com",
+      "watch_only": true,
+      "footwear_only": true
+    },
+    {
+      "store": "Appalachian Outfitters",
+      "base_url": "https://www.appalachianoutfitters.com",
+      "watch_only": true
+    }
+  ],
+  "community_feeds": {
+    "enabled": true,
+    "max_age_days": 21,
+    "exclude": [
+      "\bused\b",
+      "gift card",
+      "membership for"
+    ],
+    "queries": [
+      {
+        "q": "arcteryx",
+        "must": [
+          "arc.?teryx"
+        ]
+      },
+      {
+        "q": "patagonia",
+        "must": [
+          "patagonia"
+        ]
+      },
+      {
+        "q": "norrona",
+        "must": [
+          "norr(o|ø)na"
+        ]
+      },
+      {
+        "q": "mammut",
+        "must": [
+          "mammut"
+        ]
+      },
+      {
+        "q": "strafe",
+        "must": [
+          "strafe"
+        ]
+      },
+      {
+        "q": "kjus",
+        "must": [
+          "kjus"
+        ]
+      },
+      {
+        "q": "insulated gore-tex pant",
+        "must": [
+          "insulated",
+          "gore",
+          "pant|bib"
+        ]
+      },
+      {
+        "q": "gore-tex ski pant",
+        "must": [
+          "gore",
+          "pant|bib"
+        ]
+      },
+      {
+        "q": "gore-tex bib",
+        "must": [
+          "gore",
+          "bib"
+        ]
+      },
+      {
+        "q": "the north face",
+        "must": [
+          "north face"
+        ]
+      },
+      {
+        "q": "helly hansen",
+        "must": [
+          "helly"
+        ]
+      },
+      {
+        "q": "black diamond",
+        "must": [
+          "black diamond"
+        ]
+      },
+      {
+        "q": "outdoor research",
+        "must": [
+          "outdoor research"
+        ]
+      },
+      {
+        "q": "mountain hardwear",
+        "must": [
+          "mountain hardwear"
+        ]
+      },
+      {
+        "q": "rab jacket",
+        "must": [
+          "\brab\b"
+        ]
+      },
+      {
+        "q": "stio",
+        "must": [
+          "stio"
+        ]
+      },
+      {
+        "q": "flylow",
+        "must": [
+          "flylow"
+        ]
+      },
+      {
+        "q": "ski pants",
+        "must": [
+          "ski|snow",
+          "pant|bib"
+        ]
+      },
+      {
+        "q": "snow pants",
+        "must": [
+          "snow|ski",
+          "pant|bib"
+        ]
+      },
+      {
+        "q": "ski jacket",
+        "must": [
+          "ski|snow",
+          "jacket|shell|parka"
+        ]
+      },
+      {
+        "q": "gore-tex jacket",
+        "must": [
+          "gore",
+          "jacket|shell|parka"
+        ]
+      }
+    ]
+  },
+  "footwear_brands": [
+    "Salomon",
+    "Lowa",
+    "La Sportiva",
+    "Scarpa",
+    "Hoka",
+    "Altra",
+    "Brooks",
+    "On",
+    "Merrell",
+    "Keen",
+    "Oboz",
+    "Danner",
+    "Sorel",
+    "Kamik",
+    "Baffin",
+    "Vasque",
+    "Topo Athletic",
+    "Norda",
+    "Saucony",
+    "Asics",
+    "New Balance",
+    "Xero Shoes",
+    "Lems",
+    "Teva",
+    "Chaco",
+    "Olukai",
+    "Xtratuf",
+    "Bogs",
+    "Blundstone",
+    "Kahtoola",
+    "Icebug",
+    "Inov-8",
+    "Tecnica",
+    "Mammut",
+    "Arc'teryx",
+    "The North Face",
+    "Adidas Terrex",
+    "Columbia",
+    "Danner",
+    "Ahnu",
+    "Vivobarefoot",
+    "Astral"
+  ]
+}

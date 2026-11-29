@@ -1,0 +1,36 @@
+"""Fetch each brand's logo icon once into logos/ (run again after adding brands)."""
+import json, os, re, urllib.request, urllib.error
+
+DOMAINS = {
+    "arcteryx": "arcteryx.com", "norrona": "norrona.com", "mammut": "mammut.com", "patagonia": "patagonia.com",
+    "strafe": "strafeouterwear.com", "kjus": "kjus.com", "blackdiamond": "blackdiamondequipment.com",
+    "mountainhardwear": "mountainhardwear.com", "outdoorresearch": "outdoorresearch.com", "flylow": "flylowgear.com",
+    "trewgear": "trewgear.com", "stio": "stio.com", "hellyhansen": "hellyhansen.com", "thenorthface": "thenorthface.com",
+    "rab": "rab.equipment", "ortovox": "ortovox.com", "dynafit": "dynafit.com", "haglofs": "haglofs.com",
+    "peakperformance": "peakperformance.com", "burton": "burton.com", "jones": "jonessnowboards.com",
+    "quiksilver": "quiksilver.com", "686": "686.com", "obermeyer": "obermeyer.com", "kuhl": "kuhl.com",
+    "marmot": "marmot.com", "rossignol": "rossignol.com", "spyder": "spyder.com",
+}
+# Material / technology logos, saved to logos/tech/ and shown on the material tags.
+TECH = {"goretex": "gore-tex.com", "primaloft": "primaloft.com", "recco": "recco.com", "polartec": "polartec.com"}
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "logos")
+os.makedirs(OUT, exist_ok=True)
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return r.status, r.headers.get("Content-Type", ""), r.read()
+
+os.makedirs(os.path.join(OUT, "tech"), exist_ok=True)
+jobs = [(k, d, os.path.join(OUT, k + ".png")) for k, d in DOMAINS.items()]
+jobs += [(k, d, os.path.join(OUT, "tech", k + ".png")) for k, d in TECH.items()]
+for key, dom, dest in jobs:
+    try:
+        status, ctype, data = get(f"https://www.google.com/s2/favicons?domain={dom}&sz=128")
+    except urllib.error.HTTPError as e:
+        print(f"{key:18} no icon ({e.code})"); continue
+    except Exception as e:
+        print(f"{key:18} failed: {e}"); continue
+    open(dest, "wb").write(data)
+    print(f"{key:18} {len(data):6} bytes {ctype}")
