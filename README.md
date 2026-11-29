@@ -13,14 +13,13 @@ GitHub runs the scan once a day and publishes the page with GitHub Pages. To sca
   Paragon Sports, Gearhead Outfitters, Proozy, Outdoor Play, Stio, Black Diamond and Jones.
 - **Shoe stores** (`"footwear_only": true`): Lowa, Altra, Xero Shoes, Oboz, Lems, KEEN, Runners Plus,
   Portland Running Company and XTRATUF. Only their shoes are kept, from every brand.
-- **Slickdeals** (`community_feeds`): public RSS search feeds from the last 21 days. These are deals people posted,
-  so they cover stores that can't be scanned (REI, Amazon, Sierra, Backcountry…).
 
 Stores that block automated checks are left out on purpose; the scanner doesn't try to get around bot protection.
 Canadian-dollar stores are skipped so prices stay in US dollars.
 
 ## The page
-- **Filters:** search, Men/Women, Brand, Type, Size, Shoe type, Shoe size, Material, Min off, Sort, and New & price drops.
+- **Filters:** search, Men/Women/Unisex, Brand, Type, Size, Shoe type, Shoe size and Material take any number of ticks
+  (none ticked means any). Min off and Sort pick one value. New & price drops is a single checkbox.
   Size applies to clothing, Shoe size to shoes, and gear with no sizes always shows.
 - **Cards** show the brand logo, Men's/Women's, material tags and sizes in stock.
   **CHECK PRICE** marks 75%+ off at a reseller, which is usually a wrong "original price" from the store.
@@ -29,7 +28,7 @@ Canadian-dollar stores are skipped so prices stay in US dollars.
 ## Settings (`config.json`)
 - `min_discount_percent`: what counts as a great deal (40); `collect_from_percent`: the lowest discount kept (20).
 - `brand_tiers`: brands that `watch_only` stores collect. `footwear_brands`: shoe brands those stores also collect.
-- `catalog_stores`: Shopify stores to read. `community_feeds`: Slickdeals searches.
+- `catalog_stores`: Shopify stores to read. `community_feeds` (Slickdeals posts) is turned off.
 
 ## Run it yourself
 Python 3.10+ with no extra packages:

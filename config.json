@@ -266,7 +266,7 @@
     }
   ],
   "community_feeds": {
-    "enabled": true,
+    "enabled": false,
     "max_age_days": 21,
     "exclude": [
       "\bused\b",
