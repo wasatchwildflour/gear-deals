@@ -26,7 +26,7 @@
       "Haglöfs",
       "Peak Performance",
       "Burton",
-      "Jones"
+      "Marmot"
     ]
   },
   "sizes": {
@@ -140,11 +140,6 @@
     {
       "store": "Paragon Sports",
       "base_url": "https://www.paragonsports.com",
-      "watch_only": true
-    },
-    {
-      "store": "Jones Snowboards",
-      "base_url": "https://www.jonessnowboards.com",
       "watch_only": true
     },
     {
@@ -453,5 +448,8 @@
     "Ahnu",
     "Vivobarefoot",
     "Astral"
+  ],
+  "exclude_brands": [
+    "Jones"
   ]
 }

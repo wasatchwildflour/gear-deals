@@ -771,7 +771,13 @@ def main():
     # Shoe stores keep only shoes (every brand); other watch-only stores also keep footwear brands' shoes.
     shoe_brands = {brand_key(b) for b in cfg.get("footwear_brands", [])}
 
+    # Brands left out entirely (config "exclude_brands"), matched on the start of the brand name:
+    # "Jones" drops Jones, Jones Snowboards and Jones New York.
+    excluded = [brand_key(b) for b in cfg.get("exclude_brands", [])]
+
     def keep(i):
+        if any(brand_key(i.get("brand", "")).startswith(x) for x in excluded):
+            return False
         if i["watch"]:
             return True
         if i["discount"] < collect - 0.01:

@@ -10,7 +10,7 @@ GitHub runs the scan once a day and publishes the page with GitHub Pages. To sca
 - **evo**: all Arc'teryx.
 - **Other stores** (`catalog_stores` in `config.json`): Shopify stores whose public catalogs are read, such as Sports Basement,
   Ski Essentials, Strafe, Burton, Gear Exchange, Ascent Outdoors, Neptune Mountaineering, Alpenglow Sports, Skirack, Jans,
-  Paragon Sports, Gearhead Outfitters, Proozy, Outdoor Play, Stio, Black Diamond and Jones.
+  Paragon Sports, Gearhead Outfitters, Proozy, Outdoor Play, Stio and Black Diamond.
 - **Shoe stores** (`"footwear_only": true`): Lowa, Altra, Xero Shoes, Oboz, Lems, KEEN, Runners Plus,
   Portland Running Company and XTRATUF. Only their shoes are kept, from every brand.
 
@@ -28,6 +28,7 @@ Canadian-dollar stores are skipped so prices stay in US dollars.
 ## Settings (`config.json`)
 - `min_discount_percent`: what counts as a great deal (40); `collect_from_percent`: the lowest discount kept (20).
 - `brand_tiers`: brands that `watch_only` stores collect. `footwear_brands`: shoe brands those stores also collect.
+- `exclude_brands`: brands left out everywhere (now Jones, which also drops Jones New York).
 - `catalog_stores`: Shopify stores to read. `community_feeds` (Slickdeals posts) is turned off.
 
 ## Run it yourself
