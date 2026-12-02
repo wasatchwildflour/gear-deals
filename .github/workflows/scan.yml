@@ -2,12 +2,8 @@ name: Scan deals
 
 on:
   schedule:
-    - cron: "0 13 * * *"   # every day at 13:00 UTC (6 AM Mountain Standard Time)
-    - cron: "17 */2 * * *" # Cyber Monday: every 2 hours, only until SALE_END below
+    - cron: "0 15 * * *"   # every day at 15:00 UTC = 8 AM Mountain Standard Time (9 AM during daylight time)
   workflow_dispatch:        # the "Run workflow" button on the Actions tab
-
-env:
-  SALE_END: "2026-12-01T07:30:00Z"   # the 2-hour runs stop doing anything after this
 
 permissions:
   contents: read
@@ -19,24 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Decides whether this run scans: the 2-hour schedule is skipped once the sale window is over.
-  gate:
-    runs-on: ubuntu-latest
-    outputs:
-      run: ${{ steps.check.outputs.run }}
-    steps:
-      - id: check
-        run: |
-          if [ "${{ github.event.schedule }}" = "17 */2 * * *" ] && [ "$(date -u +%s)" -gt "$(date -u -d "$SALE_END" +%s)" ]; then
-            echo "Sale window is over; skipping this 2-hour run."
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          fi
-
   scan:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
