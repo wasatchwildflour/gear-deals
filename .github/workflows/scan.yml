@@ -50,6 +50,7 @@ jobs:
         run: |
           mkdir -p site
           cp deals.html site/index.html
+          cp apple-touch-icon.png site/
 
       - uses: actions/upload-pages-artifact@v3
         with:
