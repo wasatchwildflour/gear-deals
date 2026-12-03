@@ -2,8 +2,12 @@ name: Scan deals
 
 on:
   schedule:
-    - cron: "0 15 * * *"   # every day at 15:00 UTC = 8 AM Mountain Standard Time (9 AM during daylight time)
-  workflow_dispatch:        # the "Run workflow" button on the Actions tab
+    # GitHub often delays or drops scheduled runs at the top of the hour, so use odd minutes,
+    # with backups that only scan if the site hasn't been updated in the last 6 hours.
+    - cron: "7 15 * * *"    # 8:07 AM Mountain Standard Time (9:07 AM during daylight time)
+    - cron: "37 16 * * *"   # backup
+    - cron: "37 18 * * *"   # second backup
+  workflow_dispatch:        # the "Run workflow" button on the Actions tab — always scans
 
 permissions:
   contents: read
@@ -15,7 +19,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Scheduled runs skip if the site was already updated in the last 6 hours.
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        run: |
+          run=true
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            lm=$(curl -sfI "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" | grep -i '^last-modified:' | cut -d' ' -f2- | tr -d '\r')
+            if [ -n "$lm" ]; then
+              age=$(( $(date -u +%s) - $(date -u -d "$lm" +%s) ))
+              echo "Site last updated $lm ($((age / 60)) min ago)"
+              [ "$age" -lt 21600 ] && run=false
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   scan:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
