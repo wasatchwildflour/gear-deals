@@ -150,7 +150,7 @@ h3 { font-size: 15.5px; margin: 18px 0 10px; }
   background: rgba(255,255,255,.22); font-size: 9.5px; font-weight: 800; }
 .brand .logo { width: 22px; height: 22px; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; flex: none; }
 .sex { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px; margin-left: auto; color: #fff; flex: none; }
-.sex.men { background: #2e5e8e; } .sex.women { background: #8e2e6a; } .sex.unisex { background: #5b6470; }
+.sex.men { background: #2e5e8e; } .sex.women { background: #8e2e6a; } .sex.unisex { background: #5b6470; } .sex.kids { background: #9a6a12; }
 .name { font-weight: 650; font-size: 14.5px; line-height: 1.3; }
 .meta { color: var(--muted); font-size: 12.5px; }
 .tech { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -248,7 +248,7 @@ footer code { background: var(--soft); padding: 0 4px; border-radius: 4px; }
       <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Search gear, brands, colours, shops…" autocomplete="off"></label>
       <div class="seg" id="gender">
-        <button data-v="men" type="button">Men</button><button data-v="women" type="button">Women</button><button data-v="unisex" type="button">Unisex</button>
+        <button data-v="men" type="button">Men</button><button data-v="women" type="button">Women</button><button data-v="unisex" type="button">Unisex</button><button data-v="kids" type="button">Kids</button>
       </div>
       <button class="ftoggle" id="ftoggle" type="button" aria-expanded="false" aria-controls="fbody">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
@@ -282,7 +282,7 @@ footer code { background: var(--soft); padding: 0 4px; border-radius: 4px; }
 
   <footer id="foot">
     Prices and stock come from each shop's website when the page was last updated, and sales can end quickly, so check the shop before you buy.
-    Material tags like Gore-Tex and Insulated are read from product descriptions, so a few items may be missing them.
+    Material tags like Gore-Tex and Insulated, and types like Kids or Footwear, are read from product names and descriptions, so a few items may be off.
     Gear Deals isn't connected to any of these shops.
   </footer>
 </div>
@@ -292,7 +292,7 @@ const DATA = /*__DATA__*/null;
 const LOGOS = /*__LOGOS__*/{};
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money = (n) => "$" + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0);
+const money = (n) => "$" + (+n || 0).toLocaleString("en-US", {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
 const LS = { get(k, d) { try { const v = localStorage.getItem("adw:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem("adw:" + k, JSON.stringify(v)); } catch {} } };
 const PAGE = 60;
@@ -413,7 +413,9 @@ function passes(i) {
   return true;
 }
 // 75%+ off at a reseller is usually a store pricing error (e.g. a $20 leash "was $120"): flag it and sort it last.
-const suspect = (i) => i.discount >= 75 && !/^(arc'teryx|strafe)/i.test(i.source || "");
+// A brand's own shop (Black Diamond on blackdiamondequipment.com, Arc'teryx Outlet) knows its real prices, so it isn't flagged.
+const ownShop = (i) => { const s = bkey(i.source), b = bkey(brandOf(i)); return !!s && !!b && (s.startsWith(b) || b.startsWith(s)); };
+const suspect = (i) => i.discount >= 75 && !ownShop(i);
 const sorters = {
   disc: (a, b) => suspect(a) - suspect(b) || b.discount - a.discount || a.price - b.price,
   price: (a, b) => a.price - b.price,
@@ -422,7 +424,9 @@ const sorters = {
 };
 
 /* ---------- checkbox dropdowns ---------- */
-const KINDS = [["tops", "Jackets & tops"], ["pants", "Pants & bibs"], ["gloves", "Gloves"], ["footwear", "Footwear"], ["other", "Packs & other"]];
+const KINDS = [["tops", "Jackets & tops"], ["pants", "Pants & bibs"], ["gloves", "Gloves & mitts"], ["footwear", "Footwear"],
+  ["accessories", "Hats & accessories"], ["packs", "Packs & bags"], ["snow", "Ski & snowboard gear"], ["camp", "Camping & climbing"],
+  ["other", "Other"]];
 const SHOE_TYPES = ["Running", "Trail running", "Hiking", "Winter & snow boots", "Rain & work boots", "Ski & snowboard boots",
   "Climbing & approach", "Sandals & water", "Slippers", "Casual & lifestyle", "Other shoes"];
 const SHOE_SIZES = []; for (let v = 5; v <= 14.5; v += 0.5) SHOE_SIZES.push(String(v));
@@ -507,13 +511,14 @@ function ago(d) {
   if (m < 2) return "just now";
   if (m < 60) return `${m} min ago`;
   const h = Math.round(m / 60);
-  return h < 24 ? `${h} hr ago` : `${Math.round(h / 24)} days ago`;
+  if (h < 24) return `${h} hr ago`;
+  const days = Math.round(h / 24);
+  return days === 1 ? "1 day ago" : `${days} days ago`;
 }
 function renderHeader(list) {
   const g = new Date(DATA.generated);
   const best = list.reduce((m, i) => suspect(i) ? m : Math.max(m, i.discount || 0), 0);
   const fresh = list.filter(i => i.is_new || i.price_drop).length;
-  const saved = list.reduce((s, i) => s + Math.max(0, (i.msrp || 0) - (i.price || 0)), 0);
   $("stats").innerHTML = `
     <div class="stat"><div class="k">Deals shown</div><div class="v">${list.length.toLocaleString()}</div></div>
     <div class="stat"><div class="k">Biggest discount</div><div class="v deal">${best ? best + "% off" : "–"}</div></div>
@@ -534,8 +539,9 @@ function renderSources() {
     + bad.map(s => `<span class="src bad">${esc(s.name)} · couldn't be checked, showing earlier prices</span>`).join("");
   $("tagline").textContent = `Ski, snow and outdoor gear on sale from ${shops.size} shops, updated every morning.`;
   $("sources").innerHTML = `<summary><b>${shops.size} shops checked</b>${bad.length ? ` · <span style="color:var(--deal)">${bad.length} couldn't be reached</span>` : ""} · ${DATA.threshold}%+ off counts as a great deal</summary><div class="srclist">${chips}</div>`;
+  // Scans run every morning, so only warn once a scan has been missed.
   const hrs = (Date.now() - new Date(DATA.generated).getTime()) / 36e5;
-  if (hrs > 12) $("warn").innerHTML = `<div class="warn">These prices are from ${Math.round(hrs) >= 48 ? Math.round(hrs / 24) + " days" : Math.round(hrs) + " hours"} ago, so some deals may be gone.</div>`;
+  if (hrs > 30) $("warn").innerHTML = `<div class="warn">These prices are from ${Math.round(hrs) >= 48 ? Math.round(hrs / 24) + " days" : Math.round(hrs) + " hours"} ago, so some deals may be gone.</div>`;
 }
 
 /* ---------- cards ---------- */
@@ -545,7 +551,7 @@ function brandRow(i) {
   const mono = b.replace(/[^A-Za-zÀ-ÿ0-9 ]/g, "").split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
   const logo = logoFor(b);
   const icon = logo ? `<img class="logo" src="${logo}" alt="">` : `<span class="mono">${esc(mono)}</span>`;
-  const sex = {men: "Men's", women: "Women's", unisex: "Unisex"}[i.gender] || "";
+  const sex = {men: "Men's", women: "Women's", unisex: "Unisex", kids: "Kids'"}[i.gender] || "";
   return `<div class="brandrow"><span class="brand" style="--b:${brandColour(b)}">${icon}${esc(b)}</span>${sex ? `<span class="sex ${esc(i.gender)}">${sex}</span>` : ""}</div>`;
 }
 function techChip(x) {
@@ -704,6 +710,25 @@ init();
     if (dy >= PULL) { busy = true; el.classList.remove("ready"); el.classList.add("loading"); show(PULL); setTimeout(() => location.reload(), 250); }
     else hide();
   }, {passive: true});
+})();
+
+// A tab left open, or the home-screen app brought back the next day, keeps showing the old page. When the page comes
+// back on screen, check the small version.json each scan publishes and reload if a newer scan is out.
+(function autoRefresh() {
+  let last = Date.now();
+  async function check() {
+    if (document.visibilityState !== "visible" || Date.now() - last < 5 * 60e3) return;
+    last = Date.now();
+    try {
+      const r = await fetch("version.json", {cache: "no-store"});
+      if (!r.ok) return;
+      const v = await r.json();
+      if (v.generated && v.generated !== DATA.generated) location.reload();
+    } catch {}  // opened as a local file, or offline
+  }
+  document.addEventListener("visibilitychange", check);
+  addEventListener("focus", check);
+  addEventListener("pageshow", (e) => { if (e.persisted) { last = 0; check(); } });
 })();
 </script>
 </body>

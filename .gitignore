@@ -7,3 +7,6 @@ __pycache__/
 # Local-only: the old Claude share copy
 share/
 share_build.py
+
+# Written by each scan; published next to the page
+version.json

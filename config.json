@@ -44,7 +44,6 @@
     }
   },
   "watchlist": [],
-  "store_searches": [],
   "request_delay_seconds": 1.0,
   "catalog_stores": [
     {
@@ -258,164 +257,91 @@
       "store": "Appalachian Outfitters",
       "base_url": "https://www.appalachianoutfitters.com",
       "watch_only": true
+    },
+    {
+      "store": "Gear West",
+      "base_url": "https://www.gearwest.com",
+      "watch_only": true
+    },
+    {
+      "store": "High Country Outfitters",
+      "base_url": "https://www.highcountryoutfitters.com",
+      "watch_only": true
+    },
+    {
+      "store": "Mountain Chalet",
+      "base_url": "https://www.mtnchalet.com",
+      "watch_only": true
+    },
+    {
+      "store": "Idaho Mountain Touring",
+      "base_url": "https://www.idahomountaintouring.com",
+      "watch_only": true
+    },
+    {
+      "store": "Flylow",
+      "base_url": "https://flylowgear.com",
+      "watch_only": true
+    },
+    {
+      "store": "La Sportiva",
+      "base_url": "https://www.sportiva.com",
+      "watch_only": true,
+      "footwear_only": true
+    },
+    {
+      "store": "Astral",
+      "base_url": "https://www.astraldesigns.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "default_shoe_type": "Sandals & water"
+    },
+    {
+      "store": "Gazelle Sports",
+      "base_url": "https://www.gazellesports.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "default_shoe_type": "Running"
+    },
+    {
+      "store": "Pacers Running",
+      "base_url": "https://www.runpacers.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "default_shoe_type": "Running"
+    },
+    {
+      "store": "Tradehome Shoes",
+      "base_url": "https://www.tradehome.com",
+      "watch_only": true,
+      "footwear_only": true
+    },
+    {
+      "store": "Muck Boot",
+      "base_url": "https://www.muckbootcompany.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "default_shoe_type": "Rain & work boots"
+    },
+    {
+      "store": "Luna Sandals",
+      "base_url": "https://www.lunasandals.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "default_shoe_type": "Sandals & water"
     }
   ],
-  "community_feeds": {
-    "enabled": false,
-    "max_age_days": 21,
-    "exclude": [
-      "\bused\b",
-      "gift card",
-      "membership for"
-    ],
-    "queries": [
-      {
-        "q": "arcteryx",
-        "must": [
-          "arc.?teryx"
-        ]
-      },
-      {
-        "q": "patagonia",
-        "must": [
-          "patagonia"
-        ]
-      },
-      {
-        "q": "norrona",
-        "must": [
-          "norr(o|ø)na"
-        ]
-      },
-      {
-        "q": "mammut",
-        "must": [
-          "mammut"
-        ]
-      },
-      {
-        "q": "strafe",
-        "must": [
-          "strafe"
-        ]
-      },
-      {
-        "q": "kjus",
-        "must": [
-          "kjus"
-        ]
-      },
-      {
-        "q": "insulated gore-tex pant",
-        "must": [
-          "insulated",
-          "gore",
-          "pant|bib"
-        ]
-      },
-      {
-        "q": "gore-tex ski pant",
-        "must": [
-          "gore",
-          "pant|bib"
-        ]
-      },
-      {
-        "q": "gore-tex bib",
-        "must": [
-          "gore",
-          "bib"
-        ]
-      },
-      {
-        "q": "the north face",
-        "must": [
-          "north face"
-        ]
-      },
-      {
-        "q": "helly hansen",
-        "must": [
-          "helly"
-        ]
-      },
-      {
-        "q": "black diamond",
-        "must": [
-          "black diamond"
-        ]
-      },
-      {
-        "q": "outdoor research",
-        "must": [
-          "outdoor research"
-        ]
-      },
-      {
-        "q": "mountain hardwear",
-        "must": [
-          "mountain hardwear"
-        ]
-      },
-      {
-        "q": "rab jacket",
-        "must": [
-          "\brab\b"
-        ]
-      },
-      {
-        "q": "stio",
-        "must": [
-          "stio"
-        ]
-      },
-      {
-        "q": "flylow",
-        "must": [
-          "flylow"
-        ]
-      },
-      {
-        "q": "ski pants",
-        "must": [
-          "ski|snow",
-          "pant|bib"
-        ]
-      },
-      {
-        "q": "snow pants",
-        "must": [
-          "snow|ski",
-          "pant|bib"
-        ]
-      },
-      {
-        "q": "ski jacket",
-        "must": [
-          "ski|snow",
-          "jacket|shell|parka"
-        ]
-      },
-      {
-        "q": "gore-tex jacket",
-        "must": [
-          "gore",
-          "jacket|shell|parka"
-        ]
-      }
-    ]
-  },
   "footwear_brands": [
     "Salomon",
     "Lowa",
     "La Sportiva",
     "Scarpa",
-    "Hoka",
+    "HOKA",
     "Altra",
     "Brooks",
     "On",
     "Merrell",
-    "Keen",
+    "KEEN",
     "Oboz",
     "Danner",
     "Sorel",
@@ -425,14 +351,14 @@
     "Topo Athletic",
     "Norda",
     "Saucony",
-    "Asics",
+    "ASICS",
     "New Balance",
     "Xero Shoes",
     "Lems",
     "Teva",
     "Chaco",
     "Olukai",
-    "Xtratuf",
+    "XTRATUF",
     "Bogs",
     "Blundstone",
     "Kahtoola",
@@ -444,7 +370,6 @@
     "The North Face",
     "Adidas Terrex",
     "Columbia",
-    "Danner",
     "Ahnu",
     "Vivobarefoot",
     "Astral"

@@ -1,5 +1,5 @@
 """Fetch each brand's logo icon once into logos/ (run again after adding brands)."""
-import json, os, re, urllib.request, urllib.error
+import json, os, re, sys, urllib.request, urllib.error
 
 DOMAINS = {
     "arcteryx": "arcteryx.com", "norrona": "norrona.com", "mammut": "mammut.com", "patagonia": "patagonia.com",
@@ -10,6 +10,16 @@ DOMAINS = {
     "peakperformance": "peakperformance.com", "burton": "burton.com", "jones": "jonessnowboards.com",
     "quiksilver": "quiksilver.com", "686": "686.com", "obermeyer": "obermeyer.com", "kuhl": "kuhl.com",
     "marmot": "marmot.com", "rossignol": "rossignol.com", "spyder": "spyder.com",
+    # Shoe brands (the most common ones on the page)
+    "keen": "keenfootwear.com", "altra": "altrarunning.com", "hoka": "hoka.com", "xtratuf": "xtratuf.com",
+    "nike": "nike.com", "salomon": "salomon.com", "merrell": "merrell.com", "xeroshoes": "xeroshoes.com",
+    "oboz": "obozfootwear.com", "saucony": "saucony.com", "brooks": "brooksrunning.com", "scarpa": "scarpa.com",
+    "newbalance": "newbalance.com", "asics": "asics.com", "lowa": "lowaboots.com", "puma": "puma.com",
+    "lasportiva": "sportiva.com", "on": "on.com", "chaco": "chacos.com", "sorel": "sorel.com", "adidas": "adidas.com",
+    "mizuno": "mizunousa.com", "lems": "lemsshoes.com", "astral": "astraldesigns.com", "teva": "teva.com",
+    "columbia": "columbia.com", "kahtoola": "kahtoola.com", "bogs": "bogsfootwear.com", "topoathletic": "topoathletic.com",
+    "danner": "danner.com", "muck": "muckbootcompany.com", "lunasandals": "lunasandals.com", "tecnica": "tecnicasports.com",
+    "inov8": "inov-8.com", "oofos": "oofos.com", "olukai": "olukai.com", "ugg": "ugg.com",
 }
 # Material / technology logos, saved to logos/tech/ and shown on the material tags.
 TECH = {"goretex": "gore-tex.com", "primaloft": "primaloft.com", "recco": "recco.com", "polartec": "polartec.com"}
@@ -25,7 +35,10 @@ def get(url):
 os.makedirs(os.path.join(OUT, "tech"), exist_ok=True)
 jobs = [(k, d, os.path.join(OUT, k + ".png")) for k, d in DOMAINS.items()]
 jobs += [(k, d, os.path.join(OUT, "tech", k + ".png")) for k, d in TECH.items()]
+FORCE = "--force" in sys.argv  # without it, logos already saved are kept
 for key, dom, dest in jobs:
+    if os.path.exists(dest) and not FORCE:
+        continue
     try:
         status, ctype, data = get(f"https://www.google.com/s2/favicons?domain={dom}&sz=128")
     except urllib.error.HTTPError as e:

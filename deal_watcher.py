@@ -1,19 +1,20 @@
-"""Arc'teryx deal watcher.
+"""Gear Deals scanner.
 
-Scans the Arc'teryx Outlet (US) and evo.com for Arc'teryx products at or above the
-discount threshold in config.json, checks which sizes are in stock, and writes a
-self-contained deals.html page you can open in any browser.
+Reads the Arc'teryx sites, evo and a list of Shopify stores (config.json), keeps gear that is
+on sale, works out the type, gender, sizes in stock and materials of each item, and writes a
+self-contained deals.html page.
 
 Run:  python deal_watcher.py
 Only uses the Python standard library.
 """
 
-import html as htmlmod
+import gzip
 import json
 import re
 import sys
 import time
 import traceback
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -26,7 +27,9 @@ STATE_PATH = DATA / "state.json"
 DEALS_PATH = DATA / "deals.json"
 LOG_PATH = DATA / "scan.log"
 PAGE_PATH = HERE / "deals.html"
+VERSION_PATH = HERE / "version.json"  # tiny file the page checks to see whether a newer scan is out
 TEMPLATE_PATH = HERE / "page_template.html"
+SHOPIFY_MAX_PAGES = 100  # Shopify refuses page 101+, so a catalog stops at 25,000 products
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
@@ -43,15 +46,24 @@ def log(msg):
 
 
 def fetch(url, accept="text/html,application/json"):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept,
+    # gzip cuts a 250-product catalog page from a few MB to a few hundred KB.
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept, "Accept-Encoding": "gzip",
                                                "Accept-Language": "en-US,en;q=0.9"})
     last = None
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=40) as r:
-                return r.read().decode("utf-8", "replace")
+                body = r.read()
+                if (r.headers.get("Content-Encoding") or "").lower() == "gzip":
+                    body = gzip.decompress(body)
+                return body.decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 401, 403, 404):  # won't change on a retry
+                raise
+            last = e
         except Exception as e:  # network hiccup: back off and retry
             last = e
+        if attempt < 2:
             time.sleep(3 * (attempt + 1))
     raise last
 
@@ -81,18 +93,57 @@ def norm_size(s):
     return base + suffix
 
 
-# Checked in order; the first pattern that matches wins.
+# Item types, checked in order; the first pattern that matches wins. Gear words that never name clothing
+# come first ("Ski Pack", "Boot Bag", "Step On Binding"), then gloves, shoes and clothing, and last the broad
+# words ("ski", "snowboard") that also turn up in clothing names like "Ski Pant".
 _KIND_RULES = [
-    ("other", r"\blaces\b|shoelace|insoles?\b|footbed|\bsocks?\b|\bhat\b|\bcap\b|toque|beanie|bandana|gaiter|headband|\bbag\b|pack\b|packs\b|"
-              r"duffle|harness|chalk|belt\b|climbing gear|airbag|wallet|pouch|accessor|binding|\best\b|re:flex"),  # EST / Re:Flex = Burton bindings
-    ("gloves", r"glove|mitt"),
-    ("footwear", r"footwear|shoe|boot|sandal|step on\b|\bboa\b"),  # Burton boots: "Limelight Step On", "Ruler BOA"
+    # "Cap MW Bottoms" is Patagonia's Capilene Midweight, not a cap.
+    ("accessories", r"\blaces\b|shoelace|insoles?\b|footbed|\bsocks?\b|\bhats?\b|"
+                    r"\bcaps?\b(?! sleeve| mw\b| lw\b| tw\b| ew\b| air\b| cool\b| thermal\b| midweight| lightweight)|toque|beanie|"
+                    r"bandana|neck ?gaiter|gaiters?\b|headband|headwear|balaclava|\bbuff\b|\bscarf|\bvisor\b|brimmer|"
+                    r"trucker(?! jacket)|sunglass|eyewear|\bbelts?\b|wallet|keychain|sticker|\bpatch\b|gift card|ear ?warmer|"
+                    r"neck ?warmer|face ?mask|\bhijab|arm (sleeves?|warmers?)|leg warmers?"),
+    ("camp", r"\btents?\b|sleeping|\bquilts?\b|hammock|\bbivy|\bstoves?\b|cookware|cook ?set|\bpots?\b|\bmugs?\b|\bcups?\b|"
+             r"bottles?\b|headlamp|lantern|flashlight|\bchairs?\b|\btables?\b|ground ?cloth|footprint|\btarps?\b|"
+             r"trekking poles?|hiking poles?|carabiner|quickdraw|harness|\bropes?\b|belay|\bchalk\b|crampon|ice axe|ice tool|"
+             r"\bcams?\b|cordelette|climbing gear|water filter|purifier|\bknife|multi-?tool|first aid|bear (can|canister|spray)|"
+             r"\btrowel|\bpillow|\btowels?\b|bouldering"),
+    ("packs", r"backpacks?\b|(?<!\d-)(?<!\d )\bpacks?\b(?! out)|daypack|duffel|duffle|\bbags?\b|\btotes?\b|\bslings?\b|luggage|"
+              r"hip ?pack|fanny|waist ?pack|hydration|packing cube|stuff ?sack|dry ?bag|\bpouch|\bcases?\b|organizer"),
+    # EST / Re:Flex / Step On bindings are Burton's; "Step On" boots are caught under footwear below.
+    ("snow", r"bindings?\b|\best\b|re:flex|helmet|goggle|avalanche|\bavy\b|beacon|transceiver|\bprobes?\b|shovel|airbag|"
+             r"splitboard|snowshoe|climbing skins?|\bskins\b|ski straps?|\bwax\b|tuning|\bpoles?\b|stomp pad|leash|ski lock"),
+    ("gloves", r"glove|mitt(?!ed|ee)"),  # not "Committed"
+    ("footwear", r"footwear|shoe|boots?\b|bootie|sandal|step on\b|\bboa\b|slipper|\bclogs?\b|sneaker|\bslides?\b|"
+                 r"flip[- ]?flops?|\bmoc\b|moccasin|loafer|chukka|\bmules?\b|trainer|\bcleats?\b"),
     ("tops", r"short[- ]sleeve|\bss\b|t-shirt|\btee\b"),
-    ("pants", r"pant|\bbib|\bshorts?\b|bottom|tight|chino|jogger|legging|liner \d|skirt|skort"),
-    ("tops", r"jacket|shell|hood|vest|fleece|\btops?\b|shirt|sweater|parka|anorak|insulat|\bdown\b|"
-             r"synthetic|softshell|windbreaker|button|midlayer|mid-layer|base layer|coat|crew|polo|"
-             r"henley|zip|dress|jumpsuit|onesie|pullover|cardigan"),
+    ("pants", r"pant|\bbib|\bshorts?\b|bottom|\btights?\b|chino|jogger|legging|liner \d|skirt|skort|overalls?\b|baggies|"
+              r"\btrunks?\b|boardshort|boxer|\bbriefs?\b|capri|\bjeans?\b"),
+    ("tops", r"jacket|\bjkt\b|shell|hood|vest|fleece|\btops?\b|shirt|sweater|parka|anorak|insulat|\bdown\b|"
+             r"synthetic|softshell|windbreaker|button|midlayer|mid-layer|base layer|coat|crew|polo|long[- ]sleeve|"
+             r"henley|zip|dress|jumpsuit|onesie|pullover|cardigan|\btanks?\b|\bbras?\b|singlet|bikini|swimsuit|"
+             r"one[- ]piece|rash ?guard|jersey|tunic|\bcami\b|camisole|\bblouse|snowsuit|trench|triclimate"),
+    ("snow", r"\bskis?\b|snowboards?\b|\bboards?\b|\bsled\b"),
+    # Last resort, for gear the name doesn't explain ("Lost Arrow Pitons" in "Climbing & Mountaineering",
+    # "Spot 400" headlamps in "Backpacking & Camping"). Climbing shoes and mountaineering boots matched footwear above.
+    ("camp", r"\bcamping\b|mountaineering|\bclimbing\b|big wall"),
 ]
+
+
+def looks_like_shoe_sizes(sizes, shoe_shop=False):
+    """Are these stock labels shoe sizes? "9.5", "M9/W10.5", "Youth 2 (Pink)", "Little Kids (8)".
+    Plain even numbers alone ("6", "16") only count in a shoe shop: elsewhere they're usually women's or kids' clothing
+    sizes. Waist sizes ("30", "32") never count."""
+    nums, marked = [], False
+    for s in sizes:
+        m = re.match(r"\s*((?:us|men'?s|women'?s|m|w|youth|kids|toddlers?|big kids|little kids)\s*)?\(?\s*(\d{1,2}(?:\.5)?)\b",
+                     s or "", re.I)
+        if m and 1 <= float(m.group(2)) <= 16:
+            nums.append(float(m.group(2)))
+            marked |= bool(m.group(1))
+    if not sizes or len(nums) * 2 < len(sizes):
+        return False
+    return shoe_shop or marked or any(n % 1 for n in nums) or any(n % 2 for n in nums)
 
 
 # Shoe types, most specific first. Name and store category are checked first, then tags, then the description.
@@ -122,15 +173,21 @@ def shoe_type_of(*texts, default=None):
     return default or "Other shoes"
 
 
+_WEAK_RULES = 1  # the last rule in _KIND_RULES ("climbing", "camping") only counts when nothing else matched
+
+
 def kind_of(title, category):
-    """Classify by the retailer's category first, then by the product name."""
+    """Classify by the retailer's category first, then by the product name. The weak last rule is tried only after
+    both, so "Alpine Pant" in a shop's "Climbing & Mountaineering" category is still pants."""
     title, category = title.lower(), category.lower()
-    # Accessories / base layers are too broad to decide by category alone.
-    ambiguous = re.search(r"accessor|base layer|long underwear|synthetic|down\b|insulated$", category)
-    for text in ((title,) if ambiguous else (category, title)):
-        for kind, pat in _KIND_RULES:
-            if re.search(pat, text):
-                return kind
+    # Categories like accessories or base layers hold many kinds of item, so the name goes first for those.
+    ambiguous = re.search(r"accessor|base ?layer|underwear|synthetic|down\b|insulated$|race suit", category)
+    texts = (title, category) if ambiguous else (category, title)
+    for rules in (_KIND_RULES[:-_WEAK_RULES], _KIND_RULES[-_WEAK_RULES:]):
+        for text in texts:
+            for kind, pat in rules:
+                if re.search(pat, text):
+                    return kind
     return "other"
 
 
@@ -215,13 +272,82 @@ def tech_of(description, title=""):
     return out
 
 
+# Word matches that treat _ - and digits as separators, so store tags like "gender_mens" count but "Element" doesn't.
+_KIDS_RE = re.compile(r"(?<![a-z])(kids?|youth|juniors?|jr|boys?|girls?|toddlers?|infants?|baby|babies|child|children|childrens)(?![a-z])")
+_WOMEN_RE = re.compile(r"(?<![a-z])(wom[ae]n'?s?(wear)?|wmns?|ladies|lady's)(?![a-z])|^w(?:'s)? ")
+_MEN_RE = re.compile(r"(?<![a-z])(men'?s?(wear)?)(?![a-z])|^m(?:'s)? ")
+
+
 def gender_of(title, hint=""):
-    t = f"{title} {hint}".lower()
-    if "women" in t or "womens" in t:
-        return "women"
-    if "men" in t:
-        return "men"
+    """"men", "women", "kids" or "unisex" from the product name; hint (store tags, a URL slug) is the fallback.
+    Paragon-style names starting "W " / "M " count too."""
+    t = re.split(r"\s+\|\s+", (title or "").lower().replace("’", "'"))[0].strip()  # "Sandal | Baby Blue": colour, not age
+    women, men = bool(_WOMEN_RE.search(t)), bool(_MEN_RE.search(t))
+    if women != men:  # "Women's Hut Moc 2 - Ice Ice Baby": "Baby" is the colour there
+        return "women" if women else "men"
+    if _KIDS_RE.search(t):
+        return "kids"
+    if women and men:
+        return "unisex"
+    h = (hint or "").lower().replace("’", "'")
+    women, men = bool(_WOMEN_RE.search(h)), bool(_MEN_RE.search(h))
+    if women != men:
+        return "women" if women else "men"
+    if not (women or men) and _KIDS_RE.search(h):
+        return "kids"
     return "unisex"
+
+
+_ACRONYM_KEEP = {"GORE-TEX", "GTX", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XC", "XL", "XXL", "XS", "US", "USA",
+                 "BOA", "MIPS", "DWR", "PFD", "TNF", "OR", "BD", "AT", "UL", "LT", "SV", "AR", "FL", "SL", "LS", "SS", "HD",
+                 "WP", "LV", "RECCO", "SNS", "NNN", "XTRATUF"}
+
+
+def _title_case_caps(name):
+    """"SHADOW LV CLIMBING SHOES" -> "Shadow LV Climbing Shoes". Only for names written all in capitals."""
+    def fix(m):
+        w = m.group(0)
+        if w.upper() in _ACRONYM_KEEP or not re.search(r"[AEIOUY]", w.upper()):
+            return w  # GTX, PRCP, FLX
+        return w[0] + w[1:].lower()
+    return re.sub(r"[A-Za-z][A-Za-z']*(?:-[A-Za-z]+)?", fix, name)
+
+
+def tidy_name(name, colour, brands):
+    """Clean a store's product name for display. Returns (name, colour).
+    "Oboz - Sphinx Mid WP - Women's - Tamarack" -> "Sphinx Mid WP - Women's" (brand and colour are shown separately),
+    "Hyperport H2 Sandal  |  Black Stardust" -> name "Hyperport H2 Sandal", colour "Black Stardust",
+    "W PRCP EVO FLX JKT | 42813-PRAL" -> "W PRCP Evo FLX JKT", "Kid�s" -> "Kid's"."""
+    name = re.sub(r"(?<=[A-Za-z])�(?=s\b)", "'", name or "").replace("�", "")
+    colour = (colour or "").replace("�", "").strip()
+    parts = re.split(r"\s+\|\s+", name, maxsplit=1)
+    if len(parts) == 2:
+        name, extra = parts[0], parts[1].strip()
+        if not colour and re.fullmatch(r"[A-Za-z][A-Za-z /&'.-]*", extra):
+            colour = extra  # KEEN puts the colour after "|"; Paragon puts a stock code there
+    for b in sorted({b for b in brands if b and len(b) >= 2}, key=len, reverse=True):
+        # The brand must end at a word break: "Rab Xenair" -> "Xenair", but "Rabbit Hoody" stays.
+        m = re.match(rf"\s*{re.escape(b)}(?![A-Za-z0-9])[®™]?\s*(?:[-–:|]\s*)?(?=\S)", name, re.I)
+        if m and m.end() < len(name) - 2:
+            name = name[m.end():]
+            break
+    m = re.fullmatch(r"(.+?),\s*([^,]+?),\s*\d{1,2}(?:\.5)?\s+\d?[A-Z]{1,2}\s+[A-Za-z]+", name)
+    if m:  # "Switchback 2, River/Copper, 5 B Medium": a single pair with its colour and size in the name
+        name, colour = m.group(1), colour or m.group(2).strip()
+    if colour:  # "... - Light Gray/ Black" with colour "Light Gray / Black": compare without spaces
+        head, sep, tail = name.rpartition(" - ")
+        squash = lambda s: re.sub(r"[\s\-–]+", "", s.lower())
+        if sep and head.strip() and squash(tail) == squash(colour):
+            name = head
+    if not re.search(r"[a-z]", name) and re.search(r"[A-Z]{4}", name):
+        name = _title_case_caps(name)
+    return re.sub(r"\s{2,}", " ", name).strip(" -–|"), colour
+
+
+def clean_vendor(v):
+    """Store vendor field -> brand: drops season codes ("F26 Flylow Gear" -> "Flylow Gear") and broken characters."""
+    v = (v or "").replace("�", "").strip()
+    return re.sub(r"^(?:FW|SS|AW|HO|SP|FA|[FS])\d{2}\s+", "", v)
 
 
 # ---------------------------------------------------------------- sources
@@ -280,7 +406,8 @@ def scan_arcteryx(cfg, wanted, host, slugs, source, watch_only=False):
                 by_colour.setdefault(v.get("colourId"), []).append(v)
             for cid, vs in by_colour.items():
                 c = colours.get(cid, {})
-                avail = [v for v in vs if (v.get("stockStatus") or "").lower() not in ("outofstock", "")]
+                avail = [v for v in vs if (v.get("stockStatus") or "").lower() not in ("outofstock", "")
+                         and (v.get("discountPrice") or v.get("price"))]
                 if not avail:
                     continue
                 price = min(v.get("discountPrice") or v.get("price") for v in avail)
@@ -305,7 +432,11 @@ def scan_arcteryx(cfg, wanted, host, slugs, source, watch_only=False):
 def scan_evo(cfg, wanted, collection="arc-teryx", watch_only=False):
     """evo.com runs on Shopify: the collection feed has every variant's price and stock."""
     return scan_shopify_feed(cfg, wanted, "https://www.evo.com", f"/collections/{collection}/products.json",
-                             "evo", watch_only, strip_prefix="Arc'teryx" if collection == "arc-teryx" else None)
+                             "evo", watch_only)
+
+
+# Shops in "catalog_stores" that couldn't be read this time: {"name", "error"}. main() shows their earlier deals instead.
+STORE_PROBLEMS = []
 
 
 def scan_catalog_stores(cfg, wanted):
@@ -322,6 +453,7 @@ def scan_catalog_stores(cfg, wanted):
                                      default_shoe=s.get("default_shoe_type"))
         except Exception as e:  # one store failing shouldn't sink the rest
             log(f"{s['store']} FAILED: {e}")
+            STORE_PROBLEMS.append({"name": s["store"], "error": str(e)[:200]})
             return []
     with cf.ThreadPoolExecutor(max_workers=6) as ex:
         for got in ex.map(one, stores):
@@ -329,17 +461,54 @@ def scan_catalog_stores(cfg, wanted):
     return items
 
 
-def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, strip_prefix=None, footwear_store=False,
-                      default_shoe=None):
-    """Any Shopify products.json feed: every variant's price and stock."""
-    items, products = [], []
-    for page in range(1, 101):
-        ps = fetch_json(f"{base}{path}?limit=250&page={page}")["products"]
+def shopify_pages(cfg, url):
+    """Every product from a Shopify products.json URL, 250 at a time. Returns (products, capped):
+    capped means Shopify's 100-page limit was hit, so the catalog may hold more."""
+    products = []
+    for page in range(1, SHOPIFY_MAX_PAGES + 1):
+        ps = fetch_json(f"{url}?limit=250&page={page}")["products"]
         if not ps:
-            break
+            return products, False
         products += ps
         time.sleep(cfg.get("request_delay_seconds", 1.0))
+    return products, True
+
+
+def brand_collection_products(cfg, base, store):
+    """Products from a store's brand collections ("/collections/patagonia") for the brands this page keeps.
+    Used when a catalog is too big to page through in full (Proozy has more than 25,000 products)."""
+    want = {brand_key(b) for bs in cfg.get("brand_tiers", {}).values() for b in bs}
+    want |= {brand_key(b) for b in cfg.get("footwear_brands", [])}
+    handles = []
+    for page in range(1, SHOPIFY_MAX_PAGES + 1):
+        cs = fetch_json(f"{base}/collections.json?limit=250&page={page}").get("collections") or []
+        if not cs:
+            break
+        handles += [c["handle"] for c in cs if brand_key(c.get("title")) in want and c.get("products_count", 1)]
+        time.sleep(cfg.get("request_delay_seconds", 1.0))
+    out = []
+    for h in handles:
+        try:
+            out += shopify_pages(cfg, f"{base}/collections/{h}/products.json")[0]
+        except Exception as e:
+            log(f"{store}: collection {h} couldn't be read: {e}")
+    log(f"{store}: catalog too big to read in full, so {len(handles)} brand collections were added ({len(out)} products)")
+    return out
+
+
+def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear_store=False, default_shoe=None):
+    """Any Shopify products.json feed: every variant's price and stock."""
+    items = []
+    products, capped = shopify_pages(cfg, f"{base}{path}")
     log(f"{store} {path}: {len(products)} products listed")
+    if capped and path == "/products.json":
+        try:
+            more = brand_collection_products(cfg, base, store)
+        except Exception as e:  # keep the 25,000 products already read
+            log(f"{store}: brand collections couldn't be read: {e}")
+            more = []
+        seen = {p["id"] for p in products}
+        products += [p for p in more if p["id"] not in seen and not seen.add(p["id"])]
     for p in products:
         tags = p.get("tags") or []
         tags = " ".join(tags) if isinstance(tags, list) else str(tags)
@@ -348,7 +517,8 @@ def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, strip_pr
         opts = [o["name"].lower() for o in p.get("options") or []]
         ci = next((i + 1 for i, o in enumerate(opts) if o in ("color", "colour")), None)
         si = next((i + 1 for i, o in enumerate(opts) if "size" in o), None)
-        extra = [i + 1 for i in range(len(opts)) if i + 1 not in (ci, si)]
+        # Other options (inseam, width) are shown with the size. "Title" is Shopify's placeholder for "no options".
+        extra = [i + 1 for i, o in enumerate(opts) if i + 1 not in (ci, si) and o != "title"]
         imgs = {i["id"]: i["src"] for i in p.get("images") or []}
         default_img = (p.get("images") or [{}])[0].get("src", "")
         by_colour = {}
@@ -366,94 +536,26 @@ def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, strip_pr
             msrp = max(max(float(v.get("compare_at_price") or 0), float(v["price"])) for v in vs)
             img = next((imgs.get(v.get("image_id")) for v in vs if v.get("image_id") in imgs), None) \
                 or (vs[0].get("featured_image") or {}).get("src") or default_img
-            name = re.sub(rf"^{re.escape(strip_prefix)}\s+", "", p["title"]) if strip_prefix else p["title"]
-            gender = gender_of(p["title"])
-            if gender == "unisex":
-                gender = gender_of("", tags) if re.search(r"(?i)\bwomen|\bmen", tags) else "unisex"
+            title_key = brand_key(p["title"])
 
             def label(v):
-                s = v.get(f"option{si}") if si else "One size"
-                return s + (f" ({', '.join(v.get(f'option{i}') or '' for i in extra)})" if extra else "")
+                s = (v.get(f"option{si}") if si else "") or "One size"
+                # Leave out placeholders and options that only repeat the product name ("Inov8 Roclite").
+                more = [x for x in (v.get(f"option{i}") for i in extra) if x not in (None, "", "Default Title")
+                        and not (len(x.split()) >= 2 and len(brand_key(x)) >= 8 and brand_key(x) in title_key)]
+                return s + (f" ({', '.join(more)})" if more else "")
             items.append({
-                "source": store, "brand": p.get("vendor") or "", "id": f"{store.lower()}:{p['id']}:{colour}",
+                "source": store, "brand": clean_vendor(p.get("vendor")), "id": f"{store.lower()}:{p['id']}:{colour}",
                 "watch_only": watch_only, "specs": specs, "tech": tech, "footwear_store": footwear_store,
                 "shoe_type": shoe_type_of(f"{p['title']} {p.get('product_type', '')}", tags, p.get("body_html", ""),
                                           default=default_shoe),
-                "name": name, "colour": colour or "", "gender": gender,
+                "name": p["title"], "colour": colour or "", "gender": gender_of(p["title"], tags),
                 "category": p.get("product_type", ""),
                 "url": f"{base}/products/{p['handle']}", "image": img,
                 "msrp": msrp, "price": price,
                 "sizes": [label(v) for v in vs if float(v["price"]) <= price + 0.01],
                 "all_sizes_in_stock": [label(v) for v in vs],
             })
-    return items
-
-
-def scan_store_searches(cfg, wanted):
-    """Keyword searches on any Shopify store (config "store_searches"), e.g. Black Diamond Recon pants."""
-    items = []
-    delay = cfg.get("request_delay_seconds", 1.0)
-    for s in cfg.get("store_searches", []):
-        base, store = s["base_url"].rstrip("/"), s["store"]
-        must = [w.lower() for w in s.get("title_must_include", [])]
-        handles = {}
-        for q in s["queries"]:
-            u = (f"{base}/search/suggest.json?q={urllib.parse.quote(q)}"
-                 "&resources%5Btype%5D=product&resources%5Blimit%5D=10")
-            for p in fetch_json(u)["resources"]["results"]["products"]:
-                if all(w in p["title"].lower() for w in must):
-                    handles[p["handle"]] = p["title"]
-            time.sleep(delay)
-        log(f"{store} search: {len(handles)} matching products")
-        for handle in handles:
-            time.sleep(delay)
-            try:
-                prod = fetch_json(f"{base}/products/{handle}.js")
-            except Exception as e:
-                log(f"  {store} product failed {handle}: {e}")
-                continue
-            opts = [(o["name"] if isinstance(o, dict) else o).lower() for o in prod.get("options") or []]
-            ci = opts.index("color") if "color" in opts else (opts.index("colour") if "colour" in opts else None)
-            si = opts.index("size") if "size" in opts else None
-            text = f"{prod['title']} {prod.get('type', '')}"
-            specs = specs_of(prod.get('description', ''), prod['title'], ' '.join(prod.get('tags') or []))
-            tech = tech_of(prod.get('description', ''), prod['title'])
-            by_colour = {}
-            for v in prod.get("variants") or []:
-                if not v.get("available"):
-                    continue
-                price = v["price"] / 100
-                msrp = (v.get("compare_at_price") or v["price"]) / 100
-                if not wanted(price, msrp, f"{text} {specs}"):
-                    continue
-                by_colour.setdefault(v["options"][ci] if ci is not None else "", []).append(v)
-            img = prod.get("featured_image") or ""
-            if img.startswith("//"):
-                img = "https:" + img
-            for colour, vs in by_colour.items():
-                if any(c in colour.lower() for c in s.get("exclude_colours", [])):
-                    continue
-                price = min(v["price"] for v in vs) / 100
-                msrp = max((v.get("compare_at_price") or v["price"]) for v in vs) / 100
-                vimg = next(((v.get("featured_image") or {}).get("src") for v in vs if v.get("featured_image")), None)
-                if vimg and vimg.startswith("//"):
-                    vimg = "https:" + vimg
-                # Extra options such as inseam are shown with the size: 'Large (Regular - 32")'.
-                extra = [i for i in range(len(opts)) if i not in (ci, si)]
-                sizes = [(v["options"][si] if si is not None else "One size")
-                         + (f" ({', '.join(v['options'][i] for i in extra)})" if extra else "") for v in vs]
-                items.append({
-                    "source": store, "feed": "Store searches", "brand": prod.get("vendor") or "",
-                    # Shopify product ids match the evo feeds' ids, so duplicates collapse.
-                    "id": f"{store.lower()}:{prod['id']}:{colour}",
-                    "watch_only": bool(s.get("watch_only")), "specs": specs, "tech": tech,
-                    "name": re.sub(r"^(Black Diamond)\s+", "", prod["title"]), "colour": colour,
-                    "gender": gender_of(prod["title"]), "category": prod.get("type", ""),
-                    "url": f"{base}/products/{handle}", "image": vimg or img,
-                    "msrp": msrp, "price": price,
-                    "sizes": [sz for v, sz in zip(vs, sizes) if v["price"] / 100 <= price + 0.01],
-                    "all_sizes_in_stock": sizes,
-                })
     return items
 
 
@@ -464,9 +566,8 @@ SOURCES = {
     "Arc'teryx": lambda cfg, w: scan_arcteryx(cfg, w, "arcteryx.com", ["mens/", "womens/"], "Arc'teryx",
                                               watch_only=True),
     "evo": lambda cfg, w: scan_evo(cfg, w, "arc-teryx"),
-    # Every brand of men's snow pants on evo, kept only when a watchlist entry matches.
-    "evo snow pants": lambda cfg, w: scan_evo(cfg, w, "mens-ski-pants", watch_only=True),
-    "Store searches": scan_store_searches,
+    # Everything evo has on sale; like the other shops, only the brands in brand_tiers (and shoe brands' shoes) are kept.
+    "evo sale": lambda cfg, w: scan_evo(cfg, w, "sale", watch_only=True),
     "Other stores": scan_catalog_stores,
 }
 
@@ -507,25 +608,99 @@ def canonical_brand(brand, cfg):
     return re.sub(r"\s*-\s*past season$", "", (brand or "").strip(), flags=re.I) or ""
 
 
-def enrich(item, cfg, state, now_iso, prev_scan):
+_BRAND_SUFFIX = re.compile(r"\s+(?:footwear|outerwear|equipment|apparel|clothing|usa|inc\.?|llc|co\.?|company|"
+                           r"north america|international|sportswear|gear|running|athletics?|brands?|shoes?|one one)$", re.I)  # HOKA ONE ONE
+
+
+def _brand_forms(b):
+    """"Oboz Footwear North America" -> ["Oboz Footwear North America", "Oboz Footwear", "Oboz"]."""
+    forms = [b]
+    while (shorter := _BRAND_SUFFIX.sub("", b).strip()) not in ("", b):
+        forms.append(shorter)
+        b = shorter
+    return forms
+
+
+def unify_brands(items, cfg):
+    """One spelling per brand across shops: "Oboz Footwear North America" -> "Oboz", "SALOMON" -> "Salomon",
+    "TOPO" -> "Topo Athletic". A suffix like "Footwear" is only dropped when the shorter name is a brand in config or
+    seen elsewhere, so "Mountain Equipment" stays."""
+    from collections import Counter
+    known = {}
+    for b in [b for bs in cfg.get("brand_tiers", {}).values() for b in bs] + cfg.get("footwear_brands", []):
+        known.setdefault(brand_key(b), b)
+    alias = {brand_key(s): b for b in known.values() for s in _brand_forms(b)[1:]}  # "Topo" -> "Topo Athletic"
+    seen = {}
+    for i in items:
+        seen.setdefault(brand_key(i["brand_display"]), Counter())[i["brand_display"]] += 1
+    # Prefer the spelling in config, then Mixed Case over ALL CAPS, then the most common.
+    pick = {k: max(c, key=lambda s: (s != s.upper(), c[s])) for k, c in seen.items()}
+    for i in items:
+        keys = [brand_key(n) for n in reversed(_brand_forms(i["brand_display"]))]
+        b = next((known[k] for k in keys if k in known), None) or next((alias[k] for k in keys if k in alias), None) \
+            or next((pick[k] for k in keys if k in pick), None)
+        if b:
+            i["brand_display"] = b
+
+
+_GENDER_WORD = r"(?:(?:men|women|kids|unisex)'?s?|[mw])\s+"
+
+
+def fix_placeholder_brands(items, cfg):
+    """Some shops file items under a vendor that isn't a brand ("RELAY" at Pacers Running) and put the real brand in
+    the name: "Women's Saucony Switchback 2". When most of a shop's items under one vendor start with another brand
+    seen on the page, that brand is used and taken out of the name."""
+    from collections import defaultdict
+    config_brands = [b for bs in cfg.get("brand_tiers", {}).values() for b in bs] + cfg.get("footwear_brands", [])
+    index = {brand_key(b): b for b in config_brands}
+    index.update({brand_key(i["brand_display"]): i["brand_display"] for i in items if i["brand_display"]})
+
+    def lead_brand(name):
+        m = re.match(rf"\s*({_GENDER_WORD})?(.*)", name, re.I)
+        prefix, words = m.group(1) or "", m.group(2).split()
+        for n in (3, 2, 1):
+            if len(words) > n and (k := brand_key(" ".join(words[:n]))) in index:
+                return index[k], prefix + " ".join(words[n:])
+        return None, None
+
+    groups = defaultdict(list)
+    for i in items:
+        groups[(i["source"], brand_key(i["brand_display"]))].append(i)
+    for (_, bk), its in groups.items():
+        hits = [(i, *lead_brand(i["name"])) for i in its]
+        hits = [(i, b, n) for i, b, n in hits if b and brand_key(b) != bk]
+        if len(its) >= 3 and len(hits) >= 0.6 * len(its):
+            for i, b, n in hits:
+                i["brand_display"], i["name"] = b, n
+                i["tier"] = tier_of(b, n, cfg)
+
+
+def enrich(item, cfg):
+    """Discount, type, brand tier, tidy name and brand, shoe type and sizes for one scanned item."""
+    item["brand"] = clean_vendor(item.get("brand"))
+    item["brand_display"] = canonical_brand(item["brand"], cfg)
+    item["name"], item["colour"] = tidy_name(item["name"], item.get("colour"), (item["brand"], item["brand_display"]))
     item["discount"] = round((1 - item["price"] / item["msrp"]) * 100) if item["msrp"] else 0
     item["kind"] = kind_of(item["name"], item["category"])
-    item["tier"] = tier_of(item.get("brand", ""), item["name"], cfg)
-    # Brand shoe stores often leave the category blank: anything that isn't clearly an accessory is a shoe.
-    if item.get("footwear_store") and item["kind"] == "other" and not re.search(
-            _KIND_RULES[0][1] + r"|glove|mitt|gift card|\blaces\b|shoelace|insoles?\b|footbed|sock", item["name"].lower()):
+    item["tier"] = tier_of(item["brand"], item["name"], cfg)
+    # Shops often leave the category blank: an unclassified item sold in shoe sizes is a shoe. In shoe shops that also
+    # goes for names that sound like clothing ("Hood River", "Mesa Crew").
+    stock = item.get("all_sizes_in_stock") or item["sizes"]
+    if item.get("footwear_store"):
+        maybe_shoe = item["kind"] in ("other", "tops", "pants")
+    else:  # kids' clothing comes in number sizes too
+        maybe_shoe = item["kind"] == "other" and item["gender"] != "kids"
+    if maybe_shoe and looks_like_shoe_sizes(stock, shoe_shop=bool(item.get("footwear_store"))):
         item["kind"] = "footwear"
     if item["kind"] == "footwear":
         item["shoe_type"] = item.get("shoe_type") or shoe_type_of(f"{item['name']} {item['category']}")
     else:
         item.pop("shoe_type", None)
-    item["brand_display"] = canonical_brand(item.get("brand", ""), cfg)
     g = item["gender"] if item["gender"] in ("men", "women") else None
-    rules = cfg["sizes"].get(g or "men", {})
+    rules = cfg.get("sizes", {}).get(g or "men", {})
     wanted = [norm_size(s) for s in rules.get(item["kind"], [])]
     preferred = [norm_size(s) for s in rules.get(f"{item['kind']}_preferred", [])]
-    stock = item.get("all_sizes_in_stock") or item["sizes"]
-    if item["kind"] in ("other", "footwear") or not wanted:
+    if item["kind"] not in ("tops", "pants", "gloves") or not wanted:
         item["my_sizes"] = []
         item["size_status"] = "any"  # no size rule set for this kind/gender
     else:
@@ -538,7 +713,11 @@ def enrich(item, cfg, state, now_iso, prev_scan):
     item["watch"] = watch_hits(cfg, f"{item['name']} {item['category']} {item.get('specs', '')}",
                                item["gender"], item["kind"], item["discount"], item["colour"])
     item["below_threshold"] = item["discount"] < cfg["_threshold"]
+    return item
 
+
+def track(item, state, now_iso, prev_scan):
+    """Price history for an item on the page: "NEW" the first time it shows up, "PRICE DROP" when it gets cheaper."""
     st = state.get(item["id"])
     if st is None:
         st = {"first_seen": now_iso, "lowest_price": item["price"], "last_price": item["price"]}
@@ -565,7 +744,8 @@ def load_json(path, default):
 
 def write_page(payload):
     tpl = TEMPLATE_PATH.read_text(encoding="utf-8")
-    blob = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    # Every "<" is written as < so nothing in a product name can close or confuse the page's <script> tag.
+    blob = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
     PAGE_PATH.write_text(tpl.replace("/*__DATA__*/null", blob).replace("/*__LOGOS__*/{}", logos_json()), encoding="utf-8")
 
 
@@ -584,149 +764,15 @@ def logos_json():
     return json.dumps(out)
 
 
-# ---------------------------------------------------------------- community deals (Slickdeals RSS)
-
-_STORE_NAMES = {"rei.com": "REI", "amazon.com": "Amazon", "backcountry.com": "Backcountry", "sierra.com": "Sierra",
-                "steepandcheap.com": "Steep & Cheap", "patagonia.com": "Patagonia", "arcteryx.com": "Arc'teryx",
-                "evo.com": "evo", "moosejaw.com": "Moosejaw", "nordstromrack.com": "Nordstrom Rack",
-                "nordstrom.com": "Nordstrom", "dickssportinggoods.com": "Dick's", "costco.com": "Costco",
-                "woot.com": "Woot", "zappos.com": "Zappos", "6pm.com": "6pm", "proozy.com": "Proozy",
-                "sportsbasement.com": "Sports Basement", "campsaver.com": "CampSaver", "mammut.com": "Mammut",
-                "norrona.com": "Norrøna", "huckberry.com": "Huckberry", "ebay.com": "eBay", "walmart.com": "Walmart"}
-
-
-_NOT_MEN = re.compile(r"\bwomen|\bwmn|\bwomans|^w\s|\bkid|\byouth|\bjunior|\bjr\b|\bgirl|\bboy", re.I)
-
-
-def _size_is(value, size):
-    """Does a variant option like 'US 11', '11.0', '11 D', 'M 11' mean this size?"""
-    v = re.sub(r"\s+", " ", str(value).strip().lower())
-    return bool(re.fullmatch(r"(?:us |m |men'?s |size )?" + re.escape(size) + r"(?:\.0)?(?: ?(?:us|m|d|medium|regular|\(d\)|\(m\)))?", v))
-
-
-def scan_tracked(cfg):
-    """Price-check specific products (config "tracked_products") in one size at every readable store."""
-    import concurrent.futures as cf
-    tp = cfg.get("tracked_products") or {}
-    if not tp.get("items"):
-        return []
-    stores = [(s["store"], s["base_url"].rstrip("/")) for s in cfg.get("catalog_stores", []) + tp.get("extra_stores", [])]
-    stores = list(dict((b, (n, b)) for n, b in stores).values())
-    hist_path = DATA / "tracked_history.json"
-    hist = load_json(hist_path, {})
-    today = datetime.now(timezone.utc).date().isoformat()
-
-    def one_store(args):
-        t, (store, base) = args
-        rows, seen = [], set()
-        for q in t["search"]:
-            try:
-                d = fetch_json(f"{base}/search/suggest.json?q={urllib.parse.quote(q)}"
-                               "&resources%5Btype%5D=product&resources%5Blimit%5D=10")
-            except Exception:
-                return rows
-            for p in d["resources"]["results"]["products"]:
-                title = p["title"]
-                if p["handle"] in seen or not all(w in title.lower() for w in t["title_all"]):
-                    continue
-                if t.get("gender") == "men" and _NOT_MEN.search(title):
-                    continue
-                seen.add(p["handle"])
-                try:
-                    prod = fetch_json(f"{base}/products/{p['handle']}.js")
-                except Exception:
-                    continue
-                vs = prod.get("variants") or []
-                in_size = [v for v in vs if v.get("available") and any(_size_is(o, t["size"]) for o in v.get("options") or [])]
-                any_stock = [v for v in vs if v.get("available")]
-                pick = in_size or any_stock or vs
-                if not pick:
-                    continue
-                v = min(pick, key=lambda v: v["price"])
-                price = v["price"] / 100
-                msrp = max((x.get("compare_at_price") or x["price"]) for x in pick) / 100
-                img = prod.get("featured_image") or ""
-                rows.append({"store": store, "title": prod["title"], "url": f"{base}/products/{p['handle']}",
-                             "price": price, "msrp": max(msrp, price),
-                             "discount": round((1 - price / msrp) * 100) if msrp > price else 0,
-                             "in_size": bool(in_size), "in_stock": bool(any_stock),
-                             "colour": " / ".join(o for o in (v.get("options") or []) if not re.match(r"(?i)(us |m |size )?\d", str(o))),
-                             "image": ("https:" + img) if img.startswith("//") else img})
-        return rows
-
-    out = []
-    for t in tp["items"]:
-        with cf.ThreadPoolExecutor(8) as ex:
-            rows = [r for rs in ex.map(one_store, [(t, s) for s in stores]) for r in rs]
-        rows.sort(key=lambda r: (not r["in_size"], not r["in_stock"], r["price"]))
-        best = next((r for r in rows if r["in_size"]), None)
-        h = hist.setdefault(t["label"], [])
-        if best:
-            h[:] = [x for x in h if x["date"] != today] + [{"date": today, "price": best["price"], "store": best["store"]}]
-            del h[:-120]
-        low = min(h, key=lambda x: x["price"]) if h else None
-        out.append({"label": t["label"], "brand": t.get("brand", ""), "gender": t.get("gender"), "size": t["size"],
-                    "rows": rows, "best": best, "lowest_seen": low, "history": h[-30:], "manual": t.get("manual", [])})
-        log(f"Tracked {t['label']}: {len(rows)} listings, best in size {best['price'] if best else '-'}")
-    hist_path.write_text(json.dumps(hist, indent=1), encoding="utf-8")
-    return out
-
-
-def scan_community(cfg):
-    """Deals people posted on Slickdeals (public RSS search feeds). Covers stores we can't scan, like REI and Sierra."""
-    import email.utils
-    import html as htmlmod
-    feeds = cfg.get("community_feeds") or {}
-    if not feeds.get("enabled", True):
-        return []
-    max_age = timedelta(days=feeds.get("max_age_days", 14))
-    now = datetime.now(timezone.utc)
-    out = {}
-    for q in feeds.get("queries", []):
-        url = ("https://slickdeals.net/newsearch.php?searcharea=deals&searchin=first&rss=1&q="
-               + urllib.parse.quote(q["q"]))
+def prune_state(items_state, days=60):
+    """Forget price history for items not seen in `days` days, so the history file doesn't grow forever."""
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    for k, st in list(items_state.items()):
         try:
-            xml = fetch(url, accept="application/rss+xml,application/xml,text/xml")
-        except Exception as e:
-            log(f"Slickdeals '{q['q']}' FAILED: {e}")
+            if datetime.fromisoformat(st.get("last_seen") or st["first_seen"]) < cutoff:
+                del items_state[k]
+        except Exception:
             continue
-        n = 0
-        for block in re.findall(r"<item>(.*?)</item>", xml, re.S):
-            def tag(name):
-                m = re.search(rf"<{name}>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</{name}>", block, re.S)
-                return htmlmod.unescape(m.group(1).strip()) if m else ""
-            title, link = tag("title"), tag("link")
-            if not title or not all(re.search(p, title, re.I) for p in q.get("must", [])):
-                continue
-            if any(re.search(p, title, re.I) for p in feeds.get("exclude", [])):
-                continue
-            try:
-                when = email.utils.parsedate_to_datetime(tag("pubDate"))
-            except Exception:
-                when = now
-            if now - when > max_age:
-                continue
-            content = tag("content:encoded")
-            site = re.search(r'data-product-exitWebsite="([^"]+)"', content)
-            site = site.group(1).lower().removeprefix("www.") if site else ""
-            store = _STORE_NAMES.get(site) or (re.match(r"\s*([A-Z][\w&'.\- ]{1,30}?) \[", tag("description")) or [None, ""])[1] or site
-            img = re.search(r'<img src="([^"]+)"', content)
-            score = re.search(r"Thumb Score:\s*([+-]?\d+)", content)
-            price = re.search(r"\$\s?(\d[\d,]*(?:\.\d\d)?)", title)
-            tid = re.search(r"/f/(\d+)", link)
-            key = "sd:" + (tid.group(1) if tid else link)
-            low = title.lower()
-            out.setdefault(key, {
-                "id": key, "title": title, "url": link.split("?")[0], "store": store, "site": site,
-                "price": float(price.group(1).replace(",", "")) if price else None,
-                "image": img.group(1) if img else "", "score": int(score.group(1)) if score else 0,
-                "posted": when.isoformat(), "query": q["q"],
-                "gender": "women" if re.search(r"\bwomen'?s\b", low) else "men" if re.search(r"\bmen'?s\b", low) else "",
-            })
-            n += 1
-        log(f"Slickdeals '{q['q']}': {n} recent deals")
-        time.sleep(cfg.get("request_delay_seconds", 1.0))
-    return sorted(out.values(), key=lambda d: d["posted"], reverse=True)
 
 
 def main():
@@ -747,6 +793,21 @@ def main():
     log(f"scan start (threshold {threshold:.0f}%)")
 
     all_items, sources = [], []
+
+    def earlier(match):
+        """Last scan's items for a feed or shop that couldn't be read this time, marked as not rechecked.
+        Deals not confirmed in the last 3 days are dropped, so a shop that stays down doesn't keep old deals up."""
+        cutoff = datetime.now(timezone.utc) - timedelta(days=3)
+        out = []
+        for i in prev.get("items", []):
+            try:
+                recent = datetime.fromisoformat(i.get("checked") or prev.get("generated")) >= cutoff
+            except Exception:
+                recent = False
+            if recent and match(i):
+                out.append(dict(i, stale=True))
+        return out
+
     for name, fn in SOURCES.items():
         t0 = time.time()
         try:
@@ -757,26 +818,33 @@ def main():
             all_items += got
         except Exception as e:
             log(f"{name} FAILED: {e}\n{traceback.format_exc()}")
-            stale = [dict(i, stale=True) for i in prev.get("items", [])
-                     if i.get("feed", i.get("source")) == name]
+            stale = earlier(lambda i: i.get("feed", i.get("source")) == name)
             sources.append({"name": name, "ok": False, "count": len(stale), "error": str(e)[:200]})
             all_items += stale
+    for p in STORE_PROBLEMS:  # single shops inside "Other stores"
+        stale = earlier(lambda i: i.get("source") == p["name"])
+        sources.append({"name": p["name"], "ok": False, "count": len(stale), "error": p["error"]})
+        all_items += stale
 
     unique = {}
     for i in all_items:  # the same evo product can come from two feeds; keep the first
         unique.setdefault(i["id"], i)
-    items = [enrich(i, cfg, state["items"], now_iso, state.get("last_scan")) for i in unique.values()]
-    # Keep watchlist items, plus anything at the collect floor or better; watch-only feeds
-    # only contribute S- and A-tier brands.
-    # Shoe stores keep only shoes (every brand); other watch-only stores also keep footwear brands' shoes.
-    shoe_brands = {brand_key(b) for b in cfg.get("footwear_brands", [])}
+    items = [enrich(i, cfg) for i in unique.values()]
+    unify_brands(items, cfg)
+    fix_placeholder_brands(items, cfg)
 
+    # Keep watchlist items, plus anything at the collect floor or better; watch-only shops only contribute
+    # the brands in brand_tiers (S and A), plus shoe brands' shoes. Shoe shops keep only shoes, from every brand.
+    shoe_brands = {brand_key(b) for b in cfg.get("footwear_brands", [])}
     # Brands left out entirely (config "exclude_brands"), matched on the start of the brand name:
     # "Jones" drops Jones, Jones Snowboards and Jones New York.
     excluded = [brand_key(b) for b in cfg.get("exclude_brands", [])]
 
     def keep(i):
-        if any(brand_key(i.get("brand", "")).startswith(x) for x in excluded):
+        keys = [k for k in (brand_key(i.get("brand")), brand_key(i.get("brand_display"))) if k]
+        if any(k.startswith(x) for k in keys for x in excluded):
+            return False
+        if re.search(r"\brentals?\b", f"{i['name']} {i.get('category', '')}", re.I):  # rental listings aren't for sale
             return False
         if i["watch"]:
             return True
@@ -785,12 +853,17 @@ def main():
         if i.get("footwear_store"):
             return i["kind"] == "footwear"
         return (not i.get("watch_only") or i["tier"] in ("S", "A")
-                or (i["kind"] == "footwear" and brand_key(i.get("brand", "")) in shoe_brands))
+                or (i["kind"] == "footwear" and brand_key(i.get("brand_display")) in shoe_brands))
     items = [i for i in items if keep(i)]
+    for i in items:
+        if not i.get("stale"):
+            i["checked"] = now_iso  # when the price was last confirmed at the shop
+        track(i, state["items"], now_iso, state.get("last_scan"))
+    prune_state(state["items"])
     items.sort(key=lambda i: (-i["discount"], i["price"]))
     for s in sources:
         if s["ok"]:
-            mine = [i for i in items if i.get("feed", i["source"]) == s["name"]]
+            mine = [i for i in items if i.get("feed", i["source"]) == s["name"] and not i.get("stale")]
             s["count"] = sum(1 for i in mine if not i["below_threshold"])
             s["watching"] = sum(1 for i in mine if i["watch"])
     state["last_scan"] = now_iso
@@ -799,23 +872,13 @@ def main():
                "brand_tiers": cfg.get("brand_tiers", {}),
                "default_brand_tier": cfg.get("default_brand_tier", "S"),
                "watchlist": [w["label"] for w in cfg.get("watchlist", [])]}
-    try:
-        payload["community"] = scan_community(cfg)
-    except Exception as e:  # never let the extra feed break the main page
-        log(f"Slickdeals FAILED: {e}")
-        payload["community"] = []
-    try:
-        payload["tracked"] = scan_tracked(cfg)
-    except Exception as e:
-        log(f"Tracked products FAILED: {e}")
-        payload["tracked"] = prev.get("tracked", [])
     STATE_PATH.write_text(json.dumps(state, indent=1), encoding="utf-8")
     DEALS_PATH.write_text(json.dumps(payload, indent=1, ensure_ascii=False), encoding="utf-8")
     write_page(payload)
+    VERSION_PATH.write_text(json.dumps({"generated": now_iso}), encoding="utf-8")
     deals = [i for i in items if not i["below_threshold"]]
-    men_fit = sum(1 for i in deals if i["size_status"] == "match")
-    log(f"scan done: {len(deals)} deals, {men_fit} confirmed in men's sizes, "
-        f"{sum(1 for i in items if i['watch'])} watchlist items (incl. closest) -> {PAGE_PATH}")
+    log(f"scan done: {len(deals)} deals at {threshold:.0f}%+, {len(items)} items at {collect:.0f}%+, "
+        f"{len(STORE_PROBLEMS)} shops couldn't be read -> {PAGE_PATH}")
     return 0
 
 
