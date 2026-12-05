@@ -20,6 +20,7 @@ DOMAINS = {
     "columbia": "columbia.com", "kahtoola": "kahtoola.com", "bogs": "bogsfootwear.com", "topoathletic": "topoathletic.com",
     "danner": "danner.com", "muck": "muckbootcompany.com", "lunasandals": "lunasandals.com", "tecnica": "tecnicasports.com",
     "inov8": "inov-8.com", "oofos": "oofos.com", "olukai": "olukai.com", "ugg": "ugg.com",
+    "cotopaxi": "cotopaxi.com", "topodesigns": "topodesigns.com",
 }
 # Material / technology logos, saved to logos/tech/ and shown on the material tags.
 TECH = {"goretex": "gore-tex.com", "primaloft": "primaloft.com", "recco": "recco.com", "polartec": "polartec.com"}

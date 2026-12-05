@@ -11,7 +11,8 @@ didn't happen) and publishes the page with GitHub Pages. To scan right away, ope
 - **evo**: all Arc'teryx, plus everything in evo's sale section.
 - **Other stores** (`catalog_stores` in `config.json`): Shopify stores whose public catalogs are read, such as Sports Basement,
   Ski Essentials, Strafe, Flylow, Burton, Gear Exchange, Ascent Outdoors, Neptune Mountaineering, Alpenglow Sports, Skirack,
-  Jans, Mountain Chalet, Gear West, Paragon Sports, Gearhead Outfitters, Proozy, Outdoor Play, Stio and Black Diamond.
+  Jans, Mountain Chalet, Gear West, Paragon Sports, Gearhead Outfitters, Proozy, Outdoor Play, Stio, Black Diamond,
+  Cotopaxi and Topo Designs.
   From these stores only the brands in `brand_tiers` are kept, plus shoes from the brands in `footwear_brands`.
 - **Shoe stores** (`"footwear_only": true`): Lowa, Altra, La Sportiva, Xero Shoes, Oboz, Lems, KEEN, Astral, Muck Boot,
   Luna Sandals, Runners Plus, Portland Running Company, Gazelle Sports, Pacers Running, Tradehome and XTRATUF.

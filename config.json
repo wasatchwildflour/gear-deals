@@ -26,7 +26,9 @@
       "Haglöfs",
       "Peak Performance",
       "Burton",
-      "Marmot"
+      "Marmot",
+      "Cotopaxi",
+      "Topo Designs"
     ]
   },
   "sizes": {
@@ -281,6 +283,16 @@
     {
       "store": "Flylow",
       "base_url": "https://flylowgear.com",
+      "watch_only": true
+    },
+    {
+      "store": "Cotopaxi",
+      "base_url": "https://www.cotopaxi.com",
+      "watch_only": true
+    },
+    {
+      "store": "Topo Designs",
+      "base_url": "https://topodesigns.com",
       "watch_only": true
     },
     {

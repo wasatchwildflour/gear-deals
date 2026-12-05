@@ -121,7 +121,7 @@ _KIND_RULES = [
               r"\btrunks?\b|boardshort|boxer|\bbriefs?\b|capri|\bjeans?\b"),
     ("tops", r"jacket|\bjkt\b|shell|hood|vest|fleece|\btops?\b|shirt|sweater|parka|anorak|insulat|\bdown\b|"
              r"synthetic|softshell|windbreaker|button|midlayer|mid-layer|base layer|coat|crew|polo|long[- ]sleeve|"
-             r"henley|zip|dress|jumpsuit|onesie|pullover|cardigan|\btanks?\b|\bbras?\b|singlet|bikini|swimsuit|"
+             r"henley|zip|dress|jumpsuit|\brompers?\b|onesie|pullover|cardigan|\btanks?\b|\bbras?\b|singlet|bikini|swimsuit|"
              r"one[- ]piece|rash ?guard|jersey|tunic|\bcami\b|camisole|\bblouse|snowsuit|trench|triclimate"),
     ("snow", r"\bskis?\b|snowboards?\b|\bboards?\b|\bsled\b"),
     # Last resort, for gear the name doesn't explain ("Lost Arrow Pitons" in "Climbing & Mountaineering",
