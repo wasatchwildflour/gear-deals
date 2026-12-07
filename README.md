@@ -17,6 +17,8 @@ didn't happen) and publishes the page with GitHub Pages. To scan right away, ope
 - **Shoe stores** (`"footwear_only": true`): Lowa, Altra, La Sportiva, Xero Shoes, Oboz, Lems, KEEN, Astral, Muck Boot,
   Luna Sandals, Runners Plus, Portland Running Company, Gazelle Sports, Pacers Running, Tradehome and XTRATUF.
   Only their shoes are kept, from every brand.
+- **New Balance 9060 shops:** Kith, Shoe Palace, DTLR, Feature, Lapstone & Hammer and Sneaker Politics. Only their
+  New Balance collection is read (`"path"`), only names matching `"only": "9060"` are kept, and kids' sizes are skipped.
 
 Shopify only lets a catalog be read 25,000 products deep. For bigger stores (Proozy) the scanner also reads the store's
 brand collections for the brands it keeps. If a store can't be read, the page shows its deals from the last scan,
@@ -29,6 +31,7 @@ Stores priced in Canadian dollars, pounds or euros are skipped so prices stay in
 - **Filters:** search, Men/Women/Unisex/Kids, Brand, Type, Size, Shoe type, Shoe size and Material take any number of ticks
   (none ticked means any). Min off and Sort pick one value. New & price drops is a single checkbox.
   Size applies to clothing; Shoe size and Shoe type apply to shoes; gear with no sizes always shows.
+- **Search** also finds swim shorts by "swim", "trunks" or "boardshorts" (Patagonia's Baggies, Wavefarer, Hydropeak).
 - **Types:** jackets & tops, pants & bibs, gloves, footwear, hats & accessories, packs & bags, ski & snowboard gear,
   camping & climbing, and other. Types, genders and materials are read from product names, store categories and descriptions.
 - **Cards** show the brand logo, Men's/Women's/Kids', material tags and sizes in stock.

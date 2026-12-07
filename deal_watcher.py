@@ -447,10 +447,12 @@ def scan_catalog_stores(cfg, wanted):
 
     def one(s):
         try:
-            return scan_shopify_feed(cfg, wanted, s["base_url"].rstrip("/"), "/products.json",
+            # "path" reads one collection instead of the whole catalog; "only" keeps just the products whose
+            # name matches it (sneaker shops read for New Balance 9060s only).
+            return scan_shopify_feed(cfg, wanted, s["base_url"].rstrip("/"), s.get("path", "/products.json"),
                                      s["store"], watch_only=s.get("watch_only", True),
                                      footwear_store=s.get("footwear_only", False),
-                                     default_shoe=s.get("default_shoe_type"))
+                                     default_shoe=s.get("default_shoe_type"), only=s.get("only"))
         except Exception as e:  # one store failing shouldn't sink the rest
             log(f"{s['store']} FAILED: {e}")
             STORE_PROBLEMS.append({"name": s["store"], "error": str(e)[:200]})
@@ -496,11 +498,15 @@ def brand_collection_products(cfg, base, store):
     return out
 
 
-def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear_store=False, default_shoe=None):
+def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear_store=False, default_shoe=None,
+                      only=None):
     """Any Shopify products.json feed: every variant's price and stock."""
     items = []
     products, capped = shopify_pages(cfg, f"{base}{path}")
     log(f"{store} {path}: {len(products)} products listed")
+    if only:
+        products = [p for p in products if re.search(only, p.get("title") or "", re.I)]
+        log(f"{store}: {len(products)} match {only!r}")
     if capped and path == "/products.json":
         try:
             more = brand_collection_products(cfg, base, store)
@@ -546,7 +552,7 @@ def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear
                 return s + (f" ({', '.join(more)})" if more else "")
             items.append({
                 "source": store, "brand": clean_vendor(p.get("vendor")), "id": f"{store.lower()}:{p['id']}:{colour}",
-                "watch_only": watch_only, "specs": specs, "tech": tech, "footwear_store": footwear_store,
+                "watch_only": watch_only, "specs": specs, "tech": tech, "footwear_store": footwear_store, "adults_only": bool(only),
                 "shoe_type": shoe_type_of(f"{p['title']} {p.get('product_type', '')}", tags, p.get("body_html", ""),
                                           default=default_shoe),
                 "name": p["title"], "colour": colour or "", "gender": gender_of(p["title"], tags),
@@ -849,6 +855,8 @@ def main():
         if i["watch"]:
             return True
         if i["discount"] < collect - 0.01:
+            return False
+        if i.get("adults_only") and i["gender"] == "kids":  # the 9060 shops: men's and women's pairs only
             return False
         if i.get("footwear_store"):
             return i["kind"] == "footwear"

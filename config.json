@@ -342,6 +342,54 @@
       "watch_only": true,
       "footwear_only": true,
       "default_shoe_type": "Sandals & water"
+    },
+    {
+      "store": "Kith",
+      "base_url": "https://kith.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "path": "/collections/new-balance/products.json",
+      "only": "9060"
+    },
+    {
+      "store": "Shoe Palace",
+      "base_url": "https://www.shoepalace.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "path": "/collections/new-balance/products.json",
+      "only": "9060"
+    },
+    {
+      "store": "DTLR",
+      "base_url": "https://www.dtlr.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "path": "/collections/new-balance/products.json",
+      "only": "9060"
+    },
+    {
+      "store": "Feature",
+      "base_url": "https://featuresneakerboutique.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "path": "/collections/new-balance/products.json",
+      "only": "9060"
+    },
+    {
+      "store": "Lapstone & Hammer",
+      "base_url": "https://lapstoneandhammer.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "path": "/collections/new-balance/products.json",
+      "only": "9060"
+    },
+    {
+      "store": "Sneaker Politics",
+      "base_url": "https://sneakerpolitics.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "path": "/collections/new-balance/products.json",
+      "only": "9060"
     }
   ],
   "footwear_brands": [

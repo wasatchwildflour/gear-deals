@@ -410,9 +410,13 @@ const brandOk = (i) => any("brand") || st.brand.includes(bkey(brandOf(i)));
 const matOk = (i) => any("mat") || st.mat.some(k => MAT[k] && MAT[k](i));
 const genderOk = (i) => any("gender") || st.gender.includes(i.gender);
 const kindOk = (i) => any("kind") || st.kind.includes(i.kind);
+const SWIM = /baggies|board ?shorts?|wavefarer|\btrunks?\b|swim|hydropeak|surf shorts?/i;
+const NOT_SWIM = /jacket|vest|hat|cap\b|hood|tee\b|shirt|pullover|fleece|top\b|bra\b/i;
 function qOk(i) {
   if (!st.q.trim()) return true;
-  if (!i._text) i._text = [i.name, brandOf(i), i.colour, i.source, i.category, techOf(i).join(" ")].join(" ").toLowerCase()
+  // Swim shorts rarely say "swim" or "trunks" (Baggies, Wavefarer), so those words are added for searching.
+  if (!i._text) i._text = [i.name, brandOf(i), i.colour, i.source, i.category, techOf(i).join(" "),
+                           SWIM.test(i.name) && !NOT_SWIM.test(i.name) ? "swim trunks boardshorts" : ""].join(" ").toLowerCase()
                            .normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ø/g, "o");
   return st.q.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ø/g, "o")
            .split(/\s+/).filter(Boolean).every(w => i._text.includes(w));
