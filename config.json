@@ -2,7 +2,7 @@
   "min_discount_percent": 40,
   "collect_from_percent": 20,
   "default_brand_tier": "S",
-  "scan_api": "",
+  "scan_api": "https://gear-deals-scan.wasatchwildflour.workers.dev",
   "brand_tiers": {
     "S": [
       "Arc'teryx",
