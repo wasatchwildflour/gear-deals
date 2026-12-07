@@ -34,8 +34,7 @@ Stores priced in Canadian dollars, pounds or euros are skipped so prices stay in
 - **Cards** show the brand logo, Men's/Women's/Kids', material tags and sizes in stock.
   **CHECK PRICE** marks 75%+ off at a reseller, which is usually a wrong "original price" from the store
   (a brand's own store isn't flagged).
-- **Updates:** a page left open, or saved to a phone's home screen, reloads itself when it comes back on screen and a newer
-  scan is out. On the home screen, pull down to refresh.
+- **Updates:** tap **Refresh** at the top to load the newest scan. On the home screen, pulling down works too.
 - **Prices change quickly.** Always check the store's page before buying.
 
 ## Settings (`config.json`)

@@ -39,7 +39,13 @@ button, select, input { font: inherit; }
 
 /* Header */
 .titlebar { display: flex; align-items: center; gap: 12px; }
-.titlebar > div:last-child { flex: 1; min-width: 0; }
+.titlebar > div:nth-child(2) { flex: 1; min-width: 0; }
+.refresh { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--soft);
+  color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 650; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+.refresh svg { width: 16px; height: 16px; }
+.refresh.busy svg { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 520px) { .refresh span { display: none; } .refresh { padding: 9px; } }
 .mark { width: 48px; height: 48px; flex: none; }
 .mark svg { width: 100%; height: 100%; display: block; }
 h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; line-height: 1.1; }
@@ -237,6 +243,9 @@ footer code { background: var(--soft); padding: 0 4px; border-radius: 4px; }
         <h1>Gear Deals</h1>
         <div class="tagline" id="tagline">Ski, snow and outdoor gear on sale from dozens of shops, updated every morning.</div>
       </div>
+      <button class="refresh" id="refresh" type="button" aria-label="Refresh to get the latest prices">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Refresh</span>
+      </button>
     </div>
     <div class="stats" id="stats"></div>
     <details class="sources" id="sources"></details>
@@ -712,23 +721,14 @@ init();
   }, {passive: true});
 })();
 
-// A tab left open, or the home-screen app brought back the next day, keeps showing the old page. When the page comes
-// back on screen, check the small version.json each scan publishes and reload if a newer scan is out.
-(function autoRefresh() {
-  let last = Date.now();
-  async function check() {
-    if (document.visibilityState !== "visible" || Date.now() - last < 5 * 60e3) return;
-    last = Date.now();
-    try {
-      const r = await fetch("version.json", {cache: "no-store"});
-      if (!r.ok) return;
-      const v = await r.json();
-      if (v.generated && v.generated !== DATA.generated) location.reload();
-    } catch {}  // opened as a local file, or offline
-  }
-  document.addEventListener("visibilitychange", check);
-  addEventListener("focus", check);
-  addEventListener("pageshow", (e) => { if (e.persisted) { last = 0; check(); } });
+// Refresh button: load the page again, skipping any cached copy so the newest scan shows.
+(function refreshButton() {
+  if (/[?&]r=\d/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);  // tidy the URL
+  $("refresh").addEventListener("click", (e) => {
+    e.currentTarget.classList.add("busy");
+    if (location.protocol === "file:") location.reload();
+    else location.replace(location.pathname + "?r=" + Date.now() + location.hash);
+  });
 })();
 </script>
 </body>
