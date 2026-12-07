@@ -8,7 +8,9 @@ Run:  python deal_watcher.py
 Only uses the Python standard library.
 """
 
+import collections
 import gzip
+import html
 import json
 import re
 import sys
@@ -438,6 +440,64 @@ def scan_evo(cfg, wanted, collection="arc-teryx", watch_only=False):
 # Shops in "catalog_stores" that couldn't be read this time: {"name", "error"}. main() shows their earlier deals instead.
 STORE_PROBLEMS = []
 
+# ---------- free shipping ----------
+# Shops' own words, from their homepage banner: "Free shipping on orders over $99", "$75+", "on all orders".
+# Offers with strings attached (members, bulk only, holiday cut-offs, regular-price items) don't count.
+SHIP_HOMES = {"Arc'teryx Outlet": "https://outlet.arcteryx.com/us/en/", "Arc'teryx": "https://arcteryx.com/us/en/",
+              "evo": "https://www.evo.com/"}
+_SHIP_CATCH = r"member|corps|loyalty|\bbulk\b|regular(?:ly)?[- ]priced|select(?:ed)? |first order|\bapp\b|" \
+              r"\bcode\b|by \d{1,2}/\d{1,2}|get it by|away from|canada|international|in[- ]store"
+
+
+def free_shipping_over(page):
+    """Order total for free shipping from a homepage's text: 0 for all orders, None if it can't be told."""
+    text = html.unescape(re.sub(r"<script.*?</script>|<style.*?</style>", " ", page or "", flags=re.S | re.I))
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text))
+    found = []
+    for m in re.finditer(r"free\s+(?:(?:standard|ground|us|u\.s\.|domestic|economy)\s+){0,2}shipping(.{0,50})", text, re.I):
+        after = m.group(1)
+        a = re.search(r"^[^$\d]{0,30}?\$\s?(\d{2,3})(?:\.00)?(?!\d)", after) \
+            or re.search(r"^\W*(?:&|and)?\s*(?:returns\s+)?(?:on|over|above)\s+(\d{2,3})\b", after, re.I)
+        every = not a and re.search(r"^\W*(?:on|for)?\s*(?:all|every)\s+(?:us\s+)?(?:orders|purchases)", after, re.I)
+        # Strings attached are checked just around the offer, not in the menu text that follows it.
+        near = after[:(a or every).end() + 25] if (a or every) else ""
+        if not near or re.search(_SHIP_CATCH, near, re.I):
+            continue
+        found.append(int(a.group(1)) if a else 0)
+    found = [f for f in found if f <= 300]
+    return collections.Counter(found).most_common(1)[0][0] if found else None
+
+
+def shipping_minimums(cfg):
+    """{shop: order total for free shipping} for every shop, read from its homepage; config "free_shipping_over"
+    ({"Shop": 99} or {"Shop": null} for none) overrides what's read."""
+    import concurrent.futures as cf
+    homes = dict(SHIP_HOMES)
+    homes.update({s["store"]: s["base_url"].rstrip("/") + "/" for s in cfg.get("catalog_stores", [])})
+
+    def one(kv):
+        name, url = kv
+        try:
+            return name, free_shipping_over(fetch(url, accept="text/html"))
+        except Exception:
+            return name, None
+    with cf.ThreadPoolExecutor(max_workers=8) as ex:
+        out = dict(ex.map(one, homes.items()))
+    out.update(cfg.get("free_shipping_over") or {})
+    log("free shipping: " + ", ".join(f"{k} ${v}+" for k, v in sorted(out.items()) if v is not None)
+        + f" ({sum(v is None for v in out.values())} shops without a stated minimum)")
+    return out
+
+
+def ship_tag(tags):
+    """'free' or 'no' when the shop tags a product's shipping (DTLR, TrueShot, Freedom Munitions), else None."""
+    t = " ".join(tags) if isinstance(tags, list) else str(tags or "")
+    if re.search(r"no[\s_-]*free[\s_-]*shipping|exclude[\s_-]*free[\s_-]*shipping|free[\s_-]*shipping[\s_-]*(?:no|excluded)\b", t, re.I):
+        return "no"
+    if re.search(r"(?:^|[\s,_])free[\s_-]*shipping(?![a-z])(?![\s_-]*(?:no|excluded))", t, re.I):
+        return "free"
+    return None
+
 
 def scan_catalog_stores(cfg, wanted):
     """Whole-catalog scans of other Shopify stores (config "catalog_stores"), a few at a time."""
@@ -555,7 +615,7 @@ def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear
                 return s + (f" ({', '.join(more)})" if more else "")
             items.append({
                 "source": store, "brand": clean_vendor(p.get("vendor")), "id": f"{store.lower()}:{p['id']}:{colour}",
-                "watch_only": watch_only, "specs": specs, "tech": tech, "footwear_store": footwear_store, "adults_only": bool(only),
+                "watch_only": watch_only, "specs": specs, "tech": tech, "footwear_store": footwear_store, "adults_only": bool(only), "ship": ship_tag(tags),
                 "shoe_type": shoe_type_of(f"{p['title']} {p.get('product_type', '')}", tags, p.get("body_html", ""),
                                           default=default_shoe),
                 "name": p["title"], "colour": colour or "", "gender": gender_of(p["title"], tags),
@@ -648,7 +708,7 @@ def scan_ammo_store(cfg, base, store, calibers):
         img = (p.get("images") or [{}])[0].get("src", "")
         items.append({
             "source": store, "brand": clean_vendor(p.get("vendor")), "id": f"{store.lower()}:{p['id']}:",
-            "watch_only": False, "ammo": True, "caliber": cal, "ppr": round(ppr, 4), "rounds": rounds,
+            "watch_only": False, "ammo": True, "ship": ship_tag(p.get("tags")), "caliber": cal, "ppr": round(ppr, 4), "rounds": rounds,
             "specs": "", "tech": [], "name": title, "colour": "", "gender": "unisex", "category": "Ammo",
             "url": f"{base}/products/{p['handle']}", "image": img, "msrp": price, "price": price,
             # Every pack size in stock, cheapest per round first: "1,000 rds · $0.28/rd"
@@ -957,6 +1017,15 @@ def main():
         return (not i.get("watch_only") or i["tier"] in ("S", "A")
                 or (i["kind"] == "footwear" and brand_key(i.get("brand_display")) in shoe_brands))
     items = [i for i in items if keep(i)]
+    try:
+        ship_min = shipping_minimums(cfg)
+    except Exception as e:  # never let this sink a scan
+        log(f"free shipping check failed: {e}")
+        ship_min = {}
+    for i in items:
+        # Free shipping when the shop tags the product, or this item alone reaches the shop's free-shipping total.
+        mn = ship_min.get(i["source"])
+        i["free_ship"] = i.get("ship") == "free" or (i.get("ship") != "no" and mn is not None and i["price"] >= mn)
     for i in items:
         if not i.get("stale"):
             i["checked"] = now_iso  # when the price was last confirmed at the shop
@@ -974,7 +1043,8 @@ def main():
                "brand_tiers": cfg.get("brand_tiers", {}),
                "default_brand_tier": cfg.get("default_brand_tier", "S"),
                "watchlist": [w["label"] for w in cfg.get("watchlist", [])],
-               "scan_api": cfg.get("scan_api", "")}  # the Scan button's relay (relay/worker.js); empty = no button
+               "scan_api": cfg.get("scan_api", ""),
+               "free_ship_over": {k: v for k, v in ship_min.items() if v is not None}}  # the Scan button's relay (relay/worker.js); empty = no button
     STATE_PATH.write_text(json.dumps(state, indent=1), encoding="utf-8")
     DEALS_PATH.write_text(json.dumps(payload, indent=1, ensure_ascii=False), encoding="utf-8")
     write_page(payload)

@@ -38,6 +38,10 @@ Stores priced in Canadian dollars, pounds or euros are skipped so prices stay in
 - **Search** also finds swim shorts by "swim", "trunks" or "boardshorts" (Patagonia's Baggies, Wavefarer, Hydropeak).
 - **Types:** jackets & tops, pants & bibs, gloves, footwear, hats & accessories, packs & bags, ski & snowboard gear,
   camping & climbing, and other. Types, genders and materials are read from product names, store categories and descriptions.
+- **FREE SHIPPING** tags an item when it alone reaches the shop's free-shipping total, read from the shop's homepage
+  banner each scan ("Free shipping on orders over $99"), or when the shop tags the product itself (DTLR, TrueShot).
+  Members-only, code-only, bulk-only and holiday offers don't count. `"free_shipping_over": {"Shop": 99}` in
+  config.json overrides a shop (`null` = no free shipping). The shop list shows each shop's minimum.
 - **Cards** show the brand logo, Men's/Women's/Kids', material tags and sizes in stock.
   **CHECK PRICE** marks 75%+ off at a reseller, which is usually a wrong "original price" from the store
   (a brand's own store isn't flagged).

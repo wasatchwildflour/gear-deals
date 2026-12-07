@@ -152,6 +152,7 @@ h3 { font-size: 15.5px; margin: 18px 0 10px; }
 .flag.drop { background: #7a3fc0; }
 .flag.stale { background: #777; }
 .flag.check { background: #b7791f; }
+.flag.ship { background: #1f7a4d; }
 .body { padding: 11px 13px 13px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .brandrow { display: flex; align-items: center; gap: 6px; }
 .brand { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
@@ -563,6 +564,7 @@ function renderHeader(list) {
     <div class="stat"><div class="k">New or cheaper today</div><div class="v">${fresh.toLocaleString()}</div></div>
     <div class="stat"><div class="k">Prices checked</div><div class="v" title="${esc(g.toLocaleString())}">${esc(ago(g))}<small>${esc(g.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}))}</small></div></div>`;
 }
+const shipChip = (name) => { const v = (DATA.free_ship_over || {})[name]; return v === undefined ? "" : v ? ` · free shipping $${v}+` : " · free shipping"; };
 function renderSources() {
   // One chip per shop, with how many deals it has at the great-deal mark (40%+).
   const shops = new Map();
@@ -574,7 +576,7 @@ function renderSources() {
   }
   const bad = DATA.sources.filter(s => !s.ok);
   const list = [...shops.entries()].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0]));
-  const chips = list.map(([name, e]) => `<span class="src">${esc(name)} · ${e.n ? `${e.n.toLocaleString()} at ${DATA.threshold}%+` : e.ammo ? `${e.ammo} ammo listings` : "smaller sales"}</span>`).join("")
+  const chips = list.map(([name, e]) => `<span class="src">${esc(name)} · ${e.n ? `${e.n.toLocaleString()} at ${DATA.threshold}%+` : e.ammo ? `${e.ammo} ammo listings` : "smaller sales"}${shipChip(name)}</span>`).join("")
     + bad.map(s => `<span class="src bad">${esc(s.name)} · couldn't be checked, showing earlier prices</span>`).join("");
   $("tagline").textContent = `Ski, snow and outdoor gear on sale from ${shops.size} shops, updated every morning.`;
   $("sources").innerHTML = `<summary><b>${shops.size} shops checked</b>${bad.length ? ` · <span style="color:var(--deal)">${bad.length} couldn't be reached</span>` : ""} · ${DATA.threshold}%+ off counts as a great deal</summary><div class="srclist">${chips}</div>`;
@@ -602,10 +604,16 @@ function techChip(x) {
   else if (/insul|coreloft|down|thinsulate|heatseeker|thermagraph|alpha/i.test(x)) cls = "ins";
   return `<span class="tchip ${cls}">${icon ? `<img src="${icon}" alt="">` : ""}${esc(x)}</span>`;
 }
+// Free shipping: the shop tags the product, or this item alone reaches the shop's free-shipping total.
+function shipNote(i) {
+  const over = (DATA.free_ship_over || {})[i.source];
+  return over ? `${i.source} ships free on orders of $${over}+` : over === 0 ? `${i.source} ships every order free` : `${i.source} ships this item free`;
+}
 function card(i) {
   const flags = [i.is_new ? '<span class="flag">NEW</span>' : "",
                  i.price_drop ? `<span class="flag drop" title="Was ${esc(money(i.previous_price || 0))} last scan">PRICE DROP</span>` : "",
                  i.stale ? '<span class="flag stale">NOT RECHECKED</span>' : "",
+                 i.free_ship ? `<span class="flag ship" title="${esc(shipNote(i))}">FREE SHIPPING</span>` : "",
                  suspect(i) ? '<span class="flag check" title="The store&#39;s original price looks too high. Check the real discount on the product page.">CHECK PRICE</span>' : ""].join("");
   const picked = new Set(st.size);
   const hl = s => picked.has(sizeTok(s));
