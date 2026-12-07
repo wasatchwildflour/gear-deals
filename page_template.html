@@ -180,6 +180,7 @@ h3 { font-size: 15.5px; margin: 18px 0 10px; }
 .now { font-weight: 800; font-size: 18px; letter-spacing: -0.01em; }
 .was { color: var(--muted); text-decoration: line-through; font-size: 13px; }
 .save { color: var(--deal); font-size: 12.5px; font-weight: 700; margin-left: auto; }
+.pack { color: var(--muted); font-size: 13px; margin-left: auto; }  /* ammo: "$237.80 for 1,000" */
 .sizes { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { font-size: 11.5px; padding: 1px 6px; border-radius: 5px; background: var(--chip); color: var(--muted); }
 .chip.mine { background: var(--chip-mine); color: var(--chip-mine-ink); font-weight: 700; }
@@ -260,7 +261,7 @@ footer code { background: var(--soft); padding: 0 4px; border-radius: 4px; }
   <div class="filters" id="filters">
     <div class="frow fbar">
       <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search gear, brands, colours, shops…" autocomplete="off"></label>
+        <input id="q" type="search" placeholder="Search gear, brands, shops, 9mm…" autocomplete="off"></label>
       <div class="seg" id="gender">
         <button data-v="men" type="button">Men</button><button data-v="women" type="button">Women</button><button data-v="unisex" type="button">Unisex</button><button data-v="kids" type="button">Kids</button>
       </div>
@@ -412,11 +413,16 @@ const genderOk = (i) => any("gender") || st.gender.includes(i.gender);
 const kindOk = (i) => any("kind") || st.kind.includes(i.kind);
 const SWIM = /baggies|board ?shorts?|wavefarer|\btrunks?\b|swim|hydropeak|surf shorts?/i;
 const NOT_SWIM = /jacket|vest|hat|cap\b|hood|tee\b|shirt|pullover|fleece|top\b|bra\b/i;
+// Ammo only shows when asked for: Type "Ammo" ticked, or a search like "9mm", "556", ".223" or "ammo".
+const AMMO_Q = /(^|\s)(9 ?mm|5\.?56|\.?223|ammo|ammunition)(\s|$)/i;
+const ammoWanted = () => st.kind.includes("ammo") || AMMO_Q.test(st.q);
+const AMMO_WORDS = {"9mm": "9mm 9 mm ammo", "5.56": "5.56 556 ammo", ".223": ".223 223 ammo"};
 function qOk(i) {
   if (!st.q.trim()) return true;
   // Swim shorts rarely say "swim" or "trunks" (Baggies, Wavefarer), so those words are added for searching.
   if (!i._text) i._text = [i.name, brandOf(i), i.colour, i.source, i.category, techOf(i).join(" "),
-                           SWIM.test(i.name) && !NOT_SWIM.test(i.name) ? "swim trunks boardshorts" : ""].join(" ").toLowerCase()
+                           SWIM.test(i.name) && !NOT_SWIM.test(i.name) ? "swim trunks boardshorts" : "",
+                           AMMO_WORDS[i.caliber] || ""].join(" ").toLowerCase()
                            .normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ø/g, "o");
   return st.q.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ø/g, "o")
            .split(/\s+/).filter(Boolean).every(w => i._text.includes(w));
@@ -425,6 +431,11 @@ function qOk(i) {
 const stypeOk = (i) => any("stype") || i.kind !== "footwear" || st.stype.includes(i.shoe_type);
 const baseOk = (i) => tierOk(i) && brandOk(i) && matOk(i) && shoeOk(i) && stypeOk(i) && qOk(i) && genderOk(i) && kindOk(i);
 function passes(i) {
+  if (i.kind === "ammo") {  // no discounts, genders or sizes: just type, brand, shop and search
+    if (!ammoWanted()) return false;
+    if (st.newonly && !i.is_new && !i.price_drop) return false;
+    return brandOk(i) && kindOk(i) && qOk(i);
+  }
   if (!baseOk(i) || !inSel(i)) return false;
   if (i.discount < st.min) return false;
   if (st.newonly && !i.is_new && !i.price_drop) return false;
@@ -440,11 +451,15 @@ const sorters = {
   save: (a, b) => (b.msrp - b.price) - (a.msrp - a.price),
   new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || "") || b.discount - a.discount,
 };
+// Ammo goes after gear, cheapest per round first, whatever the sort.
+const sortFor = (key) => (a, b) => (a.kind === "ammo") - (b.kind === "ammo")
+  || (a.kind === "ammo" && b.kind === "ammo" ? a.ppr - b.ppr || a.price - b.price : sorters[key](a, b));
+const perRound = (i) => `$${i.ppr < 1 ? i.ppr.toFixed(3).replace(/0$/, "") : i.ppr.toFixed(2)}/rd`;
 
 /* ---------- checkbox dropdowns ---------- */
 const KINDS = [["tops", "Jackets & tops"], ["pants", "Pants & bibs"], ["gloves", "Gloves & mitts"], ["footwear", "Footwear"],
   ["accessories", "Hats & accessories"], ["packs", "Packs & bags"], ["snow", "Ski & snowboard gear"], ["camp", "Camping & climbing"],
-  ["other", "Other"]];
+  ["other", "Other"], ["ammo", "Ammo (9mm, 5.56, .223)"]];
 const SHOE_TYPES = ["Running", "Trail running", "Hiking", "Winter & snow boots", "Rain & work boots", "Ski & snowboard boots",
   "Climbing & approach", "Sandals & water", "Slippers", "Casual & lifestyle", "Other shoes"];
 const SHOE_SIZES = []; for (let v = 5; v <= 14.5; v += 0.5) SHOE_SIZES.push(String(v));
@@ -453,13 +468,14 @@ let openMs = null;  // which dropdown is open
 
 // Options for each dropdown: [{v, label, group?, note?}], built from the deals that fit the other filters.
 function msOptions(key) {
-  const atMin = (i) => i.discount >= st.min;
+  const atMin = (i) => i.discount >= st.min || i.kind === "ammo";
   if (key === "kind") return KINDS.map(([v, label]) => ({v, label}));
   if (key === "brand") {
     const m = new Map();
     const add = (name) => { const k = bkey(name); if (k && !m.has(k)) m.set(k, {v: k, label: name, n: 0}); return m.get(k); };
     for (const brands of Object.values(DATA.brand_tiers || {})) brands.forEach(add);
-    for (const i of DATA.items) if (brandOf(i)) { const e = add(brandOf(i)); if (atMin(i)) e.n++; }
+    const ammo = ammoWanted();  // ammo makers (Federal, Winchester…) are listed only while ammo is showing
+    for (const i of DATA.items) if (brandOf(i) && (i.kind !== "ammo" || ammo)) { const e = add(brandOf(i)); if (atMin(i)) e.n++; }
     return [...m.values()].sort((a, b) => a.label.localeCompare(b.label))
       .map(e => ({v: e.v, label: e.label, note: e.n ? "" : `none at ${st.min}%+`}));
   }
@@ -537,9 +553,13 @@ function renderHeader(list) {
   const g = new Date(DATA.generated);
   const best = list.reduce((m, i) => suspect(i) ? m : Math.max(m, i.discount || 0), 0);
   const fresh = list.filter(i => i.is_new || i.price_drop).length;
+  const allAmmo = list.length && list.every(i => i.kind === "ammo");
+  const second = allAmmo
+    ? `<div class="k">Cheapest per round</div><div class="v deal">${perRound(list.reduce((m, i) => i.ppr < m.ppr ? i : m))}</div>`
+    : `<div class="k">Biggest discount</div><div class="v deal">${best ? best + "% off" : "–"}</div>`;
   $("stats").innerHTML = `
-    <div class="stat"><div class="k">Deals shown</div><div class="v">${list.length.toLocaleString()}</div></div>
-    <div class="stat"><div class="k">Biggest discount</div><div class="v deal">${best ? best + "% off" : "–"}</div></div>
+    <div class="stat"><div class="k">${allAmmo ? "Listings shown" : "Deals shown"}</div><div class="v">${list.length.toLocaleString()}</div></div>
+    <div class="stat">${second}</div>
     <div class="stat"><div class="k">New or cheaper today</div><div class="v">${fresh.toLocaleString()}</div></div>
     <div class="stat"><div class="k">Prices checked</div><div class="v" title="${esc(g.toLocaleString())}">${esc(ago(g))}<small>${esc(g.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}))}</small></div></div>`;
 }
@@ -547,13 +567,14 @@ function renderSources() {
   // One chip per shop, with how many deals it has at the great-deal mark (40%+).
   const shops = new Map();
   for (const i of DATA.items) {
-    const e = shops.get(i.source) || {n: 0};
+    const e = shops.get(i.source) || {n: 0, ammo: 0};
     if (i.discount >= DATA.threshold) e.n++;
+    if (i.kind === "ammo") e.ammo++;
     shops.set(i.source, e);
   }
   const bad = DATA.sources.filter(s => !s.ok);
   const list = [...shops.entries()].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0]));
-  const chips = list.map(([name, e]) => `<span class="src">${esc(name)} · ${e.n ? `${e.n.toLocaleString()} at ${DATA.threshold}%+` : "smaller sales"}</span>`).join("")
+  const chips = list.map(([name, e]) => `<span class="src">${esc(name)} · ${e.n ? `${e.n.toLocaleString()} at ${DATA.threshold}%+` : e.ammo ? `${e.ammo} ammo listings` : "smaller sales"}</span>`).join("")
     + bad.map(s => `<span class="src bad">${esc(s.name)} · couldn't be checked, showing earlier prices</span>`).join("");
   $("tagline").textContent = `Ski, snow and outdoor gear on sale from ${shops.size} shops, updated every morning.`;
   $("sources").innerHTML = `<summary><b>${shops.size} shops checked</b>${bad.length ? ` · <span style="color:var(--deal)">${bad.length} couldn't be reached</span>` : ""} · ${DATA.threshold}%+ off counts as a great deal</summary><div class="srclist">${chips}</div>`;
@@ -569,7 +590,7 @@ function brandRow(i) {
   const mono = b.replace(/[^A-Za-zÀ-ÿ0-9 ]/g, "").split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
   const logo = logoFor(b);
   const icon = logo ? `<img class="logo" src="${logo}" alt="">` : `<span class="mono">${esc(mono)}</span>`;
-  const sex = {men: "Men's", women: "Women's", unisex: "Unisex", kids: "Kids'"}[i.gender] || "";
+  const sex = i.kind === "ammo" ? "" : {men: "Men's", women: "Women's", unisex: "Unisex", kids: "Kids'"}[i.gender] || "";
   return `<div class="brandrow"><span class="brand" style="--b:${brandColour(b)}">${icon}${esc(b)}</span>${sex ? `<span class="sex ${esc(i.gender)}">${sex}</span>` : ""}</div>`;
 }
 function techChip(x) {
@@ -600,9 +621,11 @@ function card(i) {
     <div class="body">
       ${brandRow(i)}
       <div class="name">${esc(i.name)}</div>
-      <div class="meta">${i.shoe_type && i.shoe_type !== "Other shoes" ? `${esc(i.shoe_type)} · ` : ""}${esc(i.colour)}${i.colour ? " · " : ""}${esc(i.source)}</div>
+      <div class="meta">${i.caliber ? `${esc(i.caliber)} · ` : ""}${i.shoe_type && i.shoe_type !== "Other shoes" ? `${esc(i.shoe_type)} · ` : ""}${esc(i.colour)}${i.colour ? " · " : ""}${esc(i.source)}</div>
       ${techOf(i).length ? `<div class="tech">${techOf(i).map(techChip).join("")}</div>` : ""}
-      <div class="price"><span class="now">${money(i.price)}</span>${i.msrp > i.price ? `<span class="was">${money(i.msrp)}</span><span class="save">save ${money(i.msrp - i.price)}</span>` : ""}</div>
+      ${i.kind === "ammo"
+        ? `<div class="price"><span class="now">${esc(perRound(i))}</span><span class="pack">${money(i.price)} for ${Number(i.rounds).toLocaleString()}</span></div>`
+        : `<div class="price"><span class="now">${money(i.price)}</span>${i.msrp > i.price ? `<span class="was">${money(i.msrp)}</span><span class="save">save ${money(i.msrp - i.price)}</span>` : ""}</div>`}
       ${all.length ? `<div class="sizes">${chips}</div>` : ""}
       ${note}
     </div></a>`;
@@ -629,7 +652,7 @@ function render(resetPage = true) {
   for (const k of ["kind", "brand", "size", "stype", "shoe", "mat"]) renderMs(k);
   syncControls();
   LS.set("filters2", st);
-  const list = DATA.items.filter(passes).sort(sorters[st.sort]);
+  const list = DATA.items.filter(passes).sort(sortFor(st.sort));
   renderHeader(list);
   $("count").textContent = `${list.length.toLocaleString()} matching`;
   let empty = "No deals match these filters.";

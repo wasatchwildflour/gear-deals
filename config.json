@@ -390,6 +390,36 @@
       "footwear_only": true,
       "path": "/collections/new-balance/products.json",
       "only": "9060"
+    },
+    {
+      "store": "Target Sports USA",
+      "base_url": "https://www.targetsportsusa.com",
+      "ammo": true,
+      "calibers": [
+        "9mm",
+        "5.56",
+        ".223"
+      ]
+    },
+    {
+      "store": "TrueShot",
+      "base_url": "https://www.trueshotammo.com",
+      "ammo": true,
+      "calibers": [
+        "9mm",
+        "5.56",
+        ".223"
+      ]
+    },
+    {
+      "store": "Freedom Munitions",
+      "base_url": "https://www.freedommunitions.com",
+      "ammo": true,
+      "calibers": [
+        "9mm",
+        "5.56",
+        ".223"
+      ]
     }
   ],
   "footwear_brands": [

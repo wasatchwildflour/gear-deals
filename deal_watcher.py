@@ -447,6 +447,9 @@ def scan_catalog_stores(cfg, wanted):
 
     def one(s):
         try:
+            if s.get("ammo"):
+                return scan_ammo_store(cfg, s["base_url"].rstrip("/"), s["store"],
+                                       s.get("calibers") or [c for c, _ in AMMO_CALIBERS])
             # "path" reads one collection instead of the whole catalog; "only" keeps just the products whose
             # name matches it (sneaker shops read for New Balance 9060s only).
             return scan_shopify_feed(cfg, wanted, s["base_url"].rstrip("/"), s.get("path", "/products.json"),
@@ -562,6 +565,97 @@ def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear
                 "sizes": [label(v) for v in vs if float(v["price"]) <= price + 0.01],
                 "all_sizes_in_stock": [label(v) for v in vs],
             })
+    return items
+
+
+# ---------- ammo (config catalog_stores with "ammo": true) ----------
+# Ammo isn't "on sale" the way gear is (shops compare a box with a case), so it's ranked by price per round instead.
+AMMO_CALIBERS = [  # (label, pattern on the product name)
+    ("9mm", r"\b9\s?mm\b(?![\s-]*(?:makarov|mak\b|major|kurz|short|browning|p\.?a\.?k|blank))|\b9x19\b|parabellum"),
+    ("5.56", r"\b5\.56\b|\b5\.56x45|\bm193\b|\bm855"),
+    (".223", r"(?<![\d.])\.?223\s*(?:rem(?:ington)?\b|ammo|\d+\s*gr)|(?<![\d/])\.223\b(?!\s*/|\s*wylde)"),
+]
+AMMO_WORDS = r"\bammo\b|ammunition|\bgrains?\b|\b\d+\s?gr\b|\bfmj\b|\bjhp\b|hollow ?point|\bm193\b|\bm855|\btracer\b"
+NOT_AMMO = (r"magazine|\bmags?\b|pmag|primers?\b|projectiles?|\bbullets\b|\breload|\bdies?\b|holster|\bsights?\b|optic|scope|"
+            r"barrel|\bupper\b|\blower\b|pouch|\bkits?\b|cleaning|\bbore\b|snap ?caps?|dummy|\btrainer|base ?plate|"
+            r"conversion|suppressor|gauge|tumbler|ammo (?:can|box|crate)|\bloader|uplula|\btargets?\b|\bbags?\b|\bbelt\b|"
+            r"carrier|\blight\b|laser|\bgrips?\b|trigger|spring|semi-?auto|revolver|\bslide\b|\bbundle|\bcombo\b|"
+            r"\(not ammo\)|\.35[5-7]\b|\.224\b|\bcases?\s+only|empty|unprimed|once[- ]fired")
+# Guns, brass and reloading bullets mostly fail AMMO_WORDS (no grain weight or "ammo" in the name) or NOT_AMMO_TYPES.
+NOT_AMMO_TYPES = r"brass|bullet|reload|magazine|optic|firearm|shooting|accessor|gear|apparel"
+_COUNT = r"(\d{1,2},\d{3}|\d{1,5})"
+
+
+def ammo_rounds(variant_title, title, body=""):
+    """Rounds in one pack, from the variant ("Box of 50", "Case of 1000 (20 Boxes of 50)", "500"), else the name
+    ("500 rounds", "Case of 500"), else the description ("50 rounds per box"). None when it can't be told."""
+    def n(m):
+        return int(m.group(1).replace(",", "")) if m else None
+    v = (variant_title or "").strip()
+    if v and v.lower() != "default title":
+        if re.fullmatch(_COUNT, v):
+            return n(re.match(_COUNT, v))
+        m = re.search(r"(?:box|case|pack|can|bag|tin|crate|bucket|carton|brick|bandolier)\s+of\s+" + _COUNT, v, re.I) \
+            or re.search(_COUNT + r"\s*(?:-\s*)?(?:rounds?|rds?|ct|count|pk|pack)\b", v, re.I)
+        if m:
+            return n(m)
+    m = re.search(r"(?:box|case|pack|can|bag|tin|crate|bucket|carton|brick|bandolier)\s+of\s+" + _COUNT, title, re.I) \
+        or re.search(_COUNT + r"\s*(?:-\s*)?(?:rounds?|rds?|ct|count)\b", title, re.I)
+    if m:
+        return n(m)
+    text = re.sub(r"<[^>]+>", " ", body or "")
+    m = re.search(_COUNT + r"\s*(?:rounds?|rds?|cartridges)\s*(?:per|/|a)\s*(?:box|pack|case)", text, re.I) \
+        or re.search(r"(?:box|pack|case)\s+of\s+" + _COUNT + r"\s*(?:rounds?|rds?|cartridges)?", text, re.I)
+    return n(m)
+
+
+def ammo_caliber(title):
+    for label, pat in AMMO_CALIBERS:
+        if re.search(pat, title, re.I):
+            return label
+    return None
+
+
+def is_ammo(title, product_type=""):
+    return (bool(re.search(AMMO_WORDS, title, re.I)) and not re.search(NOT_AMMO, title, re.I)
+            and not re.search(NOT_AMMO_TYPES, product_type or "", re.I))
+
+
+def scan_ammo_store(cfg, base, store, calibers):
+    """In-stock 9mm / 5.56 / .223 cartridges from a Shopify ammo shop, one item per product, priced per round."""
+    products, capped = shopify_pages(cfg, f"{base}/products.json")
+    log(f"{store} /products.json: {len(products)} products listed" + (" (only the first 25,000)" if capped else ""))
+    items, skipped = [], 0
+    for p in products:
+        title = p.get("title") or ""
+        cal = ammo_caliber(title)
+        if cal not in calibers or not is_ammo(title, p.get("product_type")):
+            continue
+        packs = []
+        for v in p.get("variants") or []:
+            price = float(v.get("price") or 0)
+            if not v.get("available") or price <= 0:
+                continue
+            rounds = ammo_rounds(v.get("title"), title, p.get("body_html"))
+            if not rounds or not 5 <= rounds <= 5000 or not 0.08 <= price / rounds <= 6:
+                continue  # can't tell the round count, or the numbers don't add up
+            packs.append((price / rounds, rounds, price))
+        if not packs:
+            skipped += any(v.get("available") for v in p.get("variants") or [])
+            continue
+        packs.sort()
+        ppr, rounds, price = packs[0]
+        img = (p.get("images") or [{}])[0].get("src", "")
+        items.append({
+            "source": store, "brand": clean_vendor(p.get("vendor")), "id": f"{store.lower()}:{p['id']}:",
+            "watch_only": False, "ammo": True, "caliber": cal, "ppr": round(ppr, 4), "rounds": rounds,
+            "specs": "", "tech": [], "name": title, "colour": "", "gender": "unisex", "category": "Ammo",
+            "url": f"{base}/products/{p['handle']}", "image": img, "msrp": price, "price": price,
+            # Every pack size in stock, cheapest per round first: "1,000 rds · $0.28/rd"
+            "sizes": [f"{r:,} rds · ${pp:.2f}/rd" for pp, r, _ in packs],
+            "all_sizes_in_stock": [f"{r:,} rds · ${pp:.2f}/rd" for pp, r, _ in packs],
+        })
+    log(f"{store}: {len(items)} in-stock ammo listings ({', '.join(calibers)}); {skipped} in stock without a round count")
     return items
 
 
@@ -687,7 +781,7 @@ def enrich(item, cfg):
     item["brand_display"] = canonical_brand(item["brand"], cfg)
     item["name"], item["colour"] = tidy_name(item["name"], item.get("colour"), (item["brand"], item["brand_display"]))
     item["discount"] = round((1 - item["price"] / item["msrp"]) * 100) if item["msrp"] else 0
-    item["kind"] = kind_of(item["name"], item["category"])
+    item["kind"] = "ammo" if item.get("ammo") else kind_of(item["name"], item["category"])
     item["tier"] = tier_of(item["brand"], item["name"], cfg)
     # Shops often leave the category blank: an unclassified item sold in shoe sizes is a shoe. In shoe shops that also
     # goes for names that sound like clothing ("Hood River", "Mesa Crew").
@@ -852,7 +946,7 @@ def main():
             return False
         if re.search(r"\brentals?\b", f"{i['name']} {i.get('category', '')}", re.I):  # rental listings aren't for sale
             return False
-        if i["watch"]:
+        if i["watch"] or i["kind"] == "ammo":  # ammo is ranked by price per round, not discount
             return True
         if i["discount"] < collect - 0.01:
             return False

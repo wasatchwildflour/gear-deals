@@ -19,6 +19,10 @@ didn't happen) and publishes the page with GitHub Pages. To scan right away, ope
   Only their shoes are kept, from every brand.
 - **New Balance 9060 shops:** Kith, Shoe Palace, DTLR, Feature, Lapstone & Hammer and Sneaker Politics. Only their
   New Balance collection is read (`"path"`), only names matching `"only": "9060"` are kept, and kids' sizes are skipped.
+- **Ammo shops** (`"ammo": true`): Target Sports USA, TrueShot and Freedom Munitions. In-stock 9mm, 5.56 and .223
+  cartridges with a readable round count are kept (not magazines, brass, primers, reloading bullets or guns), priced
+  per round. Ammo shows only when Type is set to Ammo or the search says 9mm, 556, 5.56, 223 or ammo, and it's sorted
+  cheapest per round. Lucky Gunner, Palmetto State Armory, MidwayUSA, Brownells, SGAmmo and Ammunition Depot can't be read.
 
 Shopify only lets a catalog be read 25,000 products deep. For bigger stores (Proozy) the scanner also reads the store's
 brand collections for the brands it keeps. If a store can't be read, the page shows its deals from the last scan,
