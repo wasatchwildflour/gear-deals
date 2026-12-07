@@ -40,7 +40,10 @@ Stores priced in Canadian dollars, pounds or euros are skipped so prices stay in
 ## Scan button relay (`relay/`)
 The page can't hold a GitHub key, so the button talks to a small Cloudflare Worker (`relay/worker.js`) that holds one.
 1. Make a fine-grained GitHub token: only this repository, permission **Actions: read and write**.
-2. In `relay/`: `npx wrangler login`, `npx wrangler deploy`, then `npx wrangler secret put GITHUB_TOKEN` and paste the token.
+2. Cloudflare's "Import a repository" builds it straight from this repo (`wrangler.toml` is at the top level, root
+   directory `/`). Or from this folder: `npx wrangler login`, `npx wrangler deploy`, then
+   `npx wrangler secret put GITHUB_TOKEN` and paste the token. In the dashboard the token is a **Secret** named
+   `GITHUB_TOKEN` under the worker's Settings → Variables and Secrets.
 3. Put the worker's address in `config.json` as `scan_api`. With it empty, the button just reloads the page.
 - **Prices change quickly.** Always check the store's page before buying.
 
