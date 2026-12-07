@@ -34,7 +34,14 @@ Stores priced in Canadian dollars, pounds or euros are skipped so prices stay in
 - **Cards** show the brand logo, Men's/Women's/Kids', material tags and sizes in stock.
   **CHECK PRICE** marks 75%+ off at a reseller, which is usually a wrong "original price" from the store
   (a brand's own store isn't flagged).
-- **Updates:** tap **Refresh** at the top to load the newest scan. On the home screen, pulling down works too.
+- **Scan now:** anyone can start a fresh scan from the button at the top (at most one an hour). It counts down about
+  15 minutes, then turns into **Refresh** once the new prices are published. On the home screen, pulling down reloads.
+
+## Scan button relay (`relay/`)
+The page can't hold a GitHub key, so the button talks to a small Cloudflare Worker (`relay/worker.js`) that holds one.
+1. Make a fine-grained GitHub token: only this repository, permission **Actions: read and write**.
+2. In `relay/`: `npx wrangler login`, `npx wrangler deploy`, then `npx wrangler secret put GITHUB_TOKEN` and paste the token.
+3. Put the worker's address in `config.json` as `scan_api`. With it empty, the button just reloads the page.
 - **Prices change quickly.** Always check the store's page before buying.
 
 ## Settings (`config.json`)

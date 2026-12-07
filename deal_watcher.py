@@ -871,7 +871,8 @@ def main():
                "sources": sources, "items": items,
                "brand_tiers": cfg.get("brand_tiers", {}),
                "default_brand_tier": cfg.get("default_brand_tier", "S"),
-               "watchlist": [w["label"] for w in cfg.get("watchlist", [])]}
+               "watchlist": [w["label"] for w in cfg.get("watchlist", [])],
+               "scan_api": cfg.get("scan_api", "")}  # the Scan button's relay (relay/worker.js); empty = no button
     STATE_PATH.write_text(json.dumps(state, indent=1), encoding="utf-8")
     DEALS_PATH.write_text(json.dumps(payload, indent=1, ensure_ascii=False), encoding="utf-8")
     write_page(payload)

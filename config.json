@@ -2,6 +2,7 @@
   "min_discount_percent": 40,
   "collect_from_percent": 20,
   "default_brand_tier": "S",
+  "scan_api": "",
   "brand_tiers": {
     "S": [
       "Arc'teryx",

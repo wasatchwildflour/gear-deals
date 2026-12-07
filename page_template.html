@@ -40,12 +40,16 @@ button, select, input { font: inherit; }
 /* Header */
 .titlebar { display: flex; align-items: center; gap: 12px; }
 .titlebar > div:nth-child(2) { flex: 1; min-width: 0; }
-.refresh { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--soft);
-  color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 650; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
-.refresh svg { width: 16px; height: 16px; }
-.refresh.busy svg { animation: spin .8s linear infinite; }
+.scan { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--soft);
+  color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 650; padding: 8px 12px; border-radius: 10px; cursor: pointer;
+  font-variant-numeric: tabular-nums; }
+.scan:disabled { cursor: default; opacity: .9; }
+.scan svg { width: 16px; height: 16px; flex: none; }
+.scan.busy svg { animation: spin 1.2s linear infinite; }
+.scan.ready { background: var(--accent); border-color: var(--accent); color: #fff; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (max-width: 520px) { .refresh span { display: none; } .refresh { padding: 9px; } }
+.scannote { margin: 10px 0 0; font-size: 13px; color: var(--muted); text-align: right; }
+@media (max-width: 520px) { .scan { padding: 8px 10px; font-size: 13px; } .scannote { text-align: left; } }
 .mark { width: 48px; height: 48px; flex: none; }
 .mark svg { width: 100%; height: 100%; display: block; }
 h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; line-height: 1.1; }
@@ -243,10 +247,11 @@ footer code { background: var(--soft); padding: 0 4px; border-radius: 4px; }
         <h1>Gear Deals</h1>
         <div class="tagline" id="tagline">Ski, snow and outdoor gear on sale from dozens of shops, updated every morning.</div>
       </div>
-      <button class="refresh" id="refresh" type="button" aria-label="Refresh to get the latest prices">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Refresh</span>
+      <button class="scan" id="scan" type="button" title="Check every shop for new prices (takes about 15 minutes)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Scan now</span>
       </button>
     </div>
+    <div class="scannote" id="scannote" role="status" hidden></div>
     <div class="stats" id="stats"></div>
     <details class="sources" id="sources"></details>
     <div id="warn"></div>
@@ -721,14 +726,97 @@ init();
   }, {passive: true});
 })();
 
-// Refresh button: load the page again, skipping any cached copy so the newest scan shows.
-(function refreshButton() {
+// Scan button. Anyone can start a fresh scan of every shop through the relay (relay/worker.js, at most one an hour).
+// While it runs the button counts down about 15 minutes, then offers Refresh once the new prices are published.
+// Without a relay set up (config "scan_api"), the button just reloads the page.
+(function scanButton() {
   if (/[?&]r=\d/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);  // tidy the URL
-  $("refresh").addEventListener("click", (e) => {
-    e.currentTarget.classList.add("busy");
+  const btn = $("scan"), label = btn.querySelector("span"), note = $("scannote");
+  const API = (DATA.scan_api || "").replace(/\/+$/, "");
+  const SCAN_MS = 15 * 60e3;
+  let state = "idle", started = 0, tick = null, poll = null;
+  const reload = () => {
+    btn.classList.add("busy");
     if (location.protocol === "file:") location.reload();
-    else location.replace(location.pathname + "?r=" + Date.now() + location.hash);
-  });
+    else location.replace(location.pathname + "?r=" + Date.now() + location.hash);  // skip any cached copy
+  };
+  const clock = (iso) => new Date(iso).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+  function show(s, text, msg) {
+    state = s;
+    label.textContent = text;
+    btn.disabled = s === "scanning" || s === "starting";
+    btn.classList.toggle("busy", s === "scanning" || s === "starting");
+    btn.classList.toggle("ready", s === "ready");
+    note.textContent = msg || "";
+    note.hidden = !msg;
+  }
+  const stop = () => { clearInterval(tick); clearInterval(poll); };
+  if (!API) { show("idle", "Refresh"); btn.title = "Load the newest prices"; btn.onclick = reload; return; }
+
+  async function api(path, method = "GET") {
+    const r = await fetch(API + path, {method, cache: "no-store"});
+    return {status: r.status, body: await r.json().catch(() => ({}))};
+  }
+  // A finished scan that started after this page's scan means newer prices are published.
+  const newer = (s) => !!s.last_started && Date.parse(s.last_started) > Date.parse(DATA.generated);
+  const ready = () => { stop(); show("ready", "Refresh", "New prices are ready."); };
+
+  function scanning(startIso) {
+    stop();
+    started = Date.parse(startIso) || Date.now();
+    const step = () => {
+      const left = started + SCAN_MS - Date.now();
+      if (left > 0) {
+        const m = Math.floor(left / 60e3), sec = Math.floor((left % 60e3) / 1000);
+        show("scanning", `${m}:${String(sec).padStart(2, "0")}`,
+             "Checking every shop for new prices. You can close this page; the scan keeps going.");
+      } else if (state === "scanning") {
+        show("late", "Refresh", "Almost there. The last few shops are still being checked, so give it a minute or two.");
+      }
+    };
+    step();
+    tick = setInterval(step, 1000);
+    poll = setInterval(check, 30e3);
+  }
+
+  async function check() {
+    let s;
+    try { s = (await api("/status")).body; } catch { return null; }
+    if (s.scanning) {
+      if (state === "idle" || state === "ready") scanning(s.started);  // someone else started one
+    } else if (newer(s)) {
+      ready();
+    } else if ((state === "scanning" || state === "late") && Date.now() - started > 90e3) {
+      stop();  // the run ended without publishing
+      show("idle", "Scan now", "That scan didn't finish. The prices here are still the latest; try again later.");
+    }
+    return s;
+  }
+
+  btn.onclick = async () => {
+    if (state === "ready") return reload();
+    if (state === "late") {
+      await check();
+      if (state === "ready") return reload();
+      if (state === "late") note.textContent = "Not quite done yet. Try Refresh again in a minute.";
+      return;
+    }
+    if (state !== "idle") return;
+    show("starting", "Starting…");
+    try {
+      const {status, body} = await api("/scan", "POST");
+      if (body.scanning) return scanning(body.started);
+      if (status === 429 && body.next_allowed) {
+        return show("idle", "Scan now", `Prices were checked at ${clock(body.last_finished)}. ` +
+                    `The next scan can start at ${clock(body.next_allowed)}.`);
+      }
+      show("idle", "Scan now", "Couldn't start a scan right now. Try again later.");
+    } catch {
+      show("idle", "Scan now", "Couldn't reach the scan service. Try again later.");
+    }
+  };
+  check();  // on opening: pick up a scan someone else started, or newer prices
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state !== "starting") check(); });
 })();
 </script>
 </body>
