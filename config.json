@@ -32,6 +32,17 @@
       "Topo Designs"
     ]
   },
+  "also_keep": [
+    {
+      "kind": "helmets"
+    },
+    {
+      "kind": "goggles",
+      "brands": [
+        "Smith"
+      ]
+    }
+  ],
   "sizes": {
     "men": {
       "pants": [],
@@ -198,6 +209,30 @@
       "store": "Outdoor Play",
       "base_url": "https://www.outdoorplay.com",
       "watch_only": true
+    },
+    {
+      "store": "Smith",
+      "base_url": "https://www.smithoptics.com",
+      "watch_only": true,
+      "brand": "Smith"
+    },
+    {
+      "store": "Anon",
+      "base_url": "https://www.anonoptics.com",
+      "watch_only": true,
+      "brand": "Anon"
+    },
+    {
+      "store": "Pret",
+      "base_url": "https://www.prethelmets.com",
+      "watch_only": true,
+      "brand": "Pret"
+    },
+    {
+      "store": "Bern",
+      "base_url": "https://www.bernunlimited.com",
+      "watch_only": true,
+      "brand": "Bern"
     },
     {
       "store": "Lowa",
@@ -390,36 +425,6 @@
       "footwear_only": true,
       "path": "/collections/new-balance/products.json",
       "only": "9060"
-    },
-    {
-      "store": "Target Sports USA",
-      "base_url": "https://www.targetsportsusa.com",
-      "ammo": true,
-      "calibers": [
-        "9mm",
-        "5.56",
-        ".223"
-      ]
-    },
-    {
-      "store": "TrueShot",
-      "base_url": "https://www.trueshotammo.com",
-      "ammo": true,
-      "calibers": [
-        "9mm",
-        "5.56",
-        ".223"
-      ]
-    },
-    {
-      "store": "Freedom Munitions",
-      "base_url": "https://www.freedommunitions.com",
-      "ammo": true,
-      "calibers": [
-        "9mm",
-        "5.56",
-        ".223"
-      ]
     }
   ],
   "footwear_brands": [

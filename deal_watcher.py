@@ -193,6 +193,102 @@ def kind_of(title, category):
     return "other"
 
 
+# ---------- helmets and goggles
+# Shops file ski, bike and climbing helmets together ("Helmets"), so a helmet's use is read from its name first, then
+# the shop's category, then its tags and description. Ski helmets and ski goggles get types of their own, so config
+# "also_keep" can keep them from every brand (helmets) or a few (Smith goggles).
+_HELMET_USES = [
+    ("snow", r"\bski|snow|winter|freeride|freeski|backcountry|alpine touring|\bslopes?\b|\bpiste"),
+    ("bike", r"\bbikes?\b|bicycl|cycling|\bcycle\b|\bmtb\b|mountain bik|\broad\b|gravel|enduro|\bbmx\b|full[- ]?face|"
+             r"commut|\burban\b|e-?bike|trail rid|singletrack"),
+    ("climb", r"climb|mountaineer|alpinis|via ferrata|\bcaving\b|rescue|at height|arborist|\bcrag"),
+    ("water", r"paddl|kayak|white ?water|\brafting\b|canoe|wake ?board|water ?sport"),
+    ("other", r"skate|hockey|baseball|softball|lacrosse|batting|equestrian|horse ?riding|riding helmet|motorcycl|\bmoto\b|"
+              r"\bmx\b|football|scooter|roller|powersport"),
+]
+_CLOTHES = r"jacket|\bvest\b|\bpants?\b|\bbibs?\b|hood(?:y|ie)|parka|\bshell\b|\btee\b|shirt|sweater|sweatshirt|glove|mitt"
+# Things for helmets ("Helmet Hood", "Boot & Helmet Bag", "Helmet Audio", "Comfort Pads"). Most are only caught right
+# after "helmet", since names carry colours ("Helmet - Light Grey").
+_NOT_HELMET = (r"helmets? (?:hood|hat|beanie|liner|cover|bag|pack|holder|net|light|lamp|audio|headphone|speaker|chip|"
+               r"lock|mount|pad|elastic|strap|clip|buckle|sticker|decal|cam\b|camera|accessor|spare|replacement|part|"
+               r"ear|chin|stand|hanger|carrier|leash|kit|visor|bracket|adapter|lens|shield|warmer)"
+               r"|\bhood\b|balaclava|beanie|headphone|speaker|\bpads?\b|padding|elastic|sticker|decal|replacement|"
+               r"spare|holder|chin ?guard|\bbags?\b|accessor|" + _CLOTHES)
+# Lenses, cases and cloths are for goggles.
+_NOT_GOGGLE = (r"goggles? (?:case|bag|cover|sleeve|strap|leash|clip|holder|pouch|cloth|wipe|cleaner|tether|foam|lens|"
+               r"band|protector|stand|saver)(?:e?s)?\b|\blens(?:es)?\b.*\bgoggles?\b|replacement|(?<!with )(?<!w/ )(?<!\+ )spare|"
+               r"lens only|cloth|wipes?\b|"
+               r"cleaner|anti-?fog|smudge|swim|snorkel|\bpool\b|\bmtb\b|\bbike|moto|\bmx\b|\bdirt\b|off-?road|"
+               r"sunglass|tear-?offs?|roll-?offs?|" + _CLOTHES)
+# Named only by the shop's category: the name must not be an accessory ("Squad Lens", "Hard Case").
+_GOGGLE_ACCESSORY = r"\blens|\bcases?\b|\bbags?\b|cover|sleeve|strap|leash|clip|holder|pouch|foam|\bband\b"
+_TYPE_NOT_GEAR = r"accessor|padding|\bparts?\b|chin ?guard|face ?mask|headphone|audio|\blens|\bbags?\b|hood"
+_TYPE_NOT_SKI_GOGGLE = r"\blens|swim|snorkel|bike|biking|cycl|\bmtb\b|moto|\bmx\b|sunglass|accessor"
+_HELMET_TAGS = {"helmet", "helmets", "ski helmet", "ski helmets", "snow helmet", "snow helmets"}
+_GOGGLE_TAGS = {"goggle", "goggles", "ski goggle", "ski goggles", "snow goggle", "snow goggles"}
+
+
+def _tag_list(tags):
+    return [t.strip().lower() for t in (tags if isinstance(tags, list) else str(tags or "").split(","))]
+
+
+# Safety standards in the description: EN 1077 / ASTM F2040 are ski helmets (some also pass the bike tests, but no
+# bike helmet passes the ski ones), EN 1078 / CPSC bike helmets, EN 12492 / UIAA climbing helmets.
+_HELMET_CERTS = [("snow", r"(?<!\d)1077(?!\d)|f ?2040(?!\d)"),
+                 ("bike", r"(?<!\d)1078(?!\d)|\bcpsc\b|f ?1447(?!\d)|nta ?8776"),
+                 ("climb", r"(?<!\d)12492(?!\d)|\buiaa\b")]
+
+
+def helmet_use(title, ptype="", tags="", body=""):
+    """"snow", "bike", "climb", "water" or "other" for a helmet, or None when nothing says. Name and category first,
+    then safety standards; tags and descriptions often mention more than one sport, so there the most-mentioned use
+    wins (a tie says nothing)."""
+    for text in (title, ptype):
+        # A name that says two ("Bike Helmet - Snow White") leaves it to the next clue.
+        uses = [use for use, pat in _HELMET_USES if re.search(pat, text, re.I)]
+        if len(uses) == 1:
+            return uses[0]
+    if re.search(r"goggle", f"{title} {ptype}", re.I):  # sold with goggles
+        return "snow"
+    body = re.sub(r"<[^>]+>", " ", body or "")
+    for use, pat in _HELMET_CERTS:
+        if re.search(pat, body, re.I):
+            return use
+    for text in (" , ".join(_tag_list(tags)), body):
+        counts = {use: len(re.findall(pat + (r"|goggle|groomer|powder" if use == "snow" else ""), text, re.I))
+                  for use, pat in _HELMET_USES}
+        best = max(counts.values())
+        if best and list(counts.values()).count(best) == 1:
+            return max(counts, key=counts.get)
+    return None
+
+
+def head_gear(title, ptype="", tags="", body=""):
+    """Type for a helmet or goggle product, or None for anything else (lenses and helmet accessories included,
+    which the usual rules file under ski gear). Ski helmets -> "helmets", climbing helmets -> "camp", other helmets
+    -> "other", ski goggles -> "goggles". A helmet-and-goggle package counts as a helmet."""
+    t, pt = title.lower(), (ptype or "").lower()
+    tag_set = set(_tag_list(tags))
+    goggle_name = re.search(r"\bgoggles?\b", t)
+    if re.search(r"\bhelmets?\b", t):
+        if re.search(_NOT_HELMET, t):
+            return None
+    elif not goggle_name and (tag_set & _HELMET_TAGS or re.search(r"\bhelmets?\b", pt) and (
+            not re.search(r"goggle", pt) or re.search(r"package|combo|bundle", pt))):
+        # Named only by the category or tags ("Vantage 2 Mips" in "Helmets").
+        if re.search(_NOT_HELMET, t) or re.search(_TYPE_NOT_GEAR, pt):
+            return None
+    elif goggle_name or re.search(r"\bgoggles?\b", pt) or tag_set & _GOGGLE_TAGS:
+        if re.search(_NOT_GOGGLE, t) or re.search(_TYPE_NOT_SKI_GOGGLE, pt) or \
+                (not goggle_name and re.search(_GOGGLE_ACCESSORY, t)):
+            return None
+        return "goggles"
+    else:
+        return None
+    use = helmet_use(title, ptype, tags, body)
+    return {"snow": "helmets", "climb": "camp", None: None}.get(use, "other")
+
+
 def watch_hits(cfg, text, gender=None, kind=None, discount=None, colour=None, prefilter=False):
     """Watchlist labels that match. Any argument left as None is not checked.
     prefilter=True skips "require_any" (fabric details aren't known until the product page is read)."""
@@ -490,7 +586,7 @@ def shipping_minimums(cfg):
 
 
 def ship_tag(tags):
-    """'free' or 'no' when the shop tags a product's shipping (DTLR, TrueShot, Freedom Munitions), else None."""
+    """'free' or 'no' when the shop tags a product's shipping (DTLR, Shoe Palace), else None."""
     t = " ".join(tags) if isinstance(tags, list) else str(tags or "")
     if re.search(r"no[\s_-]*free[\s_-]*shipping|exclude[\s_-]*free[\s_-]*shipping|free[\s_-]*shipping[\s_-]*(?:no|excluded)\b", t, re.I):
         return "no"
@@ -507,15 +603,14 @@ def scan_catalog_stores(cfg, wanted):
 
     def one(s):
         try:
-            if s.get("ammo"):
-                return scan_ammo_store(cfg, s["base_url"].rstrip("/"), s["store"],
-                                       s.get("calibers") or [c for c, _ in AMMO_CALIBERS])
             # "path" reads one collection instead of the whole catalog; "only" keeps just the products whose
-            # name matches it (sneaker shops read for New Balance 9060s only).
+            # name matches it (sneaker shops read for New Balance 9060s only); "brand" names a one-brand shop's
+            # maker when its vendor field says something else ("Anonoptics", "Bern Helmets").
             return scan_shopify_feed(cfg, wanted, s["base_url"].rstrip("/"), s.get("path", "/products.json"),
                                      s["store"], watch_only=s.get("watch_only", True),
                                      footwear_store=s.get("footwear_only", False),
-                                     default_shoe=s.get("default_shoe_type"), only=s.get("only"))
+                                     default_shoe=s.get("default_shoe_type"), only=s.get("only"),
+                                     brand=s.get("brand"))
         except Exception as e:  # one store failing shouldn't sink the rest
             log(f"{s['store']} FAILED: {e}")
             STORE_PROBLEMS.append({"name": s["store"], "error": str(e)[:200]})
@@ -544,12 +639,19 @@ def brand_collection_products(cfg, base, store):
     Used when a catalog is too big to page through in full (Proozy has more than 25,000 products)."""
     want = {brand_key(b) for bs in cfg.get("brand_tiers", {}).values() for b in bs}
     want |= {brand_key(b) for b in cfg.get("footwear_brands", [])}
+    want |= {brand_key(b) for r in cfg.get("also_keep", []) for b in r.get("brands", [])}
+    # Plus collections of the types kept from every brand ("Ski & Snowboard Helmets", "Ski Goggles").
+    kinds = {r["kind"] for r in cfg.get("also_keep", [])}
+    by_title = "|".join(pat for k, pat in (("helmets", r"\b(?:ski|snow)\b.*\bhelmets?\b"),
+                                          ("goggles", r"\b(?:ski|snow)\b.*\bgoggles?\b")) if k in kinds) or r"(?!)"
     handles = []
     for page in range(1, SHOPIFY_MAX_PAGES + 1):
         cs = fetch_json(f"{base}/collections.json?limit=250&page={page}").get("collections") or []
         if not cs:
             break
-        handles += [c["handle"] for c in cs if brand_key(c.get("title")) in want and c.get("products_count", 1)]
+        handles += [c["handle"] for c in cs if (brand_key(c.get("title")) in want
+                                                or re.search(by_title, c.get("title") or "", re.I))
+                    and c.get("products_count", 1)]
         time.sleep(cfg.get("request_delay_seconds", 1.0))
     out = []
     for h in handles:
@@ -557,12 +659,13 @@ def brand_collection_products(cfg, base, store):
             out += shopify_pages(cfg, f"{base}/collections/{h}/products.json")[0]
         except Exception as e:
             log(f"{store}: collection {h} couldn't be read: {e}")
-    log(f"{store}: catalog too big to read in full, so {len(handles)} brand collections were added ({len(out)} products)")
+    log(f"{store}: catalog too big to read in full, so {len(handles)} brand and type collections were added "
+        f"({len(out)} products)")
     return out
 
 
 def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear_store=False, default_shoe=None,
-                      only=None):
+                      only=None, brand=None):
     """Any Shopify products.json feed: every variant's price and stock."""
     items = []
     products, capped = shopify_pages(cfg, f"{base}{path}")
@@ -600,6 +703,9 @@ def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear
                 continue
             colour = v.get(f"option{ci}") if ci else ""
             by_colour.setdefault(colour, []).append(v)
+        # Helmets and goggles are typed here, where the tags and full description can still be read.
+        hint = head_gear(p["title"], p.get("product_type") or "", p.get("tags"), p.get("body_html") or "") \
+            if by_colour else None
         for colour, vs in by_colour.items():
             price = min(float(v["price"]) for v in vs)
             msrp = max(max(float(v.get("compare_at_price") or 0), float(v["price"])) for v in vs)
@@ -614,7 +720,8 @@ def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear
                         and not (len(x.split()) >= 2 and len(brand_key(x)) >= 8 and brand_key(x) in title_key)]
                 return s + (f" ({', '.join(more)})" if more else "")
             items.append({
-                "source": store, "brand": clean_vendor(p.get("vendor")), "id": f"{store.lower()}:{p['id']}:{colour}",
+                "source": store, "brand": brand or clean_vendor(p.get("vendor")), "id": f"{store.lower()}:{p['id']}:{colour}",
+                **({"kind_hint": hint} if hint else {}),
                 "watch_only": watch_only, "specs": specs, "tech": tech, "footwear_store": footwear_store, "adults_only": bool(only), "ship": ship_tag(tags),
                 "shoe_type": shoe_type_of(f"{p['title']} {p.get('product_type', '')}", tags, p.get("body_html", ""),
                                           default=default_shoe),
@@ -625,97 +732,6 @@ def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear
                 "sizes": [label(v) for v in vs if float(v["price"]) <= price + 0.01],
                 "all_sizes_in_stock": [label(v) for v in vs],
             })
-    return items
-
-
-# ---------- ammo (config catalog_stores with "ammo": true) ----------
-# Ammo isn't "on sale" the way gear is (shops compare a box with a case), so it's ranked by price per round instead.
-AMMO_CALIBERS = [  # (label, pattern on the product name)
-    ("9mm", r"\b9\s?mm\b(?![\s-]*(?:makarov|mak\b|major|kurz|short|browning|p\.?a\.?k|blank))|\b9x19\b|parabellum"),
-    ("5.56", r"\b5\.56\b|\b5\.56x45|\bm193\b|\bm855"),
-    (".223", r"(?<![\d.])\.?223\s*(?:rem(?:ington)?\b|ammo|\d+\s*gr)|(?<![\d/])\.223\b(?!\s*/|\s*wylde)"),
-]
-AMMO_WORDS = r"\bammo\b|ammunition|\bgrains?\b|\b\d+\s?gr\b|\bfmj\b|\bjhp\b|hollow ?point|\bm193\b|\bm855|\btracer\b"
-NOT_AMMO = (r"magazine|\bmags?\b|pmag|primers?\b|projectiles?|\bbullets\b|\breload|\bdies?\b|holster|\bsights?\b|optic|scope|"
-            r"barrel|\bupper\b|\blower\b|pouch|\bkits?\b|cleaning|\bbore\b|snap ?caps?|dummy|\btrainer|base ?plate|"
-            r"conversion|suppressor|gauge|tumbler|ammo (?:can|box|crate)|\bloader|uplula|\btargets?\b|\bbags?\b|\bbelt\b|"
-            r"carrier|\blight\b|laser|\bgrips?\b|trigger|spring|semi-?auto|revolver|\bslide\b|\bbundle|\bcombo\b|"
-            r"\(not ammo\)|\.35[5-7]\b|\.224\b|\bcases?\s+only|empty|unprimed|once[- ]fired")
-# Guns, brass and reloading bullets mostly fail AMMO_WORDS (no grain weight or "ammo" in the name) or NOT_AMMO_TYPES.
-NOT_AMMO_TYPES = r"brass|bullet|reload|magazine|optic|firearm|shooting|accessor|gear|apparel"
-_COUNT = r"(\d{1,2},\d{3}|\d{1,5})"
-
-
-def ammo_rounds(variant_title, title, body=""):
-    """Rounds in one pack, from the variant ("Box of 50", "Case of 1000 (20 Boxes of 50)", "500"), else the name
-    ("500 rounds", "Case of 500"), else the description ("50 rounds per box"). None when it can't be told."""
-    def n(m):
-        return int(m.group(1).replace(",", "")) if m else None
-    v = (variant_title or "").strip()
-    if v and v.lower() != "default title":
-        if re.fullmatch(_COUNT, v):
-            return n(re.match(_COUNT, v))
-        m = re.search(r"(?:box|case|pack|can|bag|tin|crate|bucket|carton|brick|bandolier)\s+of\s+" + _COUNT, v, re.I) \
-            or re.search(_COUNT + r"\s*(?:-\s*)?(?:rounds?|rds?|ct|count|pk|pack)\b", v, re.I)
-        if m:
-            return n(m)
-    m = re.search(r"(?:box|case|pack|can|bag|tin|crate|bucket|carton|brick|bandolier)\s+of\s+" + _COUNT, title, re.I) \
-        or re.search(_COUNT + r"\s*(?:-\s*)?(?:rounds?|rds?|ct|count)\b", title, re.I)
-    if m:
-        return n(m)
-    text = re.sub(r"<[^>]+>", " ", body or "")
-    m = re.search(_COUNT + r"\s*(?:rounds?|rds?|cartridges)\s*(?:per|/|a)\s*(?:box|pack|case)", text, re.I) \
-        or re.search(r"(?:box|pack|case)\s+of\s+" + _COUNT + r"\s*(?:rounds?|rds?|cartridges)?", text, re.I)
-    return n(m)
-
-
-def ammo_caliber(title):
-    for label, pat in AMMO_CALIBERS:
-        if re.search(pat, title, re.I):
-            return label
-    return None
-
-
-def is_ammo(title, product_type=""):
-    return (bool(re.search(AMMO_WORDS, title, re.I)) and not re.search(NOT_AMMO, title, re.I)
-            and not re.search(NOT_AMMO_TYPES, product_type or "", re.I))
-
-
-def scan_ammo_store(cfg, base, store, calibers):
-    """In-stock 9mm / 5.56 / .223 cartridges from a Shopify ammo shop, one item per product, priced per round."""
-    products, capped = shopify_pages(cfg, f"{base}/products.json")
-    log(f"{store} /products.json: {len(products)} products listed" + (" (only the first 25,000)" if capped else ""))
-    items, skipped = [], 0
-    for p in products:
-        title = p.get("title") or ""
-        cal = ammo_caliber(title)
-        if cal not in calibers or not is_ammo(title, p.get("product_type")):
-            continue
-        packs = []
-        for v in p.get("variants") or []:
-            price = float(v.get("price") or 0)
-            if not v.get("available") or price <= 0:
-                continue
-            rounds = ammo_rounds(v.get("title"), title, p.get("body_html"))
-            if not rounds or not 5 <= rounds <= 5000 or not 0.08 <= price / rounds <= 6:
-                continue  # can't tell the round count, or the numbers don't add up
-            packs.append((price / rounds, rounds, price))
-        if not packs:
-            skipped += any(v.get("available") for v in p.get("variants") or [])
-            continue
-        packs.sort()
-        ppr, rounds, price = packs[0]
-        img = (p.get("images") or [{}])[0].get("src", "")
-        items.append({
-            "source": store, "brand": clean_vendor(p.get("vendor")), "id": f"{store.lower()}:{p['id']}:",
-            "watch_only": False, "ammo": True, "ship": ship_tag(p.get("tags")), "caliber": cal, "ppr": round(ppr, 4), "rounds": rounds,
-            "specs": "", "tech": [], "name": title, "colour": "", "gender": "unisex", "category": "Ammo",
-            "url": f"{base}/products/{p['handle']}", "image": img, "msrp": price, "price": price,
-            # Every pack size in stock, cheapest per round first: "1,000 rds · $0.28/rd"
-            "sizes": [f"{r:,} rds · ${pp:.2f}/rd" for pp, r, _ in packs],
-            "all_sizes_in_stock": [f"{r:,} rds · ${pp:.2f}/rd" for pp, r, _ in packs],
-        })
-    log(f"{store}: {len(items)} in-stock ammo listings ({', '.join(calibers)}); {skipped} in stock without a round count")
     return items
 
 
@@ -760,7 +776,8 @@ def tier_of(brand, name, cfg):
 def canonical_brand(brand, cfg):
     """Tidy brand name for display: "NORRONA" -> "Norrøna", "Strafe Outerwear" -> "Strafe"."""
     key = brand_key(brand)
-    for brands in cfg.get("brand_tiers", {}).values():
+    # Brands named in "also_keep" too, so "Smith Optics" is "Smith" and "Smith Holt Helmet" becomes "Holt Helmet".
+    for brands in list(cfg.get("brand_tiers", {}).values()) + [r.get("brands", []) for r in cfg.get("also_keep", [])]:
         for b in brands:
             bk = brand_key(b)
             if key and (key == bk or (len(bk) >= 5 and key.startswith(bk))):
@@ -769,6 +786,7 @@ def canonical_brand(brand, cfg):
 
 
 _BRAND_SUFFIX = re.compile(r"\s+(?:footwear|outerwear|equipment|apparel|clothing|usa|inc\.?|llc|co\.?|company|"
+                           r"(?:sports? )?optics|sunglasses|eyewear|helmets|"
                            r"north america|international|sportswear|gear|running|athletics?|brands?|shoes?|one one)$", re.I)  # HOKA ONE ONE
 
 
@@ -787,7 +805,8 @@ def unify_brands(items, cfg):
     seen elsewhere, so "Mountain Equipment" stays."""
     from collections import Counter
     known = {}
-    for b in [b for bs in cfg.get("brand_tiers", {}).values() for b in bs] + cfg.get("footwear_brands", []):
+    for b in [b for bs in cfg.get("brand_tiers", {}).values() for b in bs] + cfg.get("footwear_brands", []) + \
+            [b for r in cfg.get("also_keep", []) for b in r.get("brands", [])]:
         known.setdefault(brand_key(b), b)
     alias = {brand_key(s): b for b in known.values() for s in _brand_forms(b)[1:]}  # "Topo" -> "Topo Athletic"
     seen = {}
@@ -811,7 +830,8 @@ def fix_placeholder_brands(items, cfg):
     the name: "Women's Saucony Switchback 2". When most of a shop's items under one vendor start with another brand
     seen on the page, that brand is used and taken out of the name."""
     from collections import defaultdict
-    config_brands = [b for bs in cfg.get("brand_tiers", {}).values() for b in bs] + cfg.get("footwear_brands", [])
+    config_brands = [b for bs in cfg.get("brand_tiers", {}).values() for b in bs] + cfg.get("footwear_brands", []) + \
+        [b for r in cfg.get("also_keep", []) for b in r.get("brands", [])]
     index = {brand_key(b): b for b in config_brands}
     index.update({brand_key(i["brand_display"]): i["brand_display"] for i in items if i["brand_display"]})
 
@@ -841,7 +861,7 @@ def enrich(item, cfg):
     item["brand_display"] = canonical_brand(item["brand"], cfg)
     item["name"], item["colour"] = tidy_name(item["name"], item.get("colour"), (item["brand"], item["brand_display"]))
     item["discount"] = round((1 - item["price"] / item["msrp"]) * 100) if item["msrp"] else 0
-    item["kind"] = "ammo" if item.get("ammo") else kind_of(item["name"], item["category"])
+    item["kind"] = item.get("kind_hint") or kind_of(item["name"], item["category"])
     item["tier"] = tier_of(item["brand"], item["name"], cfg)
     # Shops often leave the category blank: an unclassified item sold in shoe sizes is a shoe. In shoe shops that also
     # goes for names that sound like clothing ("Hood River", "Mesa Crew").
@@ -850,7 +870,7 @@ def enrich(item, cfg):
         maybe_shoe = item["kind"] in ("other", "tops", "pants")
     else:  # kids' clothing comes in number sizes too
         maybe_shoe = item["kind"] == "other" and item["gender"] != "kids"
-    if maybe_shoe and looks_like_shoe_sizes(stock, shoe_shop=bool(item.get("footwear_store"))):
+    if maybe_shoe and not item.get("kind_hint") and looks_like_shoe_sizes(stock, shoe_shop=bool(item.get("footwear_store"))):
         item["kind"] = "footwear"
     if item["kind"] == "footwear":
         item["shoe_type"] = item.get("shoe_type") or shoe_type_of(f"{item['name']} {item['category']}")
@@ -999,6 +1019,19 @@ def main():
     # Brands left out entirely (config "exclude_brands"), matched on the start of the brand name:
     # "Jones" drops Jones, Jones Snowboards and Jones New York.
     excluded = [brand_key(b) for b in cfg.get("exclude_brands", [])]
+    # Types kept from every shop whatever the brand tier (config "also_keep"): ski helmets from every brand, and
+    # goggles only from the brands listed ("Smith" also takes "Smith Optics").
+    also_keep = cfg.get("also_keep", [])
+
+    def also_kept(i):
+        keys = [k for k in (brand_key(i.get("brand_display")), brand_key(i.get("brand"))) if k]
+        for r in also_keep:
+            if r.get("kind") != i["kind"]:
+                continue
+            if not r.get("brands") or any(k == bk or (len(bk) >= 5 and k.startswith(bk))
+                                          for bk in map(brand_key, r["brands"]) for k in keys):
+                return True
+        return False
 
     def keep(i):
         keys = [k for k in (brand_key(i.get("brand")), brand_key(i.get("brand_display"))) if k]
@@ -1006,7 +1039,7 @@ def main():
             return False
         if re.search(r"\brentals?\b", f"{i['name']} {i.get('category', '')}", re.I):  # rental listings aren't for sale
             return False
-        if i["watch"] or i["kind"] == "ammo":  # ammo is ranked by price per round, not discount
+        if i["watch"]:
             return True
         if i["discount"] < collect - 0.01:
             return False
@@ -1014,7 +1047,7 @@ def main():
             return False
         if i.get("footwear_store"):
             return i["kind"] == "footwear"
-        return (not i.get("watch_only") or i["tier"] in ("S", "A")
+        return (not i.get("watch_only") or i["tier"] in ("S", "A") or also_kept(i)
                 or (i["kind"] == "footwear" and brand_key(i.get("brand_display")) in shoe_brands))
     items = [i for i in items if keep(i)]
     try:

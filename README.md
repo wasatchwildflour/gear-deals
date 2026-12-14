@@ -13,19 +13,17 @@ didn't happen) and publishes the page with GitHub Pages. To scan right away, ope
   Ski Essentials, Strafe, Flylow, Burton, Gear Exchange, Ascent Outdoors, Neptune Mountaineering, Alpenglow Sports, Skirack,
   Jans, Mountain Chalet, Gear West, Paragon Sports, Gearhead Outfitters, Proozy, Outdoor Play, Stio, Black Diamond,
   Cotopaxi and Topo Designs.
-  From these stores only the brands in `brand_tiers` are kept, plus shoes from the brands in `footwear_brands`.
+  From these stores only the brands in `brand_tiers` are kept, plus shoes from the brands in `footwear_brands`,
+  plus the types in `also_keep`: ski helmets from every brand and Smith goggles.
+- **Helmet and goggle makers:** Smith, Anon, Pret and Bern. Only their ski helmets (and Smith's goggles) are kept;
+  `"brand"` names the maker when the store's vendor field says something else ("Anonoptics", "Bern Helmets").
 - **Shoe stores** (`"footwear_only": true`): Lowa, Altra, La Sportiva, Xero Shoes, Oboz, Lems, KEEN, Astral, Muck Boot,
   Luna Sandals, Runners Plus, Portland Running Company, Gazelle Sports, Pacers Running, Tradehome and XTRATUF.
   Only their shoes are kept, from every brand.
 - **New Balance 9060 shops:** Kith, Shoe Palace, DTLR, Feature, Lapstone & Hammer and Sneaker Politics. Only their
   New Balance collection is read (`"path"`), only names matching `"only": "9060"` are kept, and kids' sizes are skipped.
-- **Ammo shops** (`"ammo": true`): Target Sports USA, TrueShot and Freedom Munitions. In-stock 9mm, 5.56 and .223
-  cartridges with a readable round count are kept (not magazines, brass, primers, reloading bullets or guns), priced
-  per round. Ammo shows only when Type is set to Ammo or the search says 9mm, 556, 5.56, 223 or ammo, and it's sorted
-  cheapest per round. Lucky Gunner, Palmetto State Armory, MidwayUSA, Brownells, SGAmmo and Ammunition Depot can't be read.
-
-Shopify only lets a catalog be read 25,000 products deep. For bigger stores (Proozy) the scanner also reads the store's
-brand collections for the brands it keeps. If a store can't be read, the page shows its deals from the last scan,
+Shopify only lets a catalog be read 25,000 products deep. For bigger stores (Proozy, Gear Exchange) the scanner also
+reads the store's brand collections for the brands it keeps, and its ski helmet and ski goggle collections. If a store can't be read, the page shows its deals from the last scan,
 marked "Not rechecked", for up to 3 days. Rental listings are skipped.
 
 Stores that block automated checks are left out on purpose; the scanner doesn't try to get around bot protection.
@@ -37,9 +35,16 @@ Stores priced in Canadian dollars, pounds or euros are skipped so prices stay in
   Size applies to clothing; Shoe size and Shoe type apply to shoes; gear with no sizes always shows.
 - **Search** also finds swim shorts by "swim", "trunks" or "boardshorts" (Patagonia's Baggies, Wavefarer, Hydropeak).
 - **Types:** jackets & tops, pants & bibs, gloves, footwear, hats & accessories, packs & bags, ski & snowboard gear,
-  camping & climbing, and other. Types, genders and materials are read from product names, store categories and descriptions.
+  ski helmets, ski goggles, camping & climbing, and other. Types, genders and materials are read from product names, store
+  categories and descriptions.
+- **Ski helmets:** shops file ski, bike and climbing helmets together, so a helmet's use is read from its name, then the
+  shop's category, then the safety standards in its description (EN 1077 / ASTM F2040 = ski, EN 1078 / CPSC = bike,
+  EN 12492 / UIAA = climbing), then its tags and description. Climbing helmets go under camping & climbing, bike and other
+  helmets under other. A helmet-and-goggle package counts as a ski helmet.
+- **Ski goggles:** goggles named by the product or the shop's category, without lenses, cases, cloths, straps, or
+  bike, moto and swim goggles. Searching "ski helmet" or "goggles" also finds ones whose names don't say so ("Squad MAG").
 - **FREE SHIPPING** tags an item when it alone reaches the shop's free-shipping total, read from the shop's homepage
-  banner each scan ("Free shipping on orders over $99"), or when the shop tags the product itself (DTLR, TrueShot).
+  banner each scan ("Free shipping on orders over $99"), or when the shop tags the product itself (DTLR, Shoe Palace).
   Members-only, code-only, bulk-only and holiday offers don't count. `"free_shipping_over": {"Shop": 99}` in
   config.json overrides a shop (`null` = no free shipping). The shop list shows each shop's minimum.
 - **Cards** show the brand logo, Men's/Women's/Kids', material tags and sizes in stock.
@@ -61,6 +66,8 @@ The page can't hold a GitHub key, so the button talks to a small Cloudflare Work
 ## Settings (`config.json`)
 - `min_discount_percent`: what counts as a great deal (40); `collect_from_percent`: the lowest discount kept (20).
 - `brand_tiers`: brands that `watch_only` stores collect. `footwear_brands`: shoe brands those stores also collect.
+- `also_keep`: types those stores also collect whatever the brand tier: `{"kind": "helmets"}` (every brand) and
+  `{"kind": "goggles", "brands": ["Smith"]}` (only the brands listed; "Smith" also matches "Smith Optics").
 - `exclude_brands`: brands left out everywhere (now Jones, which also drops Jones New York).
 - `catalog_stores`: Shopify stores to read. `footwear_only` keeps only shoes; `default_shoe_type` is used when a shoe's
   type can't be worked out from its name.
