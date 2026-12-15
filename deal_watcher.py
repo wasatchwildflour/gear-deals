@@ -198,11 +198,14 @@ def kind_of(title, category):
 # the shop's category, then its tags and description. Ski helmets and ski goggles get types of their own, so config
 # "also_keep" can keep them from every brand (helmets) or a few (Smith goggles).
 _HELMET_USES = [
-    ("snow", r"\bski|snow|winter|freeride|freeski|backcountry|alpine touring|\bslopes?\b|\bpiste"),
+    # Whole words only: "Skimboarding" and "skin" aren't skiing.
+    ("snow", r"\bski(?:s|ing|ers?|wear)?\b|skimo|snow|winter|freeride|freeski|backcountry|alpine touring|\bslopes?\b|\bpiste"),
     ("bike", r"\bbikes?\b|bicycl|cycling|\bcycle\b|\bmtb\b|mountain bik|\broad\b|gravel|enduro|\bbmx\b|full[- ]?face|"
              r"commut|\burban\b|e-?bike|trail rid|singletrack"),
     ("climb", r"climb|mountaineer|alpinis|via ferrata|\bcaving\b|rescue|at height|arborist|\bcrag"),
-    ("water", r"paddl|kayak|white ?water|\brafting\b|canoe|wake ?board|water ?sport"),
+    # Not a bare "Surf", which is also a colour ("Mammut Wall Rider - Surf" is a climbing helmet).
+    ("water", r"paddl|kayak|white ?water|\brafting\b|canoe|wake ?board|water ?sport|\bsurf(?:ing)? helmets?|"
+              r"\bsurf(?:ers?|ing)\b|kite ?(?:board|surf)|wind ?surf|\bsup\b|body ?board|skim ?board"),
     ("other", r"skate|hockey|baseball|softball|lacrosse|batting|equestrian|horse ?riding|riding helmet|motorcycl|\bmoto\b|"
               r"\bmx\b|football|scooter|roller|powersport"),
 ]
@@ -236,7 +239,8 @@ def _tag_list(tags):
 # bike helmet passes the ski ones), EN 1078 / CPSC bike helmets, EN 12492 / UIAA climbing helmets.
 _HELMET_CERTS = [("snow", r"(?<!\d)1077(?!\d)|f ?2040(?!\d)"),
                  ("bike", r"(?<!\d)1078(?!\d)|\bcpsc\b|f ?1447(?!\d)|nta ?8776"),
-                 ("climb", r"(?<!\d)12492(?!\d)|\buiaa\b")]
+                 ("climb", r"(?<!\d)12492(?!\d)|\buiaa\b"),
+                 ("water", r"(?<!\d)1385(?!\d)")]  # EN 1385: canoe, kayak and whitewater helmets
 
 
 def helmet_use(title, ptype="", tags="", body=""):
@@ -760,27 +764,33 @@ def brand_key(s):
 def tier_of(brand, name, cfg):
     """Brand tier from config "brand_tiers" ("S", "A", ...); "other" when the brand isn't listed.
     Falls back to the product name when the store doesn't say who makes it."""
-    key, name_key = brand_key(brand), brand_key(name)
+    keys, name_key = _vendor_keys(brand), brand_key(name)
     for tier, brands in cfg.get("brand_tiers", {}).items():
         for b in brands:
             bk = brand_key(b)
             # "Strafe Outerwear", "Spyder - Past Season" and "Arcteryx" all start with the brand key.
-            # Short keys must match exactly, so "Rab" doesn't claim "Rabbit".
+            # Short keys must match exactly, so "Rab" doesn't claim "Rabbit" (but "Rab USA" is Rab).
             prefix_ok = len(bk) >= 5
-            if (key and (key == bk or (prefix_ok and key.startswith(bk)))) or \
-                    (not key and name_key.startswith(bk)):
+            if any(k == bk or (prefix_ok and k.startswith(bk)) for k in keys) or \
+                    (not keys and name_key.startswith(bk)):
                 return tier
     return "other"
 
 
+def _vendor_keys(brand):
+    """Keys of a vendor name with and without company words: "Rab USA" -> ["rabusa", "rab"],
+    "STIO INC" -> ["stioinc", "stio"]. Empty when the store names no vendor."""
+    return [k for k in dict.fromkeys(brand_key(f) for f in _brand_forms((brand or "").strip())) if k]
+
+
 def canonical_brand(brand, cfg):
-    """Tidy brand name for display: "NORRONA" -> "Norrøna", "Strafe Outerwear" -> "Strafe"."""
-    key = brand_key(brand)
+    """Tidy brand name for display: "NORRONA" -> "Norrøna", "Strafe Outerwear" -> "Strafe", "Rab USA" -> "Rab"."""
+    keys = _vendor_keys(brand)
     # Brands named in "also_keep" too, so "Smith Optics" is "Smith" and "Smith Holt Helmet" becomes "Holt Helmet".
     for brands in list(cfg.get("brand_tiers", {}).values()) + [r.get("brands", []) for r in cfg.get("also_keep", [])]:
         for b in brands:
             bk = brand_key(b)
-            if key and (key == bk or (len(bk) >= 5 and key.startswith(bk))):
+            if any(k == bk or (len(bk) >= 5 and k.startswith(bk)) for k in keys):
                 return b
     return re.sub(r"\s*-\s*past season$", "", (brand or "").strip(), flags=re.I) or ""
 

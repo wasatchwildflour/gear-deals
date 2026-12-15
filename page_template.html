@@ -741,14 +741,22 @@ init();
 })();
 
 // Scan button. Anyone can start a fresh scan of every shop through the relay (relay/worker.js, at most one an hour).
-// While it runs the button counts down about 15 minutes, then offers Refresh once the new prices are published.
-// Without a relay set up (config "scan_api"), the button just reloads the page.
+// While it runs the button counts down for as long as the last full scan took (the relay reports it), then offers
+// Refresh once the new prices are published. Without a relay set up (config "scan_api"), the button just reloads the page.
 (function scanButton() {
   if (/[?&]r=\d/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);  // tidy the URL
   const btn = $("scan"), label = btn.querySelector("span"), note = $("scannote");
   const API = (DATA.scan_api || "").replace(/\/+$/, "");
-  const SCAN_MS = 15 * 60e3;
+  let scanMs = 15 * 60e3;  // until the relay says how long the last full scan took
   let state = "idle", started = 0, tick = null, poll = null;
+  // Adding shops makes scans longer, so the countdown follows the last real scan instead of a fixed time.
+  const learn = (s) => {
+    const took = Date.parse(s.last_finished) - Date.parse(s.last_started);
+    if (took > 5 * 60e3 && took < 90 * 60e3) {
+      scanMs = took;
+      btn.title = `Check every shop for new prices (takes about ${Math.round(took / 60e3)} minutes)`;
+    }
+  };
   const reload = () => {
     btn.classList.add("busy");
     if (location.protocol === "file:") location.reload();
@@ -779,7 +787,7 @@ init();
     stop();
     started = Date.parse(startIso) || Date.now();
     const step = () => {
-      const left = started + SCAN_MS - Date.now();
+      const left = started + scanMs - Date.now();
       if (left > 0) {
         const m = Math.floor(left / 60e3), sec = Math.floor((left % 60e3) / 1000);
         show("scanning", `${m}:${String(sec).padStart(2, "0")}`,
@@ -796,6 +804,7 @@ init();
   async function check() {
     let s;
     try { s = (await api("/status")).body; } catch { return null; }
+    learn(s);
     if (s.scanning) {
       if (state === "idle" || state === "ready") scanning(s.started);  // someone else started one
     } else if (newer(s)) {
@@ -819,6 +828,7 @@ init();
     show("starting", "Starting…");
     try {
       const {status, body} = await api("/scan", "POST");
+      learn(body);
       if (body.scanning) return scanning(body.started);
       if (status === 429 && body.next_allowed) {
         return show("idle", "Scan now", `Prices were checked at ${clock(body.last_finished)}. ` +

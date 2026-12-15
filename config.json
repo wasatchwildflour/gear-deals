@@ -211,6 +211,181 @@
       "watch_only": true
     },
     {
+      "store": "Shoebacca",
+      "base_url": "https://www.shoebacca.com",
+      "watch_only": true
+    },
+    {
+      "store": "Real Watersports",
+      "base_url": "https://www.realwatersports.com",
+      "watch_only": true
+    },
+    {
+      "store": "Cleanline Surf",
+      "base_url": "https://www.cleanlinesurf.com",
+      "watch_only": true
+    },
+    {
+      "store": "Second Ascent",
+      "base_url": "https://www.secondascent.com",
+      "watch_only": true
+    },
+    {
+      "store": "Blauer Board Shop",
+      "base_url": "https://www.blauerboardshop.com",
+      "watch_only": true
+    },
+    {
+      "store": "Sun Diego",
+      "base_url": "https://www.sundiego.com",
+      "watch_only": true
+    },
+    {
+      "store": "Fly Fish Food",
+      "base_url": "https://www.flyfishfood.com",
+      "watch_only": true
+    },
+    {
+      "store": "Ski Country Sports",
+      "base_url": "https://www.skicountrysports.com",
+      "watch_only": true
+    },
+    {
+      "store": "Jack's Surfboards",
+      "base_url": "https://www.jackssurfboards.com",
+      "watch_only": true
+    },
+    {
+      "store": "Bivouac",
+      "base_url": "https://www.bivouacannarbor.com",
+      "watch_only": true
+    },
+    {
+      "store": "Wetsuit Wearhouse",
+      "base_url": "https://www.wetsuitwearhouse.com",
+      "watch_only": true
+    },
+    {
+      "store": "Andy Thornal",
+      "base_url": "https://www.andythornal.com",
+      "watch_only": true
+    },
+    {
+      "store": "Half-Moon Outfitters",
+      "base_url": "https://www.halfmoonoutfitters.com",
+      "watch_only": true
+    },
+    {
+      "store": "Lost Coast Outfitters",
+      "base_url": "https://www.lostcoastoutfitters.com",
+      "watch_only": true
+    },
+    {
+      "store": "Appalachian Outdoors",
+      "base_url": "https://www.appoutdoors.com",
+      "watch_only": true
+    },
+    {
+      "store": "Front Range Anglers",
+      "base_url": "https://www.frontrangeanglers.com",
+      "watch_only": true
+    },
+    {
+      "store": "Pro Ski Service",
+      "base_url": "https://www.proskiservice.com",
+      "watch_only": true
+    },
+    {
+      "store": "Lip Trix",
+      "base_url": "https://www.liptrix.com",
+      "watch_only": true
+    },
+    {
+      "store": "Ski & Tennis Station",
+      "base_url": "https://www.skiandtennisstation.com",
+      "watch_only": true
+    },
+    {
+      "store": "River Sports Outfitters",
+      "base_url": "https://www.riversportsoutfitters.com",
+      "watch_only": true
+    },
+    {
+      "store": "Alpine Shop",
+      "base_url": "https://www.alpineshopvt.com",
+      "watch_only": true
+    },
+    {
+      "store": "Gorsuch",
+      "base_url": "https://www.gorsuch.com",
+      "watch_only": true
+    },
+    {
+      "store": "Great Outdoor Provision",
+      "base_url": "https://www.greatoutdoorprovision.com",
+      "watch_only": true
+    },
+    {
+      "store": "The Mountain Air",
+      "base_url": "https://www.themountainair.com",
+      "watch_only": true
+    },
+    {
+      "store": "Darkside Snowboards",
+      "base_url": "https://www.darksidesnowboards.com",
+      "watch_only": true
+    },
+    {
+      "store": "Utah Ski Gear",
+      "base_url": "https://www.utahskigear.com",
+      "watch_only": true
+    },
+    {
+      "store": "Vail Valley Anglers",
+      "base_url": "https://www.vailvalleyanglers.com",
+      "watch_only": true
+    },
+    {
+      "store": "Eastside Sports",
+      "base_url": "https://www.eastsidesports.com",
+      "watch_only": true
+    },
+    {
+      "store": "Westbank Anglers",
+      "base_url": "https://www.westbankanglers.com",
+      "watch_only": true
+    },
+    {
+      "store": "Satellite Boardshop",
+      "base_url": "https://www.satelliteboardshop.com",
+      "watch_only": true
+    },
+    {
+      "store": "Fly and Field",
+      "base_url": "https://www.flyandfield.com",
+      "watch_only": true
+    },
+    {
+      "store": "Ashland Fly Shop",
+      "base_url": "https://www.ashlandflyshop.com",
+      "watch_only": true
+    },
+    {
+      "store": "Madison River Outfitters",
+      "base_url": "https://www.madisonriveroutfitters.com",
+      "watch_only": true
+    },
+    {
+      "store": "Outdoors Inc",
+      "base_url": "https://www.outdoorsinc.com",
+      "watch_only": true
+    },
+    {
+      "store": "Lucky Feet",
+      "base_url": "https://www.luckyfeetshoes.com",
+      "watch_only": true
+    },
+    {
       "store": "Smith",
       "base_url": "https://www.smithoptics.com",
       "watch_only": true,
@@ -359,6 +534,20 @@
       "default_shoe_type": "Running"
     },
     {
+      "store": "Playmakers",
+      "base_url": "https://www.playmakers.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "default_shoe_type": "Running"
+    },
+    {
+      "store": "Potomac River Running",
+      "base_url": "https://www.potomacriverrunning.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "default_shoe_type": "Running"
+    },
+    {
       "store": "Tradehome Shoes",
       "base_url": "https://www.tradehome.com",
       "watch_only": true,
@@ -421,6 +610,46 @@
     {
       "store": "Sneaker Politics",
       "base_url": "https://sneakerpolitics.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "path": "/collections/new-balance/products.json",
+      "only": "9060"
+    },
+    {
+      "store": "Villa",
+      "base_url": "https://www.ruvilla.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "path": "/collections/new-balance/products.json",
+      "only": "9060"
+    },
+    {
+      "store": "Daddies Board Shop",
+      "base_url": "https://www.daddiesboardshop.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "path": "/collections/new-balance/products.json",
+      "only": "9060"
+    },
+    {
+      "store": "Renarts",
+      "base_url": "https://www.renarts.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "path": "/collections/new-balance/products.json",
+      "only": "9060"
+    },
+    {
+      "store": "Sole Classics",
+      "base_url": "https://www.soleclassics.com",
+      "watch_only": true,
+      "footwear_only": true,
+      "path": "/collections/new-balance/products.json",
+      "only": "9060"
+    },
+    {
+      "store": "Undefeated",
+      "base_url": "https://undefeated.com",
       "watch_only": true,
       "footwear_only": true,
       "path": "/collections/new-balance/products.json",

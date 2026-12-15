@@ -12,17 +12,25 @@ didn't happen) and publishes the page with GitHub Pages. To scan right away, ope
 - **Other stores** (`catalog_stores` in `config.json`): Shopify stores whose public catalogs are read, such as Sports Basement,
   Ski Essentials, Strafe, Flylow, Burton, Gear Exchange, Ascent Outdoors, Neptune Mountaineering, Alpenglow Sports, Skirack,
   Jans, Mountain Chalet, Gear West, Paragon Sports, Gearhead Outfitters, Proozy, Outdoor Play, Stio, Black Diamond,
-  Cotopaxi and Topo Designs.
+  Cotopaxi, Topo Designs, Blauer Board Shop, Bivouac, Ski & Tennis Station, Gorsuch, Utah Ski Gear, Darkside Snowboards,
+  Second Ascent and Ski Country Sports.
   From these stores only the brands in `brand_tiers` are kept, plus shoes from the brands in `footwear_brands`,
   plus the types in `also_keep`: ski helmets from every brand and Smith goggles.
+- **Surf and fly shops** (Patagonia, including its swim trunks): Real Watersports, Cleanline Surf, Jack's Surfboards,
+  Wetsuit Wearhouse, Sun Diego, Fly Fish Food, Lost Coast Outfitters, Vail Valley Anglers, Front Range Anglers,
+  Westbank Anglers, Fly and Field, Ashland Fly Shop and Madison River Outfitters. Same rules as the other stores.
+- **Shoe retailers read like the other stores** (only `footwear_brands` shoes, so their fashion brands stay out):
+  Shoebacca and Lucky Feet.
 - **Helmet and goggle makers:** Smith, Anon, Pret and Bern. Only their ski helmets (and Smith's goggles) are kept;
   `"brand"` names the maker when the store's vendor field says something else ("Anonoptics", "Bern Helmets").
 - **Shoe stores** (`"footwear_only": true`): Lowa, Altra, La Sportiva, Xero Shoes, Oboz, Lems, KEEN, Astral, Muck Boot,
-  Luna Sandals, Runners Plus, Portland Running Company, Gazelle Sports, Pacers Running, Tradehome and XTRATUF.
+  Luna Sandals, Runners Plus, Portland Running Company, Gazelle Sports, Pacers Running, Playmakers, Potomac River
+  Running, Tradehome and XTRATUF.
   Only their shoes are kept, from every brand.
-- **New Balance 9060 shops:** Kith, Shoe Palace, DTLR, Feature, Lapstone & Hammer and Sneaker Politics. Only their
-  New Balance collection is read (`"path"`), only names matching `"only": "9060"` are kept, and kids' sizes are skipped.
-Shopify only lets a catalog be read 25,000 products deep. For bigger stores (Proozy, Gear Exchange) the scanner also
+- **New Balance 9060 shops:** Kith, Shoe Palace, DTLR, Feature, Lapstone & Hammer, Sneaker Politics, Villa, Daddies
+  Board Shop, Renarts, Sole Classics and Undefeated. Only their New Balance collection is read (`"path"`), only names
+  matching `"only": "9060"` are kept, and kids' sizes are skipped, so their other sneakers don't flood the page.
+Shopify only lets a catalog be read 25,000 products deep. For bigger stores (Proozy, Gear Exchange, Shoebacca) the scanner also
 reads the store's brand collections for the brands it keeps, and its ski helmet and ski goggle collections. If a store can't be read, the page shows its deals from the last scan,
 marked "Not rechecked", for up to 3 days. Rental listings are skipped.
 
@@ -39,8 +47,8 @@ Stores priced in Canadian dollars, pounds or euros are skipped so prices stay in
   categories and descriptions.
 - **Ski helmets:** shops file ski, bike and climbing helmets together, so a helmet's use is read from its name, then the
   shop's category, then the safety standards in its description (EN 1077 / ASTM F2040 = ski, EN 1078 / CPSC = bike,
-  EN 12492 / UIAA = climbing), then its tags and description. Climbing helmets go under camping & climbing, bike and other
-  helmets under other. A helmet-and-goggle package counts as a ski helmet.
+  EN 12492 / UIAA = climbing, EN 1385 = water), then its tags and description. Climbing helmets go under camping &
+  climbing; bike, surf, kayak and other helmets under other. A helmet-and-goggle package counts as a ski helmet.
 - **Ski goggles:** goggles named by the product or the shop's category, without lenses, cases, cloths, straps, or
   bike, moto and swim goggles. Searching "ski helmet" or "goggles" also finds ones whose names don't say so ("Squad MAG").
 - **FREE SHIPPING** tags an item when it alone reaches the shop's free-shipping total, read from the shop's homepage
@@ -50,8 +58,8 @@ Stores priced in Canadian dollars, pounds or euros are skipped so prices stay in
 - **Cards** show the brand logo, Men's/Women's/Kids', material tags and sizes in stock.
   **CHECK PRICE** marks 75%+ off at a reseller, which is usually a wrong "original price" from the store
   (a brand's own store isn't flagged).
-- **Scan now:** anyone can start a fresh scan from the button at the top (at most one an hour). It counts down about
-  15 minutes, then turns into **Refresh** once the new prices are published. On the home screen, pulling down reloads.
+- **Scan now:** anyone can start a fresh scan from the button at the top (at most one an hour). It counts down for as
+  long as the last full scan took, then turns into **Refresh** once the new prices are published. On the home screen, pulling down reloads.
 
 ## Scan button relay (`relay/`)
 The page can't hold a GitHub key, so the button talks to a small Cloudflare Worker (`relay/worker.js`) that holds one.
