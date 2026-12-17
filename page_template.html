@@ -311,7 +311,7 @@ const money = (n) => "$" + (+n || 0).toLocaleString("en-US", {minimumFractionDig
 const LS = { get(k, d) { try { const v = localStorage.getItem("adw:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem("adw:" + k, JSON.stringify(v)); } catch {} } };
 const PAGE = 60;
-const APPAREL = ["tops", "pants", "gloves"];
+const APPAREL = ["tops", "cashmere", "pants", "gloves"];
 
 // DATA.share is set in the copy made for sharing (share_build.py): no saved sizes, built-in thumbnails.
 const SHARE = !!DATA.share;
@@ -413,8 +413,10 @@ const genderOk = (i) => any("gender") || st.gender.includes(i.gender);
 const kindOk = (i) => any("kind") || st.kind.includes(i.kind);
 const SWIM = /baggies|board ?shorts?|wavefarer|\btrunks?\b|swim|hydropeak|surf shorts?/i;
 const NOT_SWIM = /jacket|vest|hat|cap\b|hood|tee\b|shirt|pullover|fleece|top\b|bra\b/i;
-// Shops often leave out what a helmet or goggle is for ("Smith Squad Mag"), so its type's words are searchable too.
-const KIND_WORDS = {helmets: "ski snowboard snow helmet helmets", goggles: "ski snowboard snow goggle goggles"};
+// Shops often leave out what a helmet or goggle is for ("Smith Squad Mag"), or that a "Cashmere Crew" is a sweater,
+// so its type's words are searchable too.
+const KIND_WORDS = {helmets: "ski snowboard snow helmet helmets", goggles: "ski snowboard snow goggle goggles",
+                    cashmere: "cashmere sweater sweaters jumper knit knitwear"};
 function qOk(i) {
   if (!st.q.trim()) return true;
   // Swim shorts rarely say "swim" or "trunks" (Baggies, Wavefarer), so those words are added for searching.
@@ -445,7 +447,7 @@ const sorters = {
 };
 
 /* ---------- checkbox dropdowns ---------- */
-const KINDS = [["tops", "Jackets & tops"], ["pants", "Pants & bibs"], ["gloves", "Gloves & mitts"], ["footwear", "Footwear"],
+const KINDS = [["tops", "Jackets & tops"], ["cashmere", "Cashmere sweaters"], ["pants", "Pants & bibs"], ["gloves", "Gloves & mitts"], ["footwear", "Footwear"],
   ["accessories", "Hats & accessories"], ["packs", "Packs & bags"], ["snow", "Ski & snowboard gear"], ["helmets", "Ski helmets"],
   ["goggles", "Ski goggles"], ["camp", "Camping & climbing"], ["other", "Other"]];
 const SHOE_TYPES = ["Running", "Trail running", "Hiking", "Winter & snow boots", "Rain & work boots", "Ski & snowboard boots",

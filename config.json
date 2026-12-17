@@ -41,6 +41,9 @@
       "brands": [
         "Smith"
       ]
+    },
+    {
+      "kind": "cashmere"
     }
   ],
   "sizes": {
@@ -119,6 +122,23 @@
       "store": "Neptune Mountaineering",
       "base_url": "https://www.neptunemountaineering.com",
       "watch_only": true
+    },
+    {
+      "store": "Everlane",
+      "base_url": "https://www.everlane.com",
+      "watch_only": true
+    },
+    {
+      "store": "J.Press",
+      "base_url": "https://www.jpressonline.com",
+      "watch_only": true,
+      "gender": "men"
+    },
+    {
+      "store": "Hampden",
+      "base_url": "https://www.hampdenclothing.com",
+      "watch_only": true,
+      "gender": "women"
     },
     {
       "store": "Tahoe Mountain Sports",
@@ -654,6 +674,121 @@
       "footwear_only": true,
       "path": "/collections/new-balance/products.json",
       "only": "9060"
+    },
+    {
+      "store": "FRAME",
+      "base_url": "https://frame-store.com",
+      "watch_only": true,
+      "brand": "FRAME"
+    },
+    {
+      "store": "Mott & Bow",
+      "base_url": "https://www.mottandbow.com",
+      "watch_only": true
+    },
+    {
+      "store": "Marine Layer",
+      "base_url": "https://www.marinelayer.com",
+      "watch_only": true,
+      "brand": "Marine Layer"
+    },
+    {
+      "store": "Velvet",
+      "base_url": "https://www.velvet-tees.com",
+      "watch_only": true
+    },
+    {
+      "store": "Jenni Kayne",
+      "base_url": "https://www.jennikayne.com",
+      "watch_only": true,
+      "gender": "women"
+    },
+    {
+      "store": "Nili Lotan",
+      "base_url": "https://www.nililotan.com",
+      "watch_only": true,
+      "gender": "women"
+    },
+    {
+      "store": "Khaite",
+      "base_url": "https://www.khaite.com",
+      "watch_only": true,
+      "gender": "women"
+    },
+    {
+      "store": "Alex Mill",
+      "base_url": "https://www.alexmill.com",
+      "watch_only": true
+    },
+    {
+      "store": "Gobi Cashmere",
+      "base_url": "https://us.gobicashmere.com",
+      "watch_only": true
+    },
+    {
+      "store": "N.Peal",
+      "base_url": "https://us.npeal.com",
+      "watch_only": true,
+      "brand": "N.Peal"
+    },
+    {
+      "store": "White + Warren",
+      "base_url": "https://www.whiteandwarren.com",
+      "watch_only": true,
+      "gender": "women"
+    },
+    {
+      "store": "Naked Cashmere",
+      "base_url": "https://www.nakedcashmere.com",
+      "watch_only": true,
+      "brand": "Naked Cashmere"
+    },
+    {
+      "store": "Kinross",
+      "base_url": "https://www.kinrosscashmere.com",
+      "watch_only": true
+    },
+    {
+      "store": "Guest in Residence",
+      "base_url": "https://www.guestinresidence.com",
+      "watch_only": true
+    },
+    {
+      "store": "Club Monaco",
+      "base_url": "https://www.clubmonaco.com",
+      "watch_only": true
+    },
+    {
+      "store": "Naadam",
+      "base_url": "https://naadam.co",
+      "watch_only": true
+    },
+    {
+      "store": "Minnie Rose",
+      "base_url": "https://www.minnierose.com",
+      "watch_only": true,
+      "gender": "women"
+    },
+    {
+      "store": "Autumn Cashmere",
+      "base_url": "https://www.autumncashmere.com",
+      "watch_only": true
+    },
+    {
+      "store": "ATM",
+      "base_url": "https://www.atmcollection.com",
+      "watch_only": true
+    },
+    {
+      "store": "InCashmere",
+      "base_url": "https://www.incashmere.com",
+      "watch_only": true,
+      "gender": "women"
+    },
+    {
+      "store": "State Cashmere",
+      "base_url": "https://www.statecashmere.com",
+      "watch_only": true
     }
   ],
   "footwear_brands": [

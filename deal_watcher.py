@@ -293,6 +293,76 @@ def head_gear(title, ptype="", tags="", body=""):
     return {"snow": "helmets", "climb": "camp", None: None}.get(use, "other")
 
 
+# ---------- cashmere sweaters
+# Sweaters that are at least half cashmere get a type of their own, so config "also_keep" can keep them from every brand.
+# A cashmere share the shop states: "100% Cashmere", "70% Cotton, 30% Cashmere", "Cashmere 100%", "100% Grade-A
+# Mongolian cashmere", or a tag like "Feature:82% WOOL 18% CASHMERE".
+_CASHMERE_SHARE = re.compile(
+    r"(\d{1,3}(?:[.,]\d+)?)\s?%\s*(?:(?:pure|recycled|regenerated|re-?engineered|organic|mongolian|inner|italian|scottish|"
+    r"loro piana|grade[- ]?a|baby|virgin|fine|premium|sustainable|responsibly sourced|certified|good)\s+){0,3}cashmere|"
+    r"cashmere\s*[:\-]?\s*(\d{1,3}(?:[.,]\d+)?)\s?%", re.I)
+_PURE_CASHMERE = re.compile(r"\b(?:pure|all)\s+cashmere\b", re.I)
+# Fibres a name can pair with cashmere ("Cotton Cashmere" is usually 5-15% cashmere, "Cashmino" 10%).
+_CASHMERE_BLEND = re.compile(r"\b(?:cotton|wool|merino|silk|linen|alpaca|mohair|yak|camel|nylon|viscose|modal|lyocell|"
+                             r"tencel|rayon|acrylic|polyester|bamboo|blend(?:ed)?|cashmino|tech)\b", re.I)
+_FAKE_CASHMERE = re.compile(r"cashmere[- ]?(?:like|feel|touch|soft|style)\b|faux cashmere|cashmerelon", re.I)
+_SWEATER = (r"sweaters?\b|sweatshirt|jumpers?\b|cardigans?\b|\bcardi\b|crew(?:neck)?s?\b|v-?\s?necks?\b|turtle ?necks?\b|"
+            r"mock(?:[- ]?necks?)?\b|roll[- ]?necks?\b|funnel[- ]?necks?\b|pullovers?\b|hood(?:ie|y)s?\b|hooded|"
+            r"(?:half|quarter|1/4|1/2)[- ]?zip|zip[- ]?(?:up|front|cardigan|mock|hoodie)|polos?\b|henleys?\b|"
+            r"\bvests?\b|\brugby\b|\bknit(?:wear)?\b|\bshrug\b")
+# Cashmere things that aren't sweaters. "Short Sleeve" isn't shorts; a "Shawl Collar" or "Wrap Cardigan" is a sweater.
+_NOT_SWEATER = (r"dress|skirt|\bpants?\b|trouser|jogger|\bshorts\b|\bshort\b(?![- ]?sleeve)|legging|sweatpant|"
+                r"\bscar(?:f|ves)\b|\bshawls?\b(?!\s*(?:collar|neck|cardigan|lapel))|"
+                r"\bwraps?\b(?!\s*(?:cardigan|sweater|front|top))|beanie|\bhats?\b|\bcaps?\b(?!\s*sleeve)|\btoque|glove|"
+                r"mitten|\bmitts?\b|\bsocks?\b|blanket|\bthrows?\b|\brobes?\b|pajama|pyjama|\bpj\b|lounge set|\bsets?\b|"
+                r"\bbra\b|bralette|\btanks?\b|\bcamis?\b|camisole|tube top|\bdogs?\b|\bpets?\b|puppy|ornament|stocking|"
+                r"slipper|bootie|\bmasks?\b|pillow|\bcomb\b|\bcare\b|\bspray\b|shampoo|\bwash\b|gift ?card|\bcoats?\b|"
+                r"blazer|\bponcho|\bcapes?\b|\bruana|onesie|romper|jumpsuit|swaddle|headband|ear ?warmer|neck ?warmer|"
+                r"balaclava|snood|\bberet|\bkits?\b|bundle|\bbox\b|\bbags?\b|key ?chain|teddy|\btoys?\b|\bbonnet|"
+                r"\b\d+[- ]?pack\b|pack of|puffer|quilted|padded|insulated")
+# Shirts, tees, tops and jackets count only when the shop files them under sweaters ("Cashmere Button Down Shirt" in
+# "Cardigans", "Cashmere Cropped Tee" in "Womens Sweater").
+_MAYBE_NOT_SWEATER = r"(?<!sweat)\bshirts?\b|\btees?\b|t-shirt|\btops?\b|\bjackets?\b"
+_TYPE_SWEATER = r"sweater|knit|pullover|cardigan|crew ?neck|turtle ?neck|quarter ?zip|hood(?:ie|y)|\bvests?\b|jumper"
+
+
+def cashmere_share(*texts):
+    """The smallest cashmere percentage the shop states, or None. The smallest, because a description can mention
+    other pieces too ("also in 100% cashmere")."""
+    found = [float((m.group(1) or m.group(2)).replace(",", ".")) for t in texts for m in _CASHMERE_SHARE.finditer(t or "")]
+    return min(found) if found else None
+
+
+def is_sweater(title, ptype=""):
+    t, pt = title.lower(), (ptype or "").lower()
+    type_says = bool(re.search(_TYPE_SWEATER, pt)) and not re.search(_NOT_SWEATER + "|" + _MAYBE_NOT_SWEATER, pt)
+    if re.search(_NOT_SWEATER, t) or (re.search(_MAYBE_NOT_SWEATER, t) and not type_says):
+        return False
+    return bool(re.search(_SWEATER, t)) or type_says
+
+
+def cashmere_sweater(title, ptype="", tags="", body="", min_share=50):
+    """"cashmere" for a sweater that is at least half cashmere, else None. When the shop states a share (description or
+    tags), that decides. Otherwise the name has to say cashmere without naming another fibre ("Cotton Cashmere",
+    "Cashmere Blend"), or the shop has to call it pure cashmere ("100% cashmere", only "material:Cashmere" in its tags)."""
+    if not is_sweater(title, ptype):
+        return None
+    name = re.split(r"\s+(?:\||--|—)\s+", title)[0]  # "Henley | Cashmere Blue": the colour isn't the name
+    if _FAKE_CASHMERE.search(name):
+        return None
+    tag_text = " , ".join(_tag_list(tags))
+    body = html.unescape(re.sub(r"<[^>]+>", " ", body or ""))
+    share = cashmere_share(tag_text, body)
+    if share is not None:
+        return "cashmere" if share >= min_share else None
+    if re.search(r"cashmere", name, re.I):
+        return None if _CASHMERE_BLEND.search(re.sub(r"cashmere", " ", name, flags=re.I)) else "cashmere"
+    materials = re.findall(r"(?:fabric|material|content)\s*[:_-]\s*([a-z]+)", tag_text)
+    if _PURE_CASHMERE.search(body) or (materials and set(materials) == {"cashmere"}):
+        return "cashmere"
+    return None
+
+
 def watch_hits(cfg, text, gender=None, kind=None, discount=None, colour=None, prefilter=False):
     """Watchlist labels that match. Any argument left as None is not checked.
     prefilter=True skips "require_any" (fabric details aren't known until the product page is read)."""
@@ -375,14 +445,17 @@ def tech_of(description, title=""):
 
 
 # Word matches that treat _ - and digits as separators, so store tags like "gender_mens" count but "Element" doesn't.
-_KIDS_RE = re.compile(r"(?<![a-z])(kids?|youth|juniors?|jr|boys?|girls?|toddlers?|infants?|baby|babies|child|children|childrens)(?![a-z])")
+# "Baby cashmere" (and baby alpaca, merino...) is a fibre grade, not a baby's sweater.
+_KIDS_RE = re.compile(r"(?<![a-z])(kids?|youth|juniors?|jr|boys?|girls?|toddlers?|infants?|"
+                      r"baby(?!\s+(?:cashmere|alpaca|merino|camel|yak|mohair))|babies|child|children|childrens)(?![a-z])")
 _WOMEN_RE = re.compile(r"(?<![a-z])(wom[ae]n'?s?(wear)?|wmns?|ladies|lady's)(?![a-z])|^w(?:'s)? ")
 _MEN_RE = re.compile(r"(?<![a-z])(men'?s?(wear)?)(?![a-z])|^m(?:'s)? ")
 
 
-def gender_of(title, hint=""):
-    """"men", "women", "kids" or "unisex" from the product name; hint (store tags, a URL slug) is the fallback.
-    Paragon-style names starting "W " / "M " count too."""
+def gender_of(title, hint="", default="unisex"):
+    """"men", "women", "kids" or "unisex" from the product name. hint is the fallback: store tags, a URL slug, or a list
+    of clues tried in order (tags, then the shop's category, then the URL slug) until one names a gender. default is
+    for a shop that sells to one gender and says so nowhere. Paragon-style names starting "W " / "M " count too."""
     t = re.split(r"\s+\|\s+", (title or "").lower().replace("’", "'"))[0].strip()  # "Sandal | Baby Blue": colour, not age
     women, men = bool(_WOMEN_RE.search(t)), bool(_MEN_RE.search(t))
     if women != men:  # "Women's Hut Moc 2 - Ice Ice Baby": "Baby" is the colour there
@@ -391,13 +464,16 @@ def gender_of(title, hint=""):
         return "kids"
     if women and men:
         return "unisex"
-    h = (hint or "").lower().replace("’", "'")
-    women, men = bool(_WOMEN_RE.search(h)), bool(_MEN_RE.search(h))
-    if women != men:
-        return "women" if women else "men"
-    if not (women or men) and _KIDS_RE.search(h):
-        return "kids"
-    return "unisex"
+    for h in (hint if isinstance(hint, (list, tuple)) else [hint]):
+        h = (h or "").lower().replace("’", "'")
+        women, men = bool(_WOMEN_RE.search(h)), bool(_MEN_RE.search(h))
+        if women != men:
+            return "women" if women else "men"
+        if women and men:
+            return "unisex"
+        if _KIDS_RE.search(h):
+            return "kids"
+    return default
 
 
 _ACRONYM_KEEP = {"GORE-TEX", "GTX", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XC", "XL", "XXL", "XS", "US", "USA",
@@ -609,12 +685,13 @@ def scan_catalog_stores(cfg, wanted):
         try:
             # "path" reads one collection instead of the whole catalog; "only" keeps just the products whose
             # name matches it (sneaker shops read for New Balance 9060s only); "brand" names a one-brand shop's
-            # maker when its vendor field says something else ("Anonoptics", "Bern Helmets").
+            # maker when its vendor field says something else ("Anonoptics", "Bern Helmets"); "gender" is for a shop that
+            # sells to men or women only and doesn't say so on its products (White + Warren, J.Press).
             return scan_shopify_feed(cfg, wanted, s["base_url"].rstrip("/"), s.get("path", "/products.json"),
                                      s["store"], watch_only=s.get("watch_only", True),
                                      footwear_store=s.get("footwear_only", False),
                                      default_shoe=s.get("default_shoe_type"), only=s.get("only"),
-                                     brand=s.get("brand"))
+                                     brand=s.get("brand"), gender=s.get("gender"))
         except Exception as e:  # one store failing shouldn't sink the rest
             log(f"{s['store']} FAILED: {e}")
             STORE_PROBLEMS.append({"name": s["store"], "error": str(e)[:200]})
@@ -644,10 +721,11 @@ def brand_collection_products(cfg, base, store):
     want = {brand_key(b) for bs in cfg.get("brand_tiers", {}).values() for b in bs}
     want |= {brand_key(b) for b in cfg.get("footwear_brands", [])}
     want |= {brand_key(b) for r in cfg.get("also_keep", []) for b in r.get("brands", [])}
-    # Plus collections of the types kept from every brand ("Ski & Snowboard Helmets", "Ski Goggles").
+    # Plus collections of the types kept from every brand ("Ski & Snowboard Helmets", "Ski Goggles", "Cashmere").
     kinds = {r["kind"] for r in cfg.get("also_keep", [])}
     by_title = "|".join(pat for k, pat in (("helmets", r"\b(?:ski|snow)\b.*\bhelmets?\b"),
-                                          ("goggles", r"\b(?:ski|snow)\b.*\bgoggles?\b")) if k in kinds) or r"(?!)"
+                                          ("goggles", r"\b(?:ski|snow)\b.*\bgoggles?\b"),
+                                          ("cashmere", r"\bcashmere\b")) if k in kinds) or r"(?!)"
     handles = []
     for page in range(1, SHOPIFY_MAX_PAGES + 1):
         cs = fetch_json(f"{base}/collections.json?limit=250&page={page}").get("collections") or []
@@ -669,7 +747,7 @@ def brand_collection_products(cfg, base, store):
 
 
 def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear_store=False, default_shoe=None,
-                      only=None, brand=None):
+                      only=None, brand=None, gender=None):
     """Any Shopify products.json feed: every variant's price and stock."""
     items = []
     products, capped = shopify_pages(cfg, f"{base}{path}")
@@ -707,9 +785,13 @@ def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear
                 continue
             colour = v.get(f"option{ci}") if ci else ""
             by_colour.setdefault(colour, []).append(v)
-        # Helmets and goggles are typed here, where the tags and full description can still be read.
-        hint = head_gear(p["title"], p.get("product_type") or "", p.get("tags"), p.get("body_html") or "") \
+        # Helmets, goggles and cashmere sweaters are typed here, where the tags and full description can still be read.
+        hint = (head_gear(p["title"], p.get("product_type") or "", p.get("tags"), p.get("body_html") or "")
+                or cashmere_sweater(p["title"], p.get("product_type") or "", p.get("tags"), p.get("body_html") or "")) \
             if by_colour else None
+        # Gender from the name, then the tags, the shop's category and the URL slug, then the shop's own default.
+        sex = gender_of(p["title"], [tags, p.get("product_type") or "", p["handle"].replace("-", " ")],
+                        default=gender or "unisex") if by_colour else None
         for colour, vs in by_colour.items():
             price = min(float(v["price"]) for v in vs)
             msrp = max(max(float(v.get("compare_at_price") or 0), float(v["price"])) for v in vs)
@@ -726,10 +808,11 @@ def scan_shopify_feed(cfg, wanted, base, path, store, watch_only=False, footwear
             items.append({
                 "source": store, "brand": brand or clean_vendor(p.get("vendor")), "id": f"{store.lower()}:{p['id']}:{colour}",
                 **({"kind_hint": hint} if hint else {}),
-                "watch_only": watch_only, "specs": specs, "tech": tech, "footwear_store": footwear_store, "adults_only": bool(only), "ship": ship_tag(tags),
+                "watch_only": watch_only, "specs": specs, "tech": tech, "footwear_store": footwear_store,
+                "adults_only": bool(only) or hint == "cashmere", "ship": ship_tag(tags),
                 "shoe_type": shoe_type_of(f"{p['title']} {p.get('product_type', '')}", tags, p.get("body_html", ""),
                                           default=default_shoe),
-                "name": p["title"], "colour": colour or "", "gender": gender_of(p["title"], tags),
+                "name": p["title"], "colour": colour or "", "gender": sex,
                 "category": p.get("product_type", ""),
                 "url": f"{base}/products/{p['handle']}", "image": img,
                 "msrp": msrp, "price": price,
@@ -849,7 +932,8 @@ def fix_placeholder_brands(items, cfg):
         m = re.match(rf"\s*({_GENDER_WORD})?(.*)", name, re.I)
         prefix, words = m.group(1) or "", m.group(2).split()
         for n in (3, 2, 1):
-            if len(words) > n and (k := brand_key(" ".join(words[:n]))) in index:
+            # Not a number: "100% Cashmere Crew" is a fabric, not the eyewear brand 100%.
+            if len(words) > n and (k := brand_key(" ".join(words[:n]))) in index and not k.isdigit():
                 return index[k], prefix + " ".join(words[n:])
         return None, None
 
