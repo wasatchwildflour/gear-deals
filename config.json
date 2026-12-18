@@ -44,6 +44,12 @@
     },
     {
       "kind": "cashmere"
+    },
+    {
+      "kind": "backpacks",
+      "brands": [
+        "Gregory"
+      ]
     }
   ],
   "sizes": {

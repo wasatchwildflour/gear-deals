@@ -363,6 +363,37 @@ def cashmere_sweater(title, ptype="", tags="", body="", min_share=50):
     return None
 
 
+# ---------- backpacks
+# Config "also_keep" can keep backpacks from a few brands (Gregory): packs worn on the back, from daypacks and hydration
+# packs to backpacking and travel packs, but not the brand's duffels, totes, waist packs, luggage or spare parts.
+_PACK_PART = re.compile(
+    r"rain ?covers?|raincover|\bcovers?\b|reservoir|bladder|hip ?belts?|hipbelt|harness|\bstraps?\b|sternum|"
+    r"disconnect|\bkits?\b|stuff ?sacks?|dry ?(?:sack|bag)s?|packing cubes?|\bcubes?\b|pouch|organi[sz]er|"
+    r"\bcases?\b|wallet|key ?(?:chain|ring)|bottle|\blids?\b(?! ?pack)|pocket|replacement|spare|accessor|\bparts?\b|"
+    r"sunglass|\bhats?\b|\bcaps?\b|beanie|shirt|\btees?\b|hood(?:ie|y)|jacket|\bsocks?\b|sticker|\bpatch|\bmugs?\b",
+    re.I)
+# Other bags and camp storage (Gregory's Alpaca line) count only when the name says backpack.
+_OTHER_BAG = re.compile(
+    r"duff(?:el|le)|\btotes?\b|gear ?box|shoulder bag|messenger|cross-?body|\bslings?\b|waist ?pack|hip ?pack|fanny|"
+    r"lumbar|bum ?bag|belt bag|hard ?case|hardside|roller|wheel|spinner|luggage|suitcase|briefcase|toiletr|wash ?bag|"
+    r"dopp|\bbags?\b|wagon|\bpods?\b|basket|\bbox(?:es)?\b|\bbins?\b|crate|cooler", re.I)
+_SAYS_BACKPACK = re.compile(r"back ?pack|day ?pack|rucksack", re.I)
+# A "Carry-On" is a travel pack (Gregory Border) or a wheeled bag (Gregory Cache): the shop's category tells.
+_CARRY_ON = re.compile(r"carry[- ]?on", re.I)
+
+
+def is_backpack(name, category=""):
+    """A pack worn on the back. Names often give only the model ("Gregory Maya 20"), so this rules the rest out."""
+    name = re.split(r"\s+(?:\||--|—)\s+", name or "")[0]  # "Tempo 6L H2O Pack | Oxy Red": the colour isn't the name
+    says = bool(_SAYS_BACKPACK.search(name))
+    if _PACK_PART.search(name) or (_OTHER_BAG.search(name) and not says):
+        return False
+    if _CARRY_ON.search(name) and not says and not re.search(r"\bpacks?\b", name, re.I):
+        cat = category or ""
+        return bool(re.search(r"\bpacks?\b|backpack", cat, re.I)) and not re.search(r"luggage|suitcase|wheel|roll", cat, re.I)
+    return True
+
+
 def watch_hits(cfg, text, gender=None, kind=None, discount=None, colour=None, prefilter=False):
     """Watchlist labels that match. Any argument left as None is not checked.
     prefilter=True skips "require_any" (fabric details aren't known until the product page is read)."""
@@ -844,6 +875,21 @@ def brand_key(s):
     return re.sub(r"[^a-z0-9]", "", s.encode("ascii", "ignore").decode().lower())
 
 
+def rule_takes_brand(rule, item):
+    """Whether an "also_keep" rule covers the item's brand: every brand when it names none, else the brands named
+    ("Smith" also takes "Smith Optics", "Gregory" takes "Gregory Mountain Products")."""
+    keys = [k for k in (brand_key(item.get("brand_display")), brand_key(item.get("brand"))) if k]
+    return not rule.get("brands") or any(k == bk or (len(bk) >= 5 and k.startswith(bk))
+                                         for bk in map(brand_key, rule["brands"]) for k in keys)
+
+
+def rule_takes_kind(rule, item):
+    """"backpacks" are the packs worn on the back (is_backpack); any other kind is the item's type."""
+    if rule.get("kind") == "backpacks":
+        return item["kind"] == "packs" and bool(item.get("backpack"))
+    return rule.get("kind") == item["kind"]
+
+
 def tier_of(brand, name, cfg):
     """Brand tier from config "brand_tiers" ("S", "A", ...); "other" when the brand isn't listed.
     Falls back to the product name when the store doesn't say who makes it."""
@@ -956,6 +1002,10 @@ def enrich(item, cfg):
     item["name"], item["colour"] = tidy_name(item["name"], item.get("colour"), (item["brand"], item["brand_display"]))
     item["discount"] = round((1 - item["price"] / item["msrp"]) * 100) if item["msrp"] else 0
     item["kind"] = item.get("kind_hint") or kind_of(item["name"], item["category"])
+    # Brands kept for their backpacks name many packs by the model alone ("Gregory Maya 20", "Pac 6 H20 Pack").
+    if item["kind"] == "other" and is_backpack(item["name"], item["category"]) and any(
+            r.get("kind") == "backpacks" and rule_takes_brand(r, item) for r in cfg.get("also_keep", [])):
+        item["kind"] = "packs"
     item["tier"] = tier_of(item["brand"], item["name"], cfg)
     # Shops often leave the category blank: an unclassified item sold in shoe sizes is a shoe. In shoe shops that also
     # goes for names that sound like clothing ("Hood River", "Mesa Crew").
@@ -970,6 +1020,10 @@ def enrich(item, cfg):
         item["shoe_type"] = item.get("shoe_type") or shoe_type_of(f"{item['name']} {item['category']}")
     else:
         item.pop("shoe_type", None)
+    if item["kind"] == "packs":  # for config "also_keep" and the page's search
+        item["backpack"] = is_backpack(item["name"], item["category"])
+    else:
+        item.pop("backpack", None)
     g = item["gender"] if item["gender"] in ("men", "women") else None
     rules = cfg.get("sizes", {}).get(g or "men", {})
     wanted = [norm_size(s) for s in rules.get(item["kind"], [])]
@@ -1113,19 +1167,12 @@ def main():
     # Brands left out entirely (config "exclude_brands"), matched on the start of the brand name:
     # "Jones" drops Jones, Jones Snowboards and Jones New York.
     excluded = [brand_key(b) for b in cfg.get("exclude_brands", [])]
-    # Types kept from every shop whatever the brand tier (config "also_keep"): ski helmets from every brand, and
-    # goggles only from the brands listed ("Smith" also takes "Smith Optics").
+    # Types kept from every shop whatever the brand tier (config "also_keep"): ski helmets and cashmere sweaters from
+    # every brand, goggles and backpacks only from the brands listed ("Smith" also takes "Smith Optics").
     also_keep = cfg.get("also_keep", [])
 
     def also_kept(i):
-        keys = [k for k in (brand_key(i.get("brand_display")), brand_key(i.get("brand"))) if k]
-        for r in also_keep:
-            if r.get("kind") != i["kind"]:
-                continue
-            if not r.get("brands") or any(k == bk or (len(bk) >= 5 and k.startswith(bk))
-                                          for bk in map(brand_key, r["brands"]) for k in keys):
-                return True
-        return False
+        return any(rule_takes_kind(r, i) and rule_takes_brand(r, i) for r in also_keep)
 
     def keep(i):
         keys = [k for k in (brand_key(i.get("brand")), brand_key(i.get("brand_display"))) if k]

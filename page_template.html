@@ -419,9 +419,11 @@ const KIND_WORDS = {helmets: "ski snowboard snow helmet helmets", goggles: "ski 
                     cashmere: "cashmere sweater sweaters jumper knit knitwear"};
 function qOk(i) {
   if (!st.q.trim()) return true;
-  // Swim shorts rarely say "swim" or "trunks" (Baggies, Wavefarer), so those words are added for searching.
+  // Swim shorts rarely say "swim" or "trunks" (Baggies, Wavefarer), and packs often give only the model ("Baltoro 65"),
+  // so those words are added for searching.
   if (!i._text) i._text = [i.name, brandOf(i), i.colour, i.source, i.category, techOf(i).join(" "), KIND_WORDS[i.kind] || "",
-                           SWIM.test(i.name) && !NOT_SWIM.test(i.name) ? "swim trunks boardshorts" : ""].join(" ").toLowerCase()
+                           SWIM.test(i.name) && !NOT_SWIM.test(i.name) ? "swim trunks boardshorts" : "",
+                           i.backpack ? "backpack backpacks" : ""].join(" ").toLowerCase()
                            .normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ø/g, "o");
   return st.q.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ø/g, "o")
            .split(/\s+/).filter(Boolean).every(w => i._text.includes(w));

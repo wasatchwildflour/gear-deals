@@ -15,7 +15,7 @@ didn't happen) and publishes the page with GitHub Pages. To scan right away, ope
   Cotopaxi, Topo Designs, Blauer Board Shop, Bivouac, Ski & Tennis Station, Gorsuch, Utah Ski Gear, Darkside Snowboards,
   Second Ascent and Ski Country Sports.
   From these stores only the brands in `brand_tiers` are kept, plus shoes from the brands in `footwear_brands`,
-  plus the types in `also_keep`: ski helmets from every brand, Smith goggles and cashmere sweaters from every brand.
+  plus the types in `also_keep`: ski helmets and cashmere sweaters from every brand, Smith goggles and Gregory backpacks.
 - **Surf and fly shops** (Patagonia, including its swim trunks): Real Watersports, Cleanline Surf, Jack's Surfboards,
   Wetsuit Wearhouse, Sun Diego, Fly Fish Food, Lost Coast Outfitters, Vail Valley Anglers, Front Range Anglers,
   Westbank Anglers, Fly and Field, Ashland Fly Shop and Madison River Outfitters. Same rules as the other stores.
@@ -62,6 +62,11 @@ Stores priced in Canadian dollars, pounds or euros are skipped so prices stay in
   climbing; bike, surf, kayak and other helmets under other. A helmet-and-goggle package counts as a ski helmet.
 - **Ski goggles:** goggles named by the product or the shop's category, without lenses, cases, cloths, straps, or
   bike, moto and swim goggles. Searching "ski helmet" or "goggles" also finds ones whose names don't say so ("Squad MAG").
+- **Gregory backpacks:** daypacks, hydration packs, and backpacking and travel packs. Gregory often names a pack by the
+  model alone ("Maya 20"), so its products that no rule types are counted as packs. Its duffels, totes, waist packs,
+  Alpaca camp storage, luggage, rain covers, reservoirs and spare parts aren't backpacks; a "Carry-On" is one when the
+  shop files it under packs (the Border travel packs, not the wheeled Cache). Searching "backpack" also finds packs
+  whose names don't say so ("Baltoro 65").
 - **FREE SHIPPING** tags an item when it alone reaches the shop's free-shipping total, read from the shop's homepage
   banner each scan ("Free shipping on orders over $99"), or when the shop tags the product itself (DTLR, Shoe Palace).
   Members-only, code-only, bulk-only and holiday offers don't count. `"free_shipping_over": {"Shop": 99}` in
@@ -86,8 +91,9 @@ The page can't hold a GitHub key, so the button talks to a small Cloudflare Work
 - `min_discount_percent`: what counts as a great deal (40); `collect_from_percent`: the lowest discount kept (20).
 - `brand_tiers`: brands that `watch_only` stores collect. `footwear_brands`: shoe brands those stores also collect.
 - `also_keep`: types those stores also collect whatever the brand tier: `{"kind": "helmets"}` and
-  `{"kind": "cashmere"}` (every brand) and `{"kind": "goggles", "brands": ["Smith"]}` (only the brands listed;
-  "Smith" also matches "Smith Optics").
+  `{"kind": "cashmere"}` (every brand), `{"kind": "goggles", "brands": ["Smith"]}` and
+  `{"kind": "backpacks", "brands": ["Gregory"]}` (only the brands listed; "Smith" also matches "Smith Optics").
+  "backpacks" are the packs worn on the back, out of packs & bags.
 - `exclude_brands`: brands left out everywhere (now Jones, which also drops Jones New York).
 - `catalog_stores`: Shopify stores to read. `footwear_only` keeps only shoes; `default_shoe_type` is used when a shoe's
   type can't be worked out from its name; `gender` ("women" or "men") labels products that don't say.
