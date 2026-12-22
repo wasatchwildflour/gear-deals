@@ -32,10 +32,10 @@ def clean_vendor(v):
     return re.sub(r"\s*-\s*past season$", "", v, flags=re.I)
 
 
-_BRAND_SUFFIX = re.compile(r"\s+(?:footwear|outerwear|equipment|apparel|clothing|outdoors?|usa|inc\.?|llc|co\.?|company|"
-                           r"(?:sports? )?optics|sunglasses|eyewear|helmets|"
-                           r"north america|international|sportswear|sports|gear|running|athletics?|brands?|shoes?|boots?|"
-                           r"skis?|snowboards?|snowboarding|cross country|online|utility|numeric|designs|denim|buoyancy|one one)$", re.I)  # HOKA ONE ONE
+_BRAND_SUFFIX = re.compile(r"[\s,-]+(?:footwear|outerwear|equipment|equipm|apparel|clothing|outdoors?|usa?|u\.s\.(?:a\.)?|inc\.?|llc|co\.?|company|"
+                           r"corp(?:oration)?\.?|group|products|packs|(?:sports? )?optics|sunglasses|eyewear|helmets|gloves|socks|underwear|poles|bibs|jackets?|"
+                           r"north america|na|international|sportswear|sports?|gear|running|athletics?|brands?|shoes?|boots?|bindings|"
+                           r"skis?|snow|snowboards?|snowboarding|cross country|online|utility|numeric|designs|denim|buoyancy|one one|[fs]\d\d)$", re.I)  # HOKA ONE ONE
 
 
 @functools.lru_cache(maxsize=None)
@@ -51,7 +51,7 @@ def _brand_forms(b):
 
 
 # Vendor fields that name a distributor, a parent company or a stock code instead of the maker. The product's name says it.
-_NOT_A_MAKER = re.compile(r"equip outdoor|amer sports|oberalp|^deckers$|^relay$|^third party$|^(?:pata|tnf?)$", re.I)
+_NOT_A_MAKER = re.compile(r"equip outdoor|amer sports|oberalp|^deckers$|^relay$|^third party$|^(?:pata|tnf?)$|^nordica1$", re.I)
 _ALIASES = {"casualexpressapparel": "InCashmere", "atmanthonythomasmelillo": "ATM"}
 _LEAD_GENDER = re.compile(r"\s*((?:(?:men|women|kids|boys|girls|unisex)['’]?s?['’]?|[mw])\s+)?(.*)", re.I | re.S)
 
@@ -62,41 +62,50 @@ def maker_of(vendor):
     return "" if _NOT_A_MAKER.search(v) else _ALIASES.get(brand_key(v), v)
 
 
+_MAKES = {"darntough": "accessories", "turtlefur": "accessories", "skida": "accessories", "yaktrax": "camp", "kahtoola": "camp", "hillsound": "camp"}
+
+
 class BrandBook:
-    """The brands named in config.json: how each is spelled, its tier, and what the page shows from it."""
+    """The brands in brands.json: how each is spelled, its rating, and what the page shows from it."""
 
     def __init__(self, cfg):
-        self.tiers, rules = {}, cfg.get("also_keep", [])
-        tiered = [(b, t) for t, bs in cfg.get("brand_tiers", {}).items() for b in bs]
-        for b, t in tiered:
-            self.tiers.setdefault(brand_key(b), t)
-        named = [b for r in rules for b in r.get("brands", [])]
-        shoes = cfg.get("footwear_brands", [])
-        self.names = list(dict.fromkeys([b for b, _ in tiered] + shoes + named))
-        self.shoe_keys = {brand_key(b) for b in shoes}
+        brands, rules = cfg.get("brands", {}), cfg.get("also_keep", [])
+        self.info = {brand_key(b): {"name": b, **x} for b, x in brands.items()}
         self.rules = rules
         self.kinds_from_anyone = {r["kind"] for r in rules if not r.get("brands")}
         self.excluded = [brand_key(b) for b in cfg.get("exclude_brands", [])]
+        # "show": "all" (everything it makes) or "shoes". Without it a brand is only rated: it's on the page through also_keep
+        # or a shoe shop.
+        self.followed = {k for k, x in self.info.items() if x.get("show") == "all"}
+        self.shoe_keys = {k for k, x in self.info.items() if x.get("show") == "shoes"}
+        self.shoemakers = self.shoe_keys | {k for k, x in self.info.items() if x.get("shoemaker")}
+        named = [b for r in rules for b in r.get("brands", [])]
+        self.names = list(dict.fromkeys([b for b, x in brands.items() if x.get("show")] + named))
         self.by_key = {}
         for b in self.names:
-            self.by_key.setdefault(brand_key(b), b)
-        # "Strafe Outerwear", "Spyder - Past Season" and "Smith Optics" all start with the brand. Only for names of five
-        # letters or more, so "Rab" doesn't claim "Rabbit", and not for shoe brands ("Brooks" isn't "Brooks Brothers").
-        self.prefixes = [(brand_key(b), b) for b in [b for b, _ in tiered] + named if len(brand_key(b)) >= 5]
-        # "Topo" -> "Topo Athletic", "North Face" -> "The North Face"
-        self.short = {brand_key(s): b for b in self.names for s in _brand_forms(b)[1:] + ((b[4:],) if b.startswith("The ") else ())}
-        # Half of the name in the vendor field and the rest in the product's: "Adidas" and "Terrex Swift R3 GTX".
-        self.halves = {brand_key(b.split()[0]): (b.split(None, 1)[1].lower(), b) for b in shoes if " " in b}
+            for spelling in (b, *brands.get(b, {}).get("also", ())):
+                self.by_key.setdefault(brand_key(spelling), b)
+            if b.startswith("The "):
+                self.by_key.setdefault(brand_key(b[4:]), b)
+        # Half of the name in the vendor field and the rest in the product's: "Adidas" and "Terrex Swift R3 GTX", "Mountain"
+        # and "Mountain Khakis - Men's Shorts".
+        self.halves = collections.defaultdict(list)
+        for b in self.names:
+            if " " in b and not b.startswith("The "):
+                self.halves[brand_key(b.split()[0])].append((b.split(None, 1)[1].lower(), b))
         self._cache = {}
 
     def of_vendor(self, vendor):
-        """The config brand a vendor field names, or "": "NORRONA" -> "Norrøna", "Rab USA" -> "Rab"."""
+        """The brand in brands.json a vendor field names, or "": "NORRONA" -> "Norrøna", "Rab USA" -> "Rab". Only by its full
+        name, one listed under "also", or with a word like "USA" or "Skis" behind it: "Smith & Wesson" isn't Smith."""
         if vendor not in self._cache:
-            keys = [k for k in map(brand_key, _brand_forms(clean_vendor(vendor))) if k]
-            self._cache[vendor] = next((self.by_key[k] for k in keys if k in self.by_key), None) \
-                or next((b for bk, b in self.prefixes if any(k.startswith(bk) for k in keys)), None) \
-                or next((self.short[k] for k in reversed(keys) if k in self.short), "")
+            keys = map(brand_key, _brand_forms(clean_vendor(vendor)))
+            self._cache[vendor] = next((self.by_key[k] for k in keys if k in self.by_key), "")
         return self._cache[vendor]
+
+    def rating(self, name):
+        """What brands.json says about a brand, under whatever name the page shows it: {"tier": "A", "about": "..."} or {}."""
+        return next((self.info[k] for k in map(brand_key, _brand_forms(name)) if k in self.info), {})
 
     def lead(self, title, extra=None):
         """(brand, rest of the name) when a product's name starts with a known brand: "Women's Saucony Switchback 2" ->
@@ -112,14 +121,13 @@ class BrandBook:
         return "", title
 
     def of(self, vendor, title="", shop=""):
-        """(name, key) of a product's maker when it's a brand in config, else ("", ""). The name of the product is used
+        """(name, key) of a product's maker when it's a brand the page follows, else ("", ""). The name of the product is used
         when the vendor field is empty, or is the shop itself or a distributor."""
         b = self.of_vendor(vendor)
         if not b:
             k, sk = brand_key(clean_vendor(vendor)), brand_key(shop)
-            if k in self.halves and self.halves[k][0] in title.lower():
-                b = self.halves[k][1]
-            elif not k or _NOT_A_MAKER.search(vendor) or len(k) >= 4 and sk and (sk.startswith(k) or k.startswith(sk)):
+            b = next((whole for rest, whole in self.halves.get(k, ()) if re.search(rf"\b{re.escape(rest)}\b", title, re.I)), "")
+            if not b and (not k or _NOT_A_MAKER.search(vendor) or len(k) >= 4 and sk and (sk.startswith(k) or k.startswith(sk))):
                 b = self.lead(title)[0]
         return (b, brand_key(b)) if b else ("", "")
 
@@ -127,7 +135,9 @@ class BrandBook:
         """gear.kind_of, plus the packs of brands kept for their backpacks: many are named by the model alone ("Gregory
         Maya 20", "Pac 6 H20 Pack")."""
         kind = kind_of(name, category)
-        if kind in ("other", "camp") and bkey not in self.tiers and self.kept_kind("packs", bkey, True) and is_backpack(name, category):
+        if kind in ("tops", "footwear", "other") and (bkey in _MAKES or bkey == "smartwool" and re.search(r"\bcushion\b", name, re.I)):
+            return _MAKES.get(bkey, "accessories")
+        if kind in ("other", "camp") and bkey not in self.followed and self.kept_kind("packs", bkey, True) and is_backpack(name, category):
             return "packs"
         return kind
 
@@ -137,7 +147,7 @@ class BrandBook:
         return any(brand_key(n).startswith(x) for n in names if n for x in self.excluded)
 
     def kept_kind(self, kind, bkey, backpack=False):
-        """Whether config "also_keep" shows this type from this brand, whatever its tier: ski helmets and cashmere
+        """Whether config "also_keep" shows this type from this brand, followed or not: ski helmets and cashmere
         sweaters from every brand, Smith goggles, Gregory backpacks."""
         for r in self.rules:
             fits = kind == "packs" and backpack if r["kind"] == "backpacks" else kind == r["kind"]
@@ -171,14 +181,16 @@ _KIND_RULES = [
                     r"\bcaps?\b(?! sleeve| rock\b| mw\b| lw\b| tw\b| ew\b| sw\b| air\b| cool\b| thermal\b| mid ?weight| light ?weight)|toque|beanie|"
                     r"bandana|neck ?gaiter|gaiters?\b|headband|headwear|balaclava|\bbuff\b|\bscarf|\bvisor\b|brimmer|"
                     r"trucker(?! jacket)|sunglass|eyewear|\bbelts?\b|wallet|keychain|sticker|(?<!berry )\bpatch\b|gift card|ear ?warmer|"
-                    r"neck ?warmer|face ?mask|\bhijab|arm sleeves?|\bwarmers?$|(?:arm|leg) warmers?|\bpoms?$|ear ?band|\bsuspenders?\b"),
-    ("camp", r"\btents?\b(?! mule)|sleeping|(?<!brick )\bquilts?\b|hammock|\bbivy|\bstoves?\b|cookware|cook ?set|\bpots?\b|\bmugs?\b|\bcups?\b|"
-             r"bottles?\b|headlamp|lantern|flashlight|\bchairs?\b|\btables?\b|ground ?cloth|footprint|\btarps?\b|"
+                    r"neck ?warmer|face ?mask|\bhijab|\b(?:arm|ez|upf|uv|sun|calf|leg) sleeves?\b(?! (?:shirt|top|tee|hood))|\bwarmers?$|(?:arm|leg) warmers?|\bpoms?$|ear ?band|\bsuspenders?\b|"
+                    r"\b(?:neck|face|head|multi|merino|fleece|comfort\b.*|tubular\b.*) ?tube\b(?! top)|neckwear|neckband|snap ?back\b|strap ?back\b|ball ?cap\b|watch ?cap\b|sombrero|"
+                    r"\b(?:foam|micro|trucker) dome\b|\bwristbands?\b|\bno[- ]show\b.*\bpack\b|\b(?:quarter|crew|ankle) \d-?pack\b"),
+    ("camp", r"\btents?\b(?! mule)|sleeping|(?<!brick )\bquilts?\b|hammock|\bbivy\b(?!.*\b(?:vest|jacket)\b)|\bstoves?\b|cookware|cook ?set|\bpots?\b|\bmugs?\b|\bcups?\b|"
+             r"bottles?\b|headlamp|lantern|flashlight|\bchairs?\b(?! ?lift)|\btables?\b|ground ?cloth|footprint|\btarps?\b|"
              r"trekking poles?|hiking poles?|carabiner|quickdraw(?!.*probe)|harness|\bropes?\b|belay(?! (?:blue|red|gr[ea]y|green))|(?<!/)(?<!pink )\bchalk\b(?!\s?/)|camalot|\bdynex\b|\b[1-6] ?p\b|crampon|ice axe|ice tool|"
              r"\bcams?\b|\bice screws?\b|cordelette|climbing gear|water filter|purifier|\bknife|multi-?tool|first aid|bear (can|canister|spray)|"
              r"\btrowel|\bpillows?\b|\bstoppers?\b|\btowels?\b|bouldering|quickpack|nylon runner|\bbatter(?:y|ies)\b|pocket spike"),
     ("packs", r"backpacks?\b|(?<!\d-)(?<!\d )\bpacks?\b(?! out)|daypack|duffel|duffle|\bbags?\b|\btotes?\b|\bslings?\b|luggage|"
-              r"hip ?pack|fanny|waist ?pack|hydration|(?<!mons )(?<!nepal )\bcubes?\b|stuff ?sack|dry ?bag|\bpouch|\bcases?\b|organizer"),
+              r"hip ?pack|fanny|waist ?pack|cross ?body|\bclutch\b|(?:carry-?on|split|wheeled|duffle?) roller|\broller \d+ ?l\b|hydration|(?<!mons )(?<!nepal )\bcubes?\b|stuff ?sack|dry ?bag|\bpouch|\bcases?\b|organizer"),
     # EST / Re:Flex / Step On bindings are Burton's; "Step On" boots are caught under footwear below.
     ("snow", r"bindings?\b|\best\b|re:flex|helmet|goggle|avalanche|\bavy\b|\bbeacons?\b|transceiver|\bprobes?\b|shovel|airbag|"
              r"splitboard|snowshoe|climbing skins?|\bskins\b|ski straps?|\bwax\b|tuning|\bpoles?\b(?! vault)|stomp pad|leash|ski lock|\bbrakes?\b|channel surfer"),
@@ -189,16 +201,20 @@ _KIND_RULES = [
                  r"\bmach ?1\b|\bcochise\b|\bhawx\b|\bs/?pro (?:alpha|supra|[hlm]v)\b|\bshift (?:pro|alpha)\b"),
     ("tops", r"short[- ]sleeve|\bss\b|t-shirt|\btee\b"),
     ("pants", r"pant|\bpnts?\b|\bbib|\bshorts?\b|bottom|\btights?\b|chino|jogger|legging|liner \d|skirt|skort|overalls?\b|baggies|"
-              r"\btrunks?\b|boardshort|\bbermudas?\b|boxer|\bbriefs?\b|capri|\bjeans?\b|\blongs\b"),
+              r"\btrunks?\b|boardshort|\bbermudas?\b|boxer|\bbriefs?\b|capri|\bjeans?\b|\blongs\b|trousers?\b|dungarees?\b|\bthongs?\b|\bhipsters?\b|\bundies\b|"
+              r"\bwide[- ]?legs?\b|\bstraight legs?\b|\bwaders?\b|\bstocking ?foot\b|\bdenim\b(?! (?:jacket|shirt|vest|hat|cap|trucker|tote|bag))"),
     ("tops", r"jacket|\bjkt\b|shell|hood|vest|fleece|\btops?\b|shirt|sweater|parka|anorak|insulat|\bdown\b|"
              r"synthetic|softshell|windbreaker|button|midlayer|mid-layer|base ?layer|puffy|puffer|flannel|marsupial|pull[- ]on\b|\bpile\b|\bls\b|coat|\bcrew|polo|long[- ]sleeve|"
              r"henley|zip|turtle ?neck|mock ?neck|dress|jumpsuit|\brompers?\b|onesie|pullover|cardigan|\btanks?\b|\bbras?\b|singlet|bikini|swimsuit|"
-             r"one[- ]piece|rash ?guard|jersey|tunic|\bcami\b|camisole|\bblouse|snowsuit|race suit|trench|triclimate|\bbomber\b|"
+             r"one[- ]piece|rash ?guard|jersey|tunic|\bcami\b|camisole|\bblouse|snowsuit|race suit|trench|triclimate|\bbomber\b|tankini|wet ?suit|(?:full|spring|snow|ski|rain) ?suit\b|"
+             r"\bsleeveless\b|\bhalter\b|racerback|crossback|turtle?neck|longsleeve|\bjumper\b|\bfirst layer\b|\blong[- ]t\b|"
              r"\b(?:lifa|merino|cotton|24/7|class v)\b.*\bset\b"),
     ("snow", r"\bskis?\b|snowboards?\b|\bboards?\b|\bsled\b"),
     # Last resort, for gear the name doesn't explain ("Lost Arrow Pitons" in "Climbing & Mountaineering",
     # "Spot 400" headlamps in "Backpacking & Camping"). Climbing shoes and mountaineering boots matched footwear above.
     ("camp", r"\bcamping\b|mountaineering|\bclimbing\b|big wall"),
+    ("pants", r"\d(?:\.\d)?\s?(?:\"|”|″|''|-?inch\b)(?: [a-z -]+)?$"),  # an inseam: "Tried N' True 5""
+    ("tops", r"\bcrop\b|\bsuit\b|\bt(?: \d)?$|\bknit\b"),  # "Court T 2"
 ]
 
 
@@ -228,14 +244,16 @@ def looks_like_shoe_sizes(sizes, shoe_shop=False):
 _SHOE_TYPES = [
     ("Snowboard boots", r"snowboard[^,>]*\bboots?\b|\bboots?\b[^,>]*snowboard|\bstep[- ]?on\b|\bsplitboard|\b(?:photon|felix|mint|swath|limelight|"
                         r"highshot|waverange|grom|vista|pearl|ivy|launch|dialogue|malamute|titan|faction|kiana)\b.*\bboa\b"),
-    ("Ski boots", r"\bski boots?\b|touring boots?|\bat boots?\b|alpine boots?|hawx|mach ?1|mach (?:boa|sport)|cochise|hoji|zero g\b|\bs/?pro\b|"
-                  r"\bs/max\b|shift alpha|\bradical\b.*\bboot|prolink|\bnnn\b|nordic boots?|(?:skate|classic) (?:ski )?boots?"),
+    ("Cross-country boots", r"prolink|\bnnn\b|\bsns\b|\bnordic\b|cross[- ]country (?:ski |touring )?boots?|\bxc\b.*\bboots?|(?:skate|classic|combi|skiathlon) (?:ws |ski |boa )*boots?|"
+                            r"skiathlon|speedmax|x-ium|\burban sport\b"),
+    ("Ski boots", r"\bskis? boots?\b|touring boots?|\bat boots?\b|alpine boots?|hawx|mach ?1|mach (?:boa|sport)|cochise|hoji|zero g\b|\bs/?pro\b|"
+                  r"\bs/max\b|shift alpha|\bradical\b.*\bboot|\brace boots?\b|\b(?:promachine|speedmachine|strider|dobermann|mindbender|backland carbon)\b"),
     ("Slippers", r"slipper|\bmoc\b|moccasin|bootie|hut shoe"),
-    ("Sandals & water", r"sandal|deck shoe|drainage|\bslides?\b|flip[- ]?flop|water shoe|amphib|newport|\bclogs?\b|recovery shoe|\boofos\b"),
+    ("Sandals & water", r"\bwading\b|\bpowerlock\b|\bg[34]\b.*\bboots?\b|sandal|deck shoe|drainage|\bslides?\b|flip[- ]?flop|water shoe|amphib|newport|\bclogs?\b|recovery shoe|\boofos\b"),
     ("Climbing & approach", r"approach|climbing shoe|\bdrago\b|\bskwama|\bmiura|\bkatana\b|\btarantula|\bgecko (?:lt|guide)\b|\bkragg|\bkonseal|via ferrata|bouldering"),
     ("Rain & work boots", r"rain boot|deck boot|muck|\bwellies|work boot|safety toe|steel toe|composite toe|alumin(i)?um toe|carbon[- ]fiber toe|\besd\b|legacy|ankle deck|pull[- ]?on"),
     ("Winter & snow boots", r"winter|snow ?boot|apr[eè]s|pac boot|(?<!non-)(?<!non )insulated|thinsulate|primaloft|\bwarm\b|cold[- ]weather|-\d+\s?°|\bpowder\b|\bice\b|icebug|snowpack|\bsorel\b|\bbaffin\b|\bkamik\b"),
-    ("Trail running", r"trail[- ]?run|trail shoe|trail glove|\bnorvan|\bvertex\b|\btimp\b|\bolympus|mont blanc|experience wild|\bsuperior\b|\bskyterra|\bamplux|\bspeedgoat|\bperegrine|\blone peak|\bspeedcross|\bsense ride|\bmafate|\btorrent|\bcascadia|\bbushido|\bakasha|"
+    ("Trail running", r"trail[- ]?run|trail shoe|trail glove|\bnorvan|\bvertex\b|\btimp\b|\bolympus(?! mons)|mont blanc|experience wild|\bsuperior\b|\bskyterra|\bamplux|\bspeedgoat|\bperegrine|\blone peak|\bspeedcross|\bsense ride|\bmafate|\btorrent|\bcascadia|\bbushido|\bakasha|"
                       r"\bjackal|\bprodigio|ultra raptor|\bkaracal|\blycan\b|\blevante\b|\btecton|\bchallenger\b|\bzinal|\bstinson|\bcaldera|"
                       r"\bcatamount|\bdivide\b|\bxodus|\b(?:ride|blaze|excursion|canyon) tr\b|\bhierro|more trail|\btrabuco|gel-venture|"
                       r"\bwildhorse|\bzegama|\bkiger\b|agravic|cloud(?:ultra|vista|venture)|\bspeedland|\bgl:|\bvectiv\b|ribelle run|"
@@ -250,7 +268,8 @@ _SHOE_TYPES = [
 # "off-road traction" no road running, "slippery" no slipper, and "superior grip" no Altra Superior.
 _SHOE_WORDS = [
     ("Snowboard boots", r"snowboard boots?\b"),
-    ("Ski boots", r"\bski ?boots?\b|touring boots?\b|nordic boots?\b|\bprolink\b|\bnnn\b"),
+    ("Cross-country boots", r"nordic boots?\b|cross[- ]country (?:ski )?boots?\b|\bprolink\b|\bnnn\b"),
+    ("Ski boots", r"\bski ?boots?\b|touring boots?\b"),
     ("Slippers", r"\bslippers?\b|\bmoccasins?\b"),
     ("Sandals & water", r"\bsandals?\b|flip[- ]?flops?\b|\bwater shoes?\b|\bclogs?\b|recovery (?:shoe|footwear|sandal)|\bslides\b"),
     ("Climbing & approach", r"climbing shoes?\b|approach shoes?\b|\bapproaches\b"),
@@ -278,7 +297,7 @@ def shoe_type_of(name, *more, default=None):
     return default or "Other shoes"
 
 
-_WEAK_RULES = 1  # the last rule in _KIND_RULES ("climbing", "camping") only counts when nothing else matched
+_WEAK_RULES = 3  # the last rules in _KIND_RULES ("climbing", "crop") only count when nothing else matched
 
 
 # "Trolling Pack Fleece Lined Ankle Deck Boot", "Trail Glove 8 Running Shoes": what a name ends with is what it is. Not a
@@ -290,15 +309,15 @@ _ENDS_IN_SHOE = re.compile(r"^[^+&]*\b(?:boots?|shoes?|sneakers?|sandals?|slippe
 # What shoe departments sell besides shoes, and dresses filed under "Skirts & Dresses": here the name tells, not the category.
 _NAME_TELLS = [("tops", r"\b(?:dress|jumpsuit|romper)\b(?! (?:shoe|boot|sandal|sock|pant|short))"),
                ("camp", r"footwear traction|traction (?:device|cleat|aid)|(?:micro|nano)spikes?\b|yaktrax|(?:flex|free)steps?\d?\b|\bcrampons?\b"),
-               ("accessories", r"\bgaiters?\b|\bjibbitz\b|\binsoles?\b|(?<!soft )footbed|^laces?\b(?! up)|shoe ?laces|\bsocks\b|\bsock$")]
+               ("accessories", r"\bgaiters?\b|\bjibbitz\b|\binsoles?\b|(?<!soft )footbed|^laces?\b(?! up)|shoe ?laces|\bsocks\b|\bsock\b(?=$| \d{4}|\s*[-–(])")]
 
 
 # Clothing is what its name ends in, wherever a shop files it: "Llama Patch Pullover Hoodie", "Nano Puff Brick Quilt Jacket - Men's".
-_WHO_AND_LENGTH = r"(?:wo)?men['’]?s?|wmns|kids['’]?|youth|boys['’]?|girls['’]?|unisex|[mw](?:['’]s)?|reg(?:ular)?|short|long|tall"
+_WHO_AND_LENGTH = r"(?:wo)?men['’]?s?|wmns|kids['’]?|youth|boys['’]?|girls['’]?|unisex|[mw](?:['’]s)?|reg(?:ular)?|short|long|tall|closeout"
 _ENDS_IN_CLOTHES = [(kind, re.compile(rf"^[^+&]*\b(?:{words})(?:\s+(?:{_WHO_AND_LENGTH}))*\s*(?:[-–—|(,].*|(?:20)?\d\d(?:/\d\d)?\s*(?:-.*)?)?$")) for kind, words in (
     ("tops", r"jackets?|jkt|parka|anorak|hoody|hoodie|pullover|sweater|sweatshirt|shirt|t-shirt|tee|coat|cardigan|henley|bra|singlet|(?:crew|tank|zip) top|"
              r"(?:1/[24]|1[24]|[¼½]|half|quarter|full)[- ]?zip"),
-    ("pants", r"pants?|pnts?|bibs?|joggers?|tights|leggings|shorts|capris|waders"))]
+    ("pants", r"pants?|pnts?|bibs?|joggers?|tights?|leggings?|shorts|capris|waders"))]
 
 
 def kind_of(title, category):
@@ -324,6 +343,51 @@ def kind_of(title, category):
                 if re.search(pat, text):
                     return kind
     return "other"
+
+
+# Skis and ski boots are often listed by model name alone ("Mindbender 96 C", "Speedmachine 3 130 S"). For the companies
+# that make them, the sizes tell: lengths in cm ("166", "177 (40-55)") and boot sizes ("26.5", "27/27.5").
+_SKI_MAKERS = set("alpina armada atomic blackcrows blizzard dalbello dps dynafit dynastar elan faction fischer head icelantic k2 kastle lange "
+                  "liberty line madshus marker movement nordica phaenom rossignol roxa salomon scarpa scott stockli tecnica volkl zag".split())
+_NORDIC_BOOTS = {"alpina", "atomic", "fischer", "madshus", "rossignol", "salomon"}
+
+
+def kind_by_size(bkey, sizes):
+    """"snow" for skis, "ski boots" or "boots" for boots that don't say so, else None."""
+    if bkey not in _SKI_MAKERS and bkey != "lasportiva":
+        return None
+    nums = [float(m.group(1)) for s in sizes if (m := re.match(r"\s*(?:eu\s*)?(\d{2,3}(?:\.\d)?)(?![\d\"])", s or "", re.I))]
+    if not nums or len(nums) < len(sizes):
+        return None
+    if min(nums) >= 100 and max(nums) <= 215:
+        return "snow"
+    if bkey in ("lasportiva", "scarpa") and min(nums) >= 34 and max(nums) <= 50:
+        return "boots"
+    if min(nums) >= 22 and max(nums) <= 32.5 or bkey in _NORDIC_BOOTS and min(nums) >= 34 and max(nums) <= 50:
+        return "ski boots"
+    return None
+
+
+def ski_boot_type(bkey, sizes, said):
+    """The type of a ski maker's boot by its sizes, whatever the shop calls it: 27.5 is a foot in centimetres, so an alpine or
+    touring boot, and EU 42 a cross-country one."""
+    if bkey not in _SKI_MAKERS and bkey != "lasportiva" or said == "Snowboard boots":
+        return said
+    nums = [float(m.group(1)) for s in sizes if (m := re.match(r"\s*(?:eu\s*)?(\d{2}(?:\.\d)?)(?![\d\"])", s or "", re.I))]
+    if nums and min(nums) >= 21 and max(nums) <= 32.5:
+        return "Ski boots"
+    if said == "Ski boots" and bkey in _NORDIC_BOOTS and nums and min(nums) >= 34:
+        return "Cross-country boots"
+    return said
+
+
+# Children's models that don't say so.
+_KIDS_MODELS = {"giro": r"\bcr[uü]e\b|\blaunch\b|\bspur\b|\bbuzz\b|slingshot", "smith": r"daredevil|\bgambler\b|\brascal\b|\bsidekick\b|\bsnowday\b", "poc": r"\bpocito\b",
+                "sweetprotection": r"\bblaster\b", "k2": r"^(?:illusion|entity)\b(?!.*\bski)", "bogs": r"\bskipper\b|\bbaby bogs\b", "anon": r"^(?:rime|burner)\b"}
+
+
+def is_kids_model(bkey, name):
+    return bkey in _KIDS_MODELS and bool(re.search(_KIDS_MODELS[bkey], name, re.I))
 
 
 # ---------- helmets and goggles
@@ -658,13 +722,156 @@ def uses_of(kind, title, ptype="", tags="", body=""):
     return uses
 
 
+# ---------------------------------------------------------------- what kind of jacket
+
+# A finer type inside each type, so prices are compared with similar things and "Rain & shell jackets" can be picked.
+# Checked in order; J marks patterns that only count for jackets, S for things made for skiing.
+_JACKET = re.compile(r"jacket|\bjkt\b|\bparka|\bcoat\b|anorak|\bshell\b(?!.*\b(?:tee|t-shirt|tank|shirt|top)\b)|blazer|bomber|windbreaker|poncho|trench|shacket|\bhood(?:y|ie|ed)?\b(?=.*(?:down|insul|puff|proton|atom|cerium|nano))", re.I)
+_WETSUIT = r"wet ?suit|(?:spring|full) ?suit\b|\b\d/\d(?:/\d)?\s?mm\b|\b\dmm\b|\bregulator\b"
+_SNOW_BITS = (r"\bliners?\b|buckle|\btongue\b|\bleash|\bkits?\b|\bstraps?\b|\block\b|\bpowder\b.*\b\d+ ?g\b|\btool\b|\bstomp\b|\bstuds?\b|\bcuff\b|\bwedge|"
+              r"^(?!.*\bbindings?\b(?! brake)).*\bbrakes?\b|adhesive|\bbaskets?\b|\bquiver\b|\bbuddy\b|\btip\b|\bboard pad\b|\bheel plate\b")
+_FAMILIES = {
+    "tops": [
+        ("Wetsuits", _WETSUIT),
+        ("Swimwear", r"bikini|swim|tankini|rash ?guard|boardshort"),
+        ("Sports bras", r"\bbras?\b|bralette|\bcrossback\b|racerback \d"),
+        ("Vests", r"\bvest\b|\bgilet\b"),
+        ("Base layers", r"\bninja suit\b"),
+        ("Ski jackets & suits", r"\b(?:ski|snow|race|one[- ]piece|powder) ?suit\b|\bsnowsuit"),
+        ("Ski jackets & suits", r"S\bsuit\b|\bone[- ]?piece\b|\bonesie\b|jumpsuit"),
+        ("Dresses & jumpsuits", r"\bdress\b|jumpsuit|romper|coverall|\bone[- ]?piece\b|\bonesie\b|playsuit|\bsuit\b|tracksuit"),
+        ("Fleece & midlayers", r"better sweater|synchilla|snap-t|retro[- ]?(?:x|pile)|fleece(?![- ]lined)|sherpa|\bpile\b|hi-?loft|high[- ]loft|mid-?layer|\bpolartec\b(?!.*(?:shell|gore|insul))"),
+        ("Base layers", r"base ?-?layer|capilene (?!cool)|\bcap (?:mw|lw|tw|air|thermal)|long underwear|first layer|\blifa\b(?!.*jacket)|thermal (?:top|crew|shirt|long|half|1/)|"
+                        r"\b(?:150|175|200|250|260)\b.*(?:crew|zip|hoodie|top|tee|base|zone)|classic thermal|merino.*\b(?:base|crew|1/4|1/2|quarter|half|long[- ]sleeve|zip)\b(?!.*(?:sweater|jacket|hoodie))"),
+        ("Ski jackets & suits", "JS"),
+        ("Down & insulated jackets", r"J(?<!button[ -])\bdown\b|insul|puff|thermo ?ball|prima ?loft|nuptse|coreloft|cerium|\batom\b|\bproton\b|nano[- ]?(?:air|puff)|quilt|\bparka\b|synthetic|stretch ?down|thorium|himalayan|\bfill\b|lined|triclimate"),
+        ("Down & insulated jackets", r"(?<!button[ -])\bdown (?:sweater|hood|pullover|shirt)|(?<!button[ -])\bdown\b.*\b(?:hood(?:y|ie)|pullover)\b|(?:nano|micro|macro|hyper|ghost).*\b(?:puff|air|whisperer)|\bpuffer\b|puffy|thermo ?ball|\bproton\b.*hood|\batom\b.*hood|cerium"),
+        ("Rain & shell jackets", r"J\brain|\bshell\b(?<!soft shell)(?<!softshell)|gore|\bgtx\b|water ?proof|\b[23](?:\.5)?-?l\b|hard ?shell|precip|torrentshell|h2no|\bstorm|trench|poncho|\bdry\b|pertex|futurelight"),
+        ("Softshell & wind jackets", r"Jsoft ?shell|\bwind|houdini|squamish|airshed|\bwarm-?up\b|\brun(?:ning)?\b|\bbike\b|cycling|\bactive\b"),
+        ("Casual jackets & coats", "J"),
+        ("Sweaters", r"sweater(?!shirt)|cardigan|turtle ?neck|roll ?neck|\bjumper\b|\bcable\b|\bpoint?elle\b|\bcrew ?neck knit\b"),
+        ("T-shirts, tanks & sun shirts", r"\bsun\b|\bupf|\btees?\b|t-shirt|\btank\b|singlet|\bcami|\bshort[- ]sleeved?\b(?!.*(?:button|snap|woven|plaid))|\bjersey\b|\bcrop\b(?!.*hood)|sleeveless|muscle"),
+        ("Softshell & wind jackets", r"squamish|air ?shell|houdini|wind ?(?:shell|hoody|hoodie)|soft ?shell"),
+        ("T-shirts, tanks & sun shirts", r"\b(?:echo|sunblocker|sunshade|solar)\b"),
+        ("Hoodies & sweatshirts", r"hood(?:ie|y|ed)|pull ?over|\bzip\b|sweat ?shirt|crew ?neck|\bpullover\b|sweat\b|\bfull[- ]zip|\b(?:half|quarter|1/4|1/2)[- ]?zip|[¼½][- ]?zip|\bcrew\b(?!.*(?:sleeve|\bss\b|\bls\b))"),
+        ("Shirts & polos", r"flannel|button|snap|\bpolo\b|over ?shirt|woven|plaid|oxford|poplin|chambray|corduroy|camp shirt|western|denim|canvas|work ?shirt|hemp|linen|blouse|guayabera|aloha"),
+        ("T-shirts, tanks & sun shirts", r"shirt|\btop\b|\bls\b|\bss\b|sleeve|henley|tunic|\bcrew\b|\bt(?: \d)?$|halter"),
+    ],
+    "pants": [
+        ("Waders", r"\bwaders?\b|stocking ?foot|\bwading pants?\b|\b(?:freestone|g[34](?: guide| pro)?|headwaters pro) pants?\b"),
+        ("Wetsuits", _WETSUIT),
+        ("Underwear", r"\bbikini brief"),
+        ("Swimwear", r"swim|\btrunks?\b(?!.*(?:boxer|brief))|board ?shorts?|\bvolley\b|hydro(?:peak|lock)|wavefarer|bikini|\bbaggies\b(?!.*pants?)|e-?waist"),
+        ("Underwear", r"boxer|\bbriefs?\b|thong|hipster|undies|underwear|\btrunks?\b|\bbb fly\b|full cut(?! overall)|panty|panties"),
+        ("Skirts & skorts", r"skirts?\b|\bskorts?\b|skapri"),
+        ("Base layers", r"base ?-?layer|long underwear|capilene|\bcap (?:mw|lw|tw|air|thermal)|\blongs\b|\bbottoms?\b(?!.*(?:bikini|bell|\bbib|ski pant))|first layer|thermal (?:tight|legging|pant)|merino.*(?:legging|tight|pant|3/4)|\blong johns?"),
+        ("Shorts", r"\bshort tights?\b|\bbib shorts?\b"),
+        ("Tights & leggings", r"\btights?\b(?! fit)|legging|\bcapris?\b|7/8|\bbib (?:short|tight)|spacedye(?!.*short)"),
+        ("Shorts", r"\bshorts?\b(?<!pant short)(?<!pants short)(?<!bib short)(?! (?:length|inseam)?$)(?!\))|\bshorts\b|\d(?:\.\d)?\s?(?:\"|”|″|''|-?inch\b)(?: [a-z -]+)?$|bermuda"),
+        ("Hiking & casual pants", r"overalls?\b|dungaree|coveralls?\b"),
+        ("Ski pants & bibs", r"\bsnow ?(?:pant|bib)|\bski (?:pant|bib)|\bbibs?\b|\binsulated\b"),
+        ("Ski pants & bibs", r"S\bpants?\b|\btrousers?\b"),
+        ("Rain & shell pants", r"\brain|gore|\bgtx\b|\bshell\b|water ?proof|\b[23](?:\.5)?-?l\b|precip|torrentshell|futurelight|\bstorm|full[- ]zip"),
+        ("Hiking & casual pants", r""),
+    ],
+    "gloves": [
+        ("Warm gloves & mitts", r"insulat|gore|\bgtx\b|\bdown\b|leather|\bski\b|snowboard|heated|thermo|\bmitt(?:en)?s?\b(?!.*(?:liner|fleece|knit|wool))"),
+        ("Light gloves & liners", r"liner|touch|light|\brun|\bbike|\bmtb\b|cycl|fleece|knit|merino|\bwool\b|crag|fingerless|half[- ]?finger|\bsun\b|trail|stretch|wind|hybrid|infinium|grip|\bwork\b|utility|garden|"
+                                  r"summit pro|\bbelay|\brope\b|syncline|covert|attack|multi ?active|\bgel\b"),
+        ("Warm gloves & mitts", r""),
+    ],
+    "packs": [
+        ("Duffels & luggage", r"\brod (?:roll|case|tube|vault|cannon)|duffe?l|luggage|roller|carry-?on|suitcase|wheeled|\btravel bag|gear bag|\b(?:9|1[0-9])0 ?l\b"),
+        ("Ski & boot bags", r"\bski\b.*\b(?:bag|sleeve|roll)|\bboot ?(?:bag|pack|backpack)|snowboard.*\b(?:bag|sleeve)|board ?bag|skibag|wheelie"),
+        ("Small bags & hip packs", r"\bphone\b|\bhip|waist|lumbar|fanny|sling|tote|\bspectator\b|cross ?body|clutch|shoulder bag|purse|pouch|\bcube|stuff ?sack|dry ?bag|organizer|\bcase\b|\bbelt\b"),
+        ("Avalanche airbags", r"airbag|avabag|jetforce|\babs\b|\blitric\b|\bfloat e"),
+        ("Backpacks", r"pack\b|\bvest\b|\b\d\d ?l?\b|rucksack"),
+    ],
+    "snow": [
+        ("", _SNOW_BITS),
+        ("Bindings", r"^(?!.*(?:\bwith\b|\bw/|\+|&|\band\b).*\bbindings?\b)(?!.*\bbindings?\b.*\bskis\b).*\bbindings?\b|^(?:griffon|jester|squire|pivot|spx|strive|warden|attack|duke|kingpin|stage g|tlt|atk)\b(?!.*\+)"),
+        ("Snowboards", r"snowboards?\b(?!.*boots.*\+)(?! boots)|\bsplitboard|powsurf"),
+        ("Avalanche safety", r"avalanche|beacon|transceiver|\bprobe|shovel|airbag"),
+        ("Poles", r"^(?!.*\+).*\bpoles?\b"),
+        ("Cross-country skis", r"\bnordic (?:touring )?skis?\b|cross[- ]country|\bxc\b.*ski|\bskate\b|\bclassic\b|(?:r-?|e-?|twin )skins?\b|skintec|skin skis?|speedmax|redline|x-ium|prolink|waxless|positrack"),
+        ("Skis", r"\d+/\d+.*(?:&|\+|\bw/|\bwith\b).*\bskins?\b"),
+        ("Skins & snowshoes", r"\bskins?\b|snowshoe"),
+        ("Skis", r"\bskis?\b|\bti\b|\d\d\d?"),
+    ],
+    "camp": [
+        ("Tents", r"\btents?\b|\btarps?\b|\bbivy|footprint|shelter"), ("Sleeping bags & pads", r"sleeping|\bquilt|\bpad\b|pillow"),
+        ("Headlamps & lanterns", r"headlamp|lantern|flashlight|\blamp"), ("Trekking poles", r"poles?\b"),
+        ("Climbing gear", r"harness|carabiner|quickdraw|\brope|belay|\bcam|crampon|\bice\b|\baxe|chalk|sling|runner|stopper|\bnut\b|climb|helmet|draw"),
+        ("Traction for ice", r"spikes?\b|traction|yaktrax|freestep|flexstep"),
+    ],
+    "accessories": [
+        ("Socks", r"\bsocks?\b|no[- ]show|\bquarter\b|\bcushion\b.*\bcrew\b|\bankle\b"), ("Sunglasses", r"sunglass|eyewear"),
+        ("Belts & wallets", r"\bbelts?\b|wallet|suspender"),
+        ("Neck gaiters & balaclavas", r"gaiter(?<!gaiters)|balaclava|neck|\btube\b|face ?mask|bandana|scarf|buff\b"),
+        ("Hats & beanies", r"\bhats?\b|\bcaps?\b|beanie|toque|headband|visor|trucker|snap ?back|strap ?back|brim|\bdome\b|ear ?(?:warmer|band)|bucket|\bpom\b"),
+    ],
+}
+_FAMILIES = {kind: [(name, "J" in rx[:2], "S" in rx[:2], re.compile(rx.lstrip("JS"), re.I)) for name, rx in rules] for kind, rules in _FAMILIES.items()}
+_SHELL_TECH = re.compile(r"gore-tex(?! infinium)|^[23]l$|waterproof|futurelight|h2no", re.I)
+_WARM_TECH = re.compile(r"down|insul|primaloft|coreloft|thinsulate", re.I)
+
+
+# Companies whose jackets and pants are for skiing unless the name says otherwise, and snowboard brands, whose
+# waterproof or insulated ones are.
+_SKI_WEAR = set("airblaster armada aztechmountain bogner bouldergear descente fera fireice goldbergh halfdays head karbon killtec kjus l1 "
+                "nils obermeyer perfectmoment phenix rossignol spyder strafe tonisailer trewgear turbine arctix".split())
+_SNOW_BRANDS = _SKI_WEAR | set("burton dakine flylow picture volcom 686".split())
+_NOT_FOR_SKIING = re.compile(r"\brain|\bwind|soft ?shell|cargo|jogger|chino|denim|\bjeans?\b|canvas|cord\b|corduroy|sweat|legging|\bbik(?:e|ing)\b|\btrail|\bhik|\brun|lounge|"
+                             r"\bwork\b|crop|flare|yoga|\bknit\b|fleece|hood(?:y|ie)\b|\bcoat\b|trucker|bomber|denim|quilted|puff|everyday|travel", re.I)
+
+
+def family_of(kind, name, category="", uses=(), tech=(), specs=(), bkey=""):
+    """The finer type of a product: "Rain & shell jackets", "Skis", "Socks"; "" when nothing tells."""
+    if kind not in _FAMILIES:
+        return {"cashmere": "Cashmere sweaters", "helmets": "Ski helmets", "goggles": "Ski goggles"}.get(kind, "")
+    name = re.sub(r"(?<=\w)[’'](?=s\b)", "", name)
+    jacket, ski = bool(_JACKET.search(name)), "ski" in uses
+    if kind in ("tops", "pants") and not ski and not _NOT_FOR_SKIING.search(name):
+        dry_or_warm = re.search(r"gore|\bgtx\b|\b[23]l\b|shell|insulated", name, re.I) or any(_SHELL_TECH.search(t) or _WARM_TECH.search(t) for t in (*tech, *specs))
+        ski = bkey in _SKI_WEAR or bkey in _SNOW_BRANDS and bool(dry_or_warm)
+    if kind == "pants":  # "Ferrosi Pants - Short" and "Cyclic Short GORE-TEX Snowpants" are lengths
+        name = re.sub(r"(\b(?:pants?|bibs?|tights?|leggings?|jeans?)\b.*?)\bshort\b|\bshort\b(?=.*\b(?:snow ?)?pants?\b)", r"\1", name, flags=re.I)
+    if kind == "snow" and re.search(r"\bboots\b.*(?:\+|\bwith\b)", name, re.I):
+        return ""  # boots and bindings sold together
+    fishing = bkey in ("simms", "orvis")  # their bibs and jackets are for rain
+    for text in (name, category):
+        for family, for_jackets, for_ski, rx in _FAMILIES[kind]:
+            if for_jackets and not jacket or for_ski and not ski or not rx.search(text):
+                continue
+            if for_jackets and not for_ski and family in ("Casual jackets & coats", "Softshell & wind jackets"):
+                # The name says little ("Beta AR Jacket"): the materials do.
+                if any(_WARM_TECH.search(t) for t in (*tech, *specs)):
+                    return "Down & insulated jackets"
+                if any(_SHELL_TECH.search(t) for t in (*tech, *specs)):
+                    return "Rain & shell jackets"
+            if family == "Hoodies & sweatshirts" and any(_WARM_TECH.search(t) for t in tech):
+                return "Down & insulated jackets"  # the technical kind: Access Down Hoody
+            if family == "Swimwear" and bkey == "exofficio":
+                return "Underwear"
+            if family == "Hiking & casual pants" and bkey in _SNOW_BRANDS and re.search(r"\bbib", name, re.I):
+                return "Ski pants & bibs"
+            if family == "Hiking & casual pants" and not re.search(r"overall|dungaree|jean|denim|chino|jogger|sweat", name, re.I) and any(_SHELL_TECH.search(t) for t in (*tech, *specs)):
+                return "Rain & shell pants"
+            if family.startswith("Ski ") and kind in ("tops", "pants") and (fishing or bkey == "carhartt"):
+                return {"tops": ("Casual jackets & coats", "Rain & shell jackets"), "pants": ("Hiking & casual pants", "Rain & shell pants")}[kind][fishing]
+            return family
+        if kind in ("tops", "pants") and not category:
+            break
+    return ""
+
+
 # ---------------------------------------------------------------- men's, women's, kids'
 
 # Word matches that treat _ - and digits as separators, so store tags like "gender_mens" count but "Element" doesn't.
 # "Baby cashmere" (and baby alpaca, merino...) is a fibre grade, not a baby's sweater.
-_KIDS_RE = re.compile(r"(?<![a-z])(kids?|youth|juniors?|jr|boys?|girls?|toddlers?|infants?|"
+_KIDS_RE = re.compile(r"(?<![a-z])(kids?|youth|teens?|juniors?|jr|boys?|girls?|toddlers?|infants?|"
                       r"baby(?!\s+(?:cashmere|alpaca|merino|camel|yak|mohair))|babies|child|children|childrens|"
-                      r"pre-?school(?:ers?)?|grade[ -]?school(?:ers?)?)(?![a-z])")
+                      r"pre-?school(?:ers?)?|grade[ -]?school(?:ers?)?|groms?)(?![a-z])")
 # Sneaker shops' "(GS)", "(PS)" and "(TD)": grade school, preschool and toddler pairs, which cost less than adult ones.
 # New Balance's "9060 Lace", "740 Bungee" and "574 New-B" are for children too.
 _SHOE_AGE = re.compile(r"\((?:gs|ps|td|gs/ps)\)|\b(?:grade|pre)[ -]?school\b|^(?:new balance )?\d{3,4} (?:lace|bungee|new-b|hook)\b")
@@ -1166,11 +1373,28 @@ def condition_of(title, ptype="", tags="", variant_values=()):
 
 
 _NOT_GEAR = re.compile(r"\bgift ?cards?\b|\be-?gift\b|gift certificate|\bwarranty\b|protection plan|shipping (?:protection|insurance)|"
-                       r"\brentals?\b|\blessons?\b|season pass|lift ticket|\btune-?up\b|\bmounting service|\bdonation\b|\breplacement (?:liner|part|buckle|strap|lace|basket|tip)s?\b|\bRPS\d|\binnerboot\b|\bsole kit\b|\btip loop\b|\bshims?\b", re.I)
+                       r"\brentals?\b|\blessons?\b|season pass|lift ticket|\btune-?up\b|\bmounting service|\bdonation\b|\breplacement\b.*\b(?:liner|part|buckle|strap|lace|basket|tip)s?\b|\bboot inserts?\b|\b(?:cuff|ratchet) buckle\b|\bski/walk mech\b|\bfixation\b|^tongue\b|\bwired audio\b|\bmask filter|\bRPS\d|\binnerboot\b|\bsole kit\b|\btip loop\b|\bshims?\b", re.I)
+
+
+# What the brands on the page also make, but nobody looks for here: fishing tackle, tennis racquets, bikes, ski wax and
+# tuning tools, knee pads, helmets for other sports, things for dogs.
+_OFF_TOPIC = re.compile(
+    r"\b(?:fly|casting|spinning|spey|fishing|travel) rods?\b(?! (?:roll|case|tube|vault|cannon))|\breels?\b|\btippets?\b|\bfly ?(?:lines?|box|tying|floatant)\b|\b(?:boat|landing) net\b|"
+    r"\bracquets?\b|\brackets?\b(?! jacket)|\bbase[- ]edge\b|\b(?:side|base)?[- ]?edge (?:file|guide|bevel|sharpen|tuner|tool)|\bpocket edger\b|\bsidewall (?:cutter|planer)|\briller\b|"
+    r"\bstructure (?:tool|roller)|\broto ?-?brush|\b(?:nylon|bronze|brass|copper|horsehair|boar|steel|combi|cork|wax(?:ing)?)\b.*\bbrush(?:es)?\b|\bwax(?:ing)? (?:iron|table)|\bklister\b|"
+    r"\b(?:kick|glide) ?wax|\b(?:ski|snowboard|rub[- ]on|paste|liquid|racing|grip|hot|universal|cold|warm|bulk) wax\b|\bwax\b.*\b\d+ ?(?:g|ml|gm|gr|oz)\b|"
+    r"\b(?:wax|base) (?:remover|cleaner|scraper|prep|binder)\b|\bp-?tex\b|\bscraper\b(?!.*\b(?:stomp|mat)\b)|\bfiberlene\b|\bfile (?:holder|guide)\b|\b(?:tuning|waxing) (?:kit|vise|table|stand)\b|"
+    r"\bbrake retainer|\bhard ?wax|\bwax profile|\bwaste bag|\bfile clamp|\bsmall file\b|\bvises?\b|\bglide powder|\bfluoro|\b(?:elbow|knee|shin) (?:pads?|guards?)\b|\bknee sleeves?\b|\b(?:bike|kayak|skate|whitewater|paddling) helmets?\b|\bin-?line skates?\b|\bwheels? \d ?-?pack\b|"
+    r"\b(?:road|gravel|mountain|electric|e-?) ?bikes?$|\b(?:tailgate|pickup) pad\b|\bdog (?:neckwear|bed|bowl|leash|collar|toy|jacket|coat)\b", re.I)
+_OFF_TOPIC_TYPE = re.compile(
+    r"^(?:fly|spinning|casting|fishing) ?(?:rods?|reels?|lines?)\b|^reels?$|^tippet|^(?:landing )?nets$|(?:road|gravel|mountain|cyclocross|electric|complete) bikes?$|^29er$|^bicycles?\b|"
+    r"(?:bike|knee|elbow) (?:pads|protection)$|protective pads|tailgate pads|(?:edge|waxing|structure|tuning) tools$|klister|^hydrocarbon$|^liquid & easy apply$|^binders$|in-?line skat|"
+    r"racquet sports|hunting accessories|tools & maintenance|(?:bike|cycling|paddling|kayaking|skate) helmets?$|toiletry kits", re.I)
 
 
 def not_gear(title, ptype=""):
-    """Things shops list that aren't gear: gift cards ("$500 gift card, 84% off"), rentals, lessons, warranties and spare
-    parts (the lower half of a trekking pole, a boot's buckle)."""
-    return bool(_NOT_GEAR.search(title or "") or re.search(r"gift ?cards?|rental|service|warranty|lesson|\bspare parts?\b|"
-                                                           r"replacement|(?:boot|binding|pole)s? parts\b", ptype or "", re.I))
+    """Things shops list that don't belong on the page: gift cards ("$500 gift card, 84% off"), rentals, lessons, warranties,
+    spare parts (the lower half of a trekking pole, a boot's buckle) and what's off its topic."""
+    title, ptype = title or "", (ptype or "").strip()
+    return bool(_NOT_GEAR.search(title) or _OFF_TOPIC.search(title) or _OFF_TOPIC_TYPE.search(ptype)
+                or re.search(r"gift ?cards?|rental|service|warranty|lesson|\bspare parts?\b|replacement|(?:boot|binding|pole)s? parts\b", ptype, re.I))

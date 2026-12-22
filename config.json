@@ -3,18 +3,6 @@
   "collect_from_percent": 20,
   "scan_api": "https://gear-deals-scan.wasatchwildflour.workers.dev",
   "request_delay_seconds": 1.0,
-  "brand_tiers": {
-    "S": ["Arc'teryx", "Norrøna", "Mammut", "Patagonia", "Strafe", "Kjus"],
-    "A": ["Black Diamond", "Mountain Hardwear", "Outdoor Research", "Flylow", "Trew Gear", "Stio", "Helly Hansen",
-          "The North Face", "Rab", "Ortovox", "Dynafit", "Haglöfs", "Peak Performance", "Burton", "Marmot", "Cotopaxi",
-          "Topo Designs"]
-  },
-  "footwear_brands": [
-    "Salomon", "Lowa", "La Sportiva", "Scarpa", "HOKA", "Altra", "Brooks", "On", "Merrell", "KEEN", "Oboz", "Danner",
-    "Sorel", "Kamik", "Baffin", "Vasque", "Topo Athletic", "Norda", "Saucony", "ASICS", "New Balance", "Xero Shoes",
-    "Lems", "Teva", "Chaco", "Olukai", "XTRATUF", "Bogs", "Blundstone", "Kahtoola", "Icebug", "Inov-8", "Tecnica",
-    "Mammut", "Arc'teryx", "The North Face", "Adidas Terrex", "Columbia", "Ahnu", "Vivobarefoot", "Astral"
-  ],
   "also_keep": [
     {"kind": "helmets"},
     {"kind": "goggles", "brands": ["Smith"]},
@@ -25,7 +13,9 @@
   "exclude_brands": ["Jones"],
   "catalog_stores": [
     {"store": "Sports Basement", "base_url": "https://www.sportsbasement.com"},
-    {"store": "Ski Essentials", "base_url": "https://skiessentials.com", "sale_tags": "^cat-outlet$|price drop|percent-off|\\d% off"},
+    {"store": "Ski Essentials", "base_url": "https://skiessentials.com", "sale_tags": "^cat-outlet$|price drop|percent-off|\\d% off",
+     "sale_lists": {"url": "https://services.mybcapps.com/bc-sf-filter/filter?shop=skiess-test.myshopify.com",
+                    "collections": [470227452200, 447081578792, 472020812072]}},
     {"store": "Burton", "base_url": "https://www.burton.com", "sale_tags": "^outlet$|^markdown_\\d"},
     {"store": "Glacier Ski Shop", "base_url": "https://www.glacierskishop.com"},
     {"store": "Gear Exchange", "base_url": "https://www.gearx.com"},
@@ -111,7 +101,7 @@
     {"store": "Flylow", "base_url": "https://flylowgear.com"},
     {"store": "Cotopaxi", "base_url": "https://www.cotopaxi.com"},
     {"store": "Topo Designs", "base_url": "https://topodesigns.com"},
-    {"store": "La Sportiva", "base_url": "https://www.sportiva.com", "footwear_only": true},
+    {"store": "La Sportiva", "base_url": "https://www.sportiva.com"},
     {"store": "Astral", "base_url": "https://www.astraldesigns.com", "footwear_only": true, "default_shoe_type": "Sandals & water"},
     {"store": "Gazelle Sports", "base_url": "https://www.gazellesports.com", "footwear_only": true, "default_shoe_type": "Running"},
     {"store": "Pacers Running", "base_url": "https://www.runpacers.com", "footwear_only": true, "default_shoe_type": "Running"},

@@ -1,7 +1,7 @@
 """Gear Deals scanner.
 
-Reads every shop in config.json, keeps the gear that's on sale, compares each product's price across shops, and writes
-deals.html, a page that works on its own.
+Reads every shop in config.json, keeps the gear that's on sale from the brands in brands.json, compares each product's
+price across shops, and writes deals.html, a page that works on its own.
 
   shops.py    reads the shops' catalogs
   gear.py     works out what a product is: maker, type, gender, sizes, materials
@@ -12,7 +12,6 @@ Run:  python deal_watcher.py
 Only uses the Python standard library.
 """
 
-import base64
 import collections
 import json
 import re
@@ -30,10 +29,12 @@ from shops import log
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
 CONFIG_PATH = HERE / "config.json"
+BRANDS_PATH = HERE / "brands.json"
 STATE_PATH = DATA / "state.json"  # price history
 DEALS_PATH = DATA / "deals.json"  # the last scan's items, for shops that can't be read next time
 LOG_PATH = DATA / "scan.log"
 PAGE_PATH = HERE / "deals.html"
+MORE_PATH = HERE / "more.json"  # the smaller discounts, which the page loads after it opens
 TEMPLATE_PATH = HERE / "page_template.html"
 FORMAT = 2  # of the two files in data/
 NEW_DAYS = 3  # how long NEW and PRICE DROP tags stay
@@ -48,7 +49,8 @@ def settle_brands(rows, brands):
     own = {gear.brand_key(r["shop"]): r["shop"] for r in rows}  # "White & Warren" -> "White + Warren", as its own store says
     for r in rows:
         if not r["known"]:
-            r["brand"] = own.get(gear.brand_key(r["brand"])) or names.get(r["brand"], r["brand"])
+            key = gear.brand_key(r["brand"])
+            r["brand"] = own.get(key) or brands.info.get(key, {}).get("name") or names.get(r["brand"], r["brand"])
     # Some shops file products under a vendor that isn't a brand ("RELAY" at Pacers Running) and put the real one in the
     # name: "Women's Saucony Switchback 2". When most of a shop's products under one vendor start with another brand,
     # that's the maker.
@@ -78,7 +80,18 @@ def settle_brands(rows, brands):
         r["bkey"] = gear.brand_key(r["brand"])
 
 
-def finish(i, colours, brands):
+def kinds_by_category(rows):
+    """What each shop keeps in each of its categories, for things whose name doesn't say what they are: four fifths of what
+    Sports Basement files under "LBAD01" are shorts, so rabbit's "Fuel N Fly 5" there is one too."""
+    votes = collections.defaultdict(collections.Counter)
+    for r in rows:
+        if r.get("category") and r["kind"] != "other":
+            votes[r["shop"], r["category"]][r["kind"]] += 1
+    top = {where: (v.most_common(1)[0], sum(v.values())) for where, v in votes.items()}
+    return {where: kind for where, ((kind, n), total) in top.items() if n >= 3 and n * 5 >= total * 4}
+
+
+def finish(i, colours, brands, by_category={}):
     """An item's maker, tidy name, colour, type and discount."""
     r = i["row"]
     i.update(brand=r["brand"], bkey=r["bkey"], gender=r["gender"], pid=r["pid"], gid=r["gid"],
@@ -92,11 +105,13 @@ def finish(i, colours, brands):
     kind = r["hint"] or ("pants" if r.get("legs") else brands.kind_of(i["name"], i["category"], i["bkey"]))
     # Shops often leave the category blank: an unclassified item sold in shoe sizes is a shoe. In shoe shops that also
     # goes for names that sound like clothing ("Hood River", "Mesa Crew"). Kids' clothing comes in number sizes too.
-    # A brand that makes clothing (Patagonia at Playmakers) is taken at its word there.
-    shoe_shop = i["footwear_store"] and i["bkey"] not in brands.tiers and not gear.is_clothing(i["name"], i["category"])
+    # A brand that makes clothing first (Patagonia at Playmakers) is taken at its word there.
+    shoe_shop = i["footwear_store"] and (i["bkey"] not in brands.followed or i["bkey"] in brands.shoemakers) and not gear.is_clothing(i["name"], i["category"])
     maybe_shoe = kind in ("other", "tops", "pants") if shoe_shop else kind == "other" and i["gender"] != "kids"
     if maybe_shoe and not r["hint"] and gear.looks_like_shoe_sizes(i["sizes"], shoe_shop=shoe_shop):
         kind = "footwear"
+    if kind == "other":
+        kind = r["kind"] if r["kind"] != "other" else by_category.get((i["source"], r.get("category")), kind)
     i["kind"] = kind
 
 
@@ -110,20 +125,26 @@ def settle_types(items):
         # Helmets, goggles and cashmere are read from the description, so they beat a guess from the name.
         kind = max(votes, key=lambda k: (k in ("helmets", "goggles", "cashmere"), k != "other", votes[k], k))
         shoe = collections.Counter(i["shoe_type"] for i in g if i["shoe_type"] != "Other shoes")
+        family = collections.Counter(f for _, f in {(i["source"], gear.family_of(kind, i["name"], i["category"], i.get("uses", ()), i["tech"], i["specs"], i["bkey"])) for i in g} if f)
+        boots = gear.ski_boot_type(g[0]["bkey"], {s for i in g for s in i["sizes"]}, shoe.most_common(1)[0][0] if shoe else "Other shoes")
         for i in g:
+            i["family"] = max(family, key=lambda f: (family[f], f)) if family else ""
             i["kind"] = kind
-            i["shoe_type"] = (shoe.most_common(1)[0][0] if shoe else "Other shoes") if kind == "footwear" else ""
+            i["shoe_type"] = boots if kind == "footwear" else ""
             i["backpack"] = kind == "packs" and gear.is_backpack(i["name"], i["category"])
+        if kind == "packs" and any(i["backpack"] for i in g) and g[0]["family"] in ("", "Duffels & luggage"):
+            for i in g:
+                i["family"] = "Backpacks"
 
 
 def shown(i, brands):
-    """Whether the page shows an item: everything from the brands in brand_tiers, shoes from footwear_brands, the types in
-    also_keep, and in shoe shops the shoes of every brand."""
-    if i["adults_only"] and i["gender"] == "kids":  # the 9060 shops and cashmere: men's and women's only
+    """Whether the page shows an item: everything from the brands marked "all" in brands.json, the shoes of those marked
+    "shoes", the types in config "also_keep", and in shoe shops the shoes of every brand. Nothing for kids."""
+    if i["gender"] == "kids" or gear.is_kids_model(i["bkey"], i["name"]) or i["kind"] == "other" and "helmet" in i["name"].lower():  # for bikes, kayaks, skateboards
         return False
     if i["footwear_store"] and i["kind"] == "footwear":
         return True
-    return (i["bkey"] in brands.tiers or brands.kept_kind(i["kind"], i["bkey"], i["backpack"])
+    return (i["bkey"] in brands.followed or brands.kept_kind(i["kind"], i["bkey"], i["backpack"])
             or (i["kind"] == "footwear" and i["bkey"] in brands.shoe_keys))
 
 
@@ -271,6 +292,58 @@ def prune(entries, now, days=90):
         del entries[k]
 
 
+# ---------------------------------------------------------------- how often a brand is on sale
+
+SALE_STEPS = (20, 30, 40, 50, 60, 70)
+
+
+def sale_habits(groups):
+    """How usual big discounts are for each brand today: {brand: [products in stock, how many are at least 20% off, 30%,
+    ... 70%]}, counting full-price products too. 50% off says little about a brand that always has half its things at half price."""
+    out = {}
+    for g in groups.values():
+        cuts = [1 - r["now"] / was for r in g if r["in_stock"] and not r["condition"] and r["gender"] != "kids" and (was := r["regular"] or r["top"])]
+        if cuts:
+            n = out.setdefault(g[0]["bkey"], [0] * (1 + len(SALE_STEPS)))
+            n[0] += 1
+            for k, step in enumerate(SALE_STEPS, 1):
+                n[k] += max(cuts) * 100 >= step - 0.5
+    return out
+
+
+def middle(prices):
+    return sorted(prices)[len(prices) // 2]
+
+
+def typical_prices(products):
+    """What things of each style normally cost from brands of each quality: {style: [S, A, B, C, any brand]}. Takes
+    (style, tier, normal price) for each product. 0 where there are too few to say, or where a style's prices are too far
+    apart to mean anything (tents and tent pegs)."""
+    prices = collections.defaultdict(lambda: collections.defaultdict(list))
+    for style, tier, price in products:
+        prices[style][tier].append(price)
+
+    def typical(by_tier, *tiers):  # with too few from brands this good, the next best count too
+        for wider in tiers:
+            some = sorted(p for t, ps in by_tier.items() if wider == "any" or t and t in wider for p in ps)
+            if len(some) >= 12:
+                return round(middle(some)) if some[len(some) * 4 // 5] <= 4 * some[len(some) // 5] else 0
+        return 0
+    out = {style: [typical(by, "S", "SA"), typical(by, "A", "SAB"), typical(by, "B", "ABC"), typical(by, "C", "BC"), typical(by, "any")]
+           for style, by in prices.items()}
+    return {style: row for style, row in out.items() if any(row)}
+
+
+def price_levels(products, typical):
+    """How dear each brand is next to others making the same things, from 1 ($) to 4 ($$$$). Takes (brand, style, normal
+    price) for each product; brands with only a few are left out. Bags don't count: a 65 l pack costs more than a daypack."""
+    ratios = collections.defaultdict(list)
+    for brand, style, price in products:
+        if typical.get(style, (0,))[-1] and style not in ("Backpacks", "Duffels & luggage"):
+            ratios[brand].append(price / typical[style][-1])
+    return {b: 1 + sum(middle(r) >= step for step in (0.85, 1.15, 1.55)) for b, r in ratios.items() if len(r) >= 4}
+
+
 # ---------------------------------------------------------------- the page's data
 
 _WHO = r"(?:men|women|wmn|wmns|(?:(?:big|little)\s+)?kids?|unisex|ladies|adult)(?:\s['’]\s?s\b|['’]?s)?(?:\s?['’](?!\w))?"
@@ -371,7 +444,7 @@ def page_data(items, groups, scan, banners, problems, state, now):
     homes = {s["store"]: s["base_url"].rstrip("/") for s in shops.all_shops(cfg)}
     day0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
     sizes = {s: n for n, s in enumerate(sorted({s for i in items for s in i["sizes"]}, key=lambda s: (gear.size_order(s), s)))}
-    out = []
+    out, normal = [], []  # normal: (brand, style, normal price) of each product
     for gid, offers in products.items():
         rows = groups.get(gid, [])
         offers = sorted(offers, key=lambda i: i["price"])  # the lowest price first
@@ -407,12 +480,12 @@ def page_data(items, groups, scan, banners, problems, state, now):
         st = state["products"].get(gid, {})
         name = product_name(offers, rows, scan)
         p = {"g": gid, "n": name, "b": t("brands", first["brand"]), "k": first["kind"], "x": product_gender(offers, rows), "o": listing}
-        if p["x"] == "kids" and (age := compare.age_label([r["title"] for r in rows] or [first["name"]])):
-            p["a"] = age
         if words := search_words(name, offers, rows):
             p["w"] = words
         if first["shoe_type"]:
             p["s"] = first["shoe_type"]
+        elif first.get("family"):
+            p["y"] = t("families", first["family"])
         if tech:
             p["t"] = [t("tech", x) for x in tech]
         if specs:
@@ -421,6 +494,8 @@ def page_data(items, groups, scan, banners, problems, state, now):
             p["p"] = 1
         if usual and (usual[1] >= 2 or usual[2]):
             p["u"] = [usual[0], usual[1]] + ([1] if usual[2] else [])  # the price, how many shops charge it, whether its maker does
+        if (style := first["shoe_type"] or first.get("family")) and not first["condition"]:
+            normal.append((first["brand"], style, p["u"][0] if "u" in p else first["msrp"]))
         if full_price:
             p["r"] = len({r["shop"] for r in full_price})
             if cheapest["now"] < first["price"] * 0.995:  # a "sale" that costs more than another shop's normal price
@@ -436,13 +511,18 @@ def page_data(items, groups, scan, banners, problems, state, now):
         fresh[name] = {"n": name, "u": homes.get(name, ""), "i": folder, "w": findable[name], **({"s": over} if over is not None else {}),
                        **({"c": codes} if codes else {})}
     listed = {s["store"] for s in shops.all_shops(cfg)}
+    habits, about, ratings = sale_habits(groups), [], {b: scan.brands.rating(b) for b in t.values("brands")}
+    typical = typical_prices((style, ratings[b].get("tier", ""), price) for b, style, price in normal)
+    levels = price_levels(normal, typical)
+    for b, r in ratings.items():
+        about.append([b, r.get("tier", ""), r.get("about", ""), habits.get(gear.brand_key(b), []), levels.get(b, 0)])
     return {
         "generated": now.isoformat(timespec="seconds"), "threshold": int(cfg.get("min_discount_percent", 40)),
         "floor": int(cfg.get("collect_from_percent", 20)), "scan_api": cfg.get("scan_api", ""),
         "shops": list(fresh.values()), "quiet_shops": sorted(listed - set(fresh) - set(problems)), "problems": sorted(problems),
-        "brands": [[b, scan.brands.tiers.get(gear.brand_key(b), "")] for b in t.values("brands")],
-        "all_brands": [b for b in scan.brands.names if gear.brand_key(b) in scan.brands.tiers],
-        "tech": t.values("tech"), "sizes": list(sizes), "products": out,
+        "brands": about,
+        "tiers": cfg.get("tiers", {}), "followed": [x["name"] for k, x in scan.brands.info.items() if k in scan.brands.followed],
+        "families": t.values("families"), "typical": typical, "tech": t.values("tech"), "sizes": list(sizes), "products": out,
     }
 
 
@@ -452,20 +532,21 @@ def photo_folder(url):
 
 
 def logos():
-    """Brand logos from logos/ and material logos from logos/tech/ (see fetch_logos.py), embedded so the page works offline.
-    Keys: "arcteryx", "norrona", ... and "tech/goretex", "tech/primaloft", ..."""
-    out, types = {}, {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".ico": "image/x-icon", ".svg": "image/svg+xml"}
-    for folder, prefix in ((HERE / "logos", ""), (HERE / "logos" / "tech", "tech/")):
-        for p in sorted(folder.iterdir()) if folder.is_dir() else []:
-            if p.is_file() and p.suffix.lower() in types:
-                out[prefix + p.stem] = f"data:{types[p.suffix.lower()]};base64," + base64.b64encode(p.read_bytes()).decode()
-    return out
+    """Which brands and materials have a logo: "arcteryx" is logos/arcteryx.png, "tech/goretex" is logos/tech/goretex.png."""
+    folder = HERE / "logos"
+    return sorted(p.relative_to(folder).with_suffix("").as_posix() for p in folder.rglob("*.png"))
 
 
 def write_page(data):
+    """The page, with the products at the usual discount inside. The rest goes into a file of its own, half the weight, which
+    the page loads once it's open."""
     page = TEMPLATE_PATH.read_text(encoding="utf-8")
-    good = sum(1 for p in data["products"] if any(1 - o[1] / o[2] >= data["threshold"] / 100 - 0.005 for l in p["o"] for o in l[2]))
-    for mark, value in (("DATA", data), ("LOGOS", logos())):
+    big, small = [], []
+    for p in data["products"]:
+        (big if any(1 - o[1] / o[2] >= data["threshold"] / 100 - 0.005 for l in p["o"] for o in l[2]) else small).append(p)
+    good = len(big)
+    MORE_PATH.write_text(json.dumps({"generated": data["generated"], "products": small}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for mark, value in (("DATA", {**data, "products": big, "more": len(small)}), ("LOGOS", logos())):
         # Every "<" is written as \u003c so nothing in a product's name can close the page's <script> tag.
         page = page.replace(f"/*__{mark}__*/", json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))
     page = page.replace("__SHOPS__", str(len(data["shops"]) + len(data["quiet_shops"]))).replace("__DEALS__", f"{good:,}")
@@ -474,7 +555,14 @@ def write_page(data):
 
 def republish(url):
     """A change to how the page looks, without reading the shops: the prices stay the ones on the page at url."""
-    write_page(json.loads(shops.fetch(url).split('id="data">', 1)[1].split("</script>", 1)[0]))
+    data = json.loads(shops.fetch(url).split('id="data">', 1)[1].split("</script>", 1)[0])
+    if data.pop("more", 0):
+        more = json.loads(shops.fetch(f"{url.rstrip('/')}/{MORE_PATH.name}"))
+        if more["generated"] != data["generated"]:
+            log(f"{url} and its {MORE_PATH.name} are from different scans; try again in a few minutes")
+            return 1
+        data["products"] = sorted(data["products"] + more["products"], key=lambda p: p["g"])
+    write_page(data)
     log(f"page written with the prices of {url}")
     return 0
 
@@ -486,6 +574,12 @@ def load_json(path, default):
         return json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return default
+
+
+def load_config():
+    """config.json (the shops and settings) and brands.json (what the page shows of each brand, and how good it is)."""
+    cfg, brands = load_json(CONFIG_PATH, None), load_json(BRANDS_PATH, None)
+    return {**cfg, **brands} if cfg and brands else None
 
 
 def load_state():
@@ -509,9 +603,9 @@ def earlier_items(problems, now):
 def main():
     DATA.mkdir(exist_ok=True)
     shops.LOG_FILE = LOG_PATH
-    cfg = load_json(CONFIG_PATH, None)
+    cfg = load_config()
     if cfg is None:
-        log("config.json is missing or not valid JSON")
+        log("config.json or brands.json is missing or not valid JSON")
         return 1
     started, state = time.time(), load_state()
     now = datetime.now(timezone.utc).astimezone()
@@ -538,11 +632,14 @@ def main():
     fixed = correct_originals(items, groups, scan)
     hidden = unmarked_sales(scan, groups, [i for i in items if 1 - i["price"] / i["msrp"] >= scan.floor - 0.005])
     items = list({i["id"]: i for i in reversed(items + hidden)}.values())
+    by_category = kinds_by_category(scan.rows)
     for i in items:
-        finish(i, scan.colour_words, scan.brands)
+        finish(i, scan.colour_words, scan.brands, by_category)
     settle_types(items)
     floor = round(scan.floor * 100)
-    items = [i for i in items if i["discount"] >= floor and i["source"] not in problems and shown(i, scan.brands)]
+    # What one shop says is for kids is for kids at the shops that don't say.
+    kids = {gid for gid, g in groups.items() if product_gender((), g) == "kids"}
+    items = [i for i in items if i["discount"] >= floor and i["source"] not in problems and i["gid"] not in kids and shown(i, scan.brands)]
     log(f"compared {len(scan.rows)} products in {time.time() - t0:.0f}s: {len(groups)} different ones, "
         f"{sum(1 for g in groups.values() if len({r['shop'] for r in g}) > 1)} at more than one shop; "
         f"{sum(1 for i in items if i['unmarked'])} items on sale without saying so; original prices corrected: "

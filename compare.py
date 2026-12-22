@@ -338,17 +338,6 @@ def age_group(title):
     return "kids"
 
 
-def age_label(titles):
-    """Whose size a child's product is, when the shops say: "Baby", "Boys'", "Girls'", "Little kids'", "Big kids'"."""
-    votes = collections.Counter()
-    for t in titles:
-        size = re.search(r"\b(big|little) kid|\((gs|ps|td)\)", t, re.I)
-        size = {"big": "Big kids'", "gs": "Big kids'", "little": "Little kids'", "ps": "Little kids'", "td": "Baby"}.get(
-            (size.group(1) or size.group(2)).lower()) if size else None
-        votes[size or {"baby": "Baby", "boys": "Boys'", "girls": "Girls'"}.get(age_group(t), "")] += 1
-    return votes.most_common(1)[0][0] if votes else ""
-
-
 def _fits(a, b):
     """Could rows sharing a maker's number be one product? Guards against a wrong number at one shop."""
     if (a["gender"] == "kids") != (b["gender"] == "kids") or a["gender"] == "kids" and a["age"] != b["age"]:
@@ -366,25 +355,32 @@ def _fits(a, b):
 
 def say_who(rows):
     """Fills in who clothes and shoes are for when a shop doesn't say. It often gives the maker's number, which other shops use
-    for the men's or the women's one. And a "Cerium Hoodie" next to a "Cerium Hoodie - Women's" is the men's."""
+    for the men's, the women's or the kids' one. And a "Cerium Hoodie" next to a "Cerium Hoodie - Women's" is the men's."""
     seen = collections.defaultdict(collections.Counter)
     for r in rows:
-        if r["fit"] == "body" and r["gender"] in ("men", "women"):
+        if r["gender"] == "kids" or r["fit"] == "body" and r["gender"] in ("men", "women"):
             for c in r["codes"] | {r["style"]} - {None}:
-                seen[(r["bkey"], c)][r["gender"]] += 1
+                seen[(r["bkey"], c)][r["gender"], r["age"] if r["gender"] == "kids" else ""] += 1
     for r in rows:
-        if r["fit"] == "body" and r["gender"] == "unisex":
+        if r["gender"] == "unisex":
             votes = collections.Counter()
             for c in r["codes"] | {r["style"]} - {None}:
                 votes += seen.get((r["bkey"], c), {})
-            if votes and votes.most_common(1)[0][1] >= 0.9 * sum(votes.values()):
-                r["gender"] = votes.most_common(1)[0][0]
+            who, age = votes.most_common(1)[0][0] if votes else ("", "")
+            if who and (who == "kids" or r["fit"] == "body") and sum(n for (w, _), n in votes.items() if w == who) >= 0.9 * sum(votes.values()):
+                r["gender"], r["age"] = who, age or r["age"]
     names = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in rows:
         if r["fit"] == "body" and "key" in r and says_which(r["key"]):
             names[(r["bkey"], r["key"])][r["gender"]].append(r)
     for (brand, _), who in names.items():
-        plain, mens = who["unisex"], {r["shop"] for r in who["men"]}
+        # Priced like the kids' one other shops have, and not like the grown-ups': that's who it's for.
+        theirs, grown = [p for r in who["kids"] for p in r["prices"]], [p for g in ("men", "women") for r in who[g] for p in r["prices"]]
+        for r in who["unisex"] if theirs else ():
+            alike = lambda prices: any(abs(p / q - 1) <= 0.015 for p in r["prices"] for q in prices)
+            if alike(theirs) and not alike(grown) and r["shop"] not in {k["shop"] for k in who["kids"]} and not re.search(r"\bunisex\b|adult", r["title"], re.I):
+                r["gender"], r["age"] = "kids", who["kids"][0]["age"]
+        plain, mens = [r for r in who["unisex"] if r["gender"] == "unisex"], {r["shop"] for r in who["men"]}
         if not plain or not who["women"]:
             continue
         if not mens and any(gear.brand_key(r["shop"]) == brand and not _said_who(r) for r in who["women"]):

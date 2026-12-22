@@ -182,6 +182,9 @@ def take_product(scan, s, p):
     if in_sizes and (kind == "other" and gear.looks_like_shoe_sizes(in_sizes, bool(s.get("footwear_only")))
                      or kind in ("tops", "pants") and not hint and gear.has_half_sizes(in_sizes)):
         kind = "footwear"  # the name doesn't say, the sizes do: "Cielo X1 2.0" in "M12", the "KM2 Jogger" in 8.5
+    # "Trango Tower Extreme GTX" in 42 and 43, filed under "Mountaineering"
+    by_size = gear.kind_by_size(key, in_sizes) if kind == "other" or kind == "camp" and key in ("lasportiva", "scarpa") else None
+    kind = {"ski boots": "footwear", "boots": "footwear"}.get(by_size, by_size or kind)
     legs = kind == "tops" and not hint and gear.has_leg_lengths(p)
     if legs:
         kind = "pants"
@@ -192,7 +195,8 @@ def take_product(scan, s, p):
                     [(money(v.get("price")), money(v.get("compare_at_price")), bool(v.get("available"))) for v in variants],
                     [v.get("sku") for v in variants],
                     fit="body" if re.search(r"\bsocks?\b", p["title"], re.I) else _FIT.get(kind, "body"), condition=condition)
-    r.update(vendor=vendor, known=bool(brand), hint=hint, kind=kind, width=width, legs=legs)
+    r.update(vendor=vendor, known=bool(brand), hint=hint, kind=kind, width=width, legs=legs, category=(p.get("product_type") or "").strip(),
+             shoe_type="Ski boots" if by_size == "ski boots" else None)
     if r["gender"] == "kids" and kind == "footwear" and gear.who_wears(in_sizes) == "baby":
         r["age"] = "baby"  # "574" in 4 to 10, next to the big kids' "574" in 3.5 to 7
     items = product_items(scan, s, p, r)
@@ -242,11 +246,11 @@ def product_items(scan, s, p, r, usual=None):
                                shoes=r["kind"] == "footwear" or bool(s.get("footwear_only")), who=r["gender"], cm=r["kind"] == "snow")
     shared = {
         "source": store, "row": r, "name": p["title"], "category": ptype, "condition": r["condition"],
-        "adults_only": bool(s.get("only")) or r["hint"] == "cashmere", "footwear_store": bool(s.get("footwear_only")),
+        "footwear_store": bool(s.get("footwear_only")),
         "ship": ship_tag(tags), "final": bool(re.search(r"final[\s_-]*sale", f"{p['title']} {tag_text}", re.I)),
         "year": compare.model_year(p["title"]), "unmarked": bool(usual), "uses": gear.uses_of(r["kind"], p["title"], ptype, tags, body),
         "specs": gear.specs_of(body, p["title"], tag_text), "tech": gear.tech_of(body, p["title"]),
-        "shoe_type": gear.shoe_type_of(f"{p['title']} {ptype}", tag_text, body, default=s.get("default_shoe_type")),
+        "shoe_type": gear.shoe_type_of(f"{p['title']} {ptype}", tag_text, body, default=r.get("shoe_type") or s.get("default_shoe_type")),
         "url": p.get("url") or f"{s['base_url'].rstrip('/')}/products/{p['handle']}",
         "maybe_colour": [] if colour_col else gear.colour_beside(tags, p.get("handle"), p["title"]),
     }
@@ -315,18 +319,26 @@ def read_shopify(scan, s):
     """Any Shopify shop: its products.json feed has every variant's price and stock.
     "path" reads one collection instead of the whole catalog; "only" keeps just the products whose name matches it (the
     sneaker shops read for New Balance 9060s); "sections": more collections to read when the catalog is too big to read to
-    the end; "sale_tags": see read_sale_pages."""
+    the end; "sale_tags" and "sale_lists": see read_sale_pages and read_sale_lists."""
     base, path, store = s["base_url"].rstrip("/"), s.get("path", "/products.json"), s["store"]
     only = re.compile(s["only"], re.I) if s.get("only") else None
     sale_tags = re.compile(s["sale_tags"], re.I) if s.get("sale_tags") else None
-    items, seen, look_up, listed, pages = [], set(), [], 0, 0
+    items, seen, look_up, listed, pages, sale_prices = [], set(), [], 0, 0, {}
+    if s.get("sale_lists"):
+        try:
+            sale_prices = read_sale_lists(scan, s)
+        except Exception as e:  # its product pages have the prices too
+            log(f"{store}: sale lists couldn't be read: {e}")
 
     def take(products):
         for p in products:
             if p["id"] in seen or only and not only.search(p.get("title") or ""):
                 continue
             seen.add(p["id"])
-            if sale_tags and hides_sale(scan, s, p, sale_tags):
+            if p["id"] in sale_prices:
+                mark_down(p, {v["id"]: sale_prices[p["id"]].get(v.get("sku"), 0) for v in p.get("variants") or []})
+                items.extend(take_product(scan, s, p))
+            elif sale_tags and hides_sale(scan, s, p, sale_tags):
                 look_up.append(p)
             else:
                 items.extend(take_product(scan, s, p))
@@ -358,10 +370,41 @@ def read_shopify(scan, s):
 
 # ---------- shops whose feed leaves their sales out
 
+def mark_down(p, prices):
+    """Puts sale prices the feed leaves out into a product: {variant id: price}. Returns how many sizes got cheaper."""
+    n = 0
+    for v in p.get("variants") or []:
+        full = money(v["price"])
+        if 0.1 * full < prices.get(v["id"], 0) < 0.99 * full:
+            v["compare_at_price"], v["price"], n = full, prices[v["id"]], n + 1
+    return n
+
+
+def read_sale_lists(scan, s):
+    """{product id: {sku: price}} from the lists behind the "Show more" button on Ski Essentials' own pages. They have every
+    size's sale price, 48 products at a time, where read_sale_pages needs a page for each product."""
+    url, found = s["sale_lists"]["url"], {}
+    for collection in s["sale_lists"]["collections"]:
+        for page in range(1, SHOPIFY_MAX_PAGES + 1):
+            products = fetch_json(f"{url}&page={page}&limit=48&collection_scope={collection}").get("products") or []
+            scan.wait()
+            for p in products:
+                prices = next((m["value"] for m in p.get("metafields") or [] if m.get("key") == "online_variant_prices"), "{}")
+                found[p["id"]] = {sku: money(x) for sku, x in json.loads(prices).items()}
+            if len(products) < 48:
+                break
+    log(f"{s['store']}: {len(found)} products in its sale lists")
+    return found
+
+
 def hides_sale(scan, s, p, sale_tags):
     """Whether a product is tagged as on sale while the feed says full price, and is something the page shows."""
     variants = [v for v in p.get("variants") or [] if v.get("available")]
-    return bool(variants) and any(sale_tags.search(t) for t in gear.tag_list(p.get("tags"))) \
+    tags = [t for t in gear.tag_list(p.get("tags")) if sale_tags.search(t)]
+    small = [re.search(r"(?<!\d)(\d\d?)\s?% off", t) for t in tags]
+    if tags and all(m and int(m.group(1)) < scan.floor * 100 for m in small):  # "15% off" isn't enough for the page
+        return False
+    return bool(variants and tags) \
         and not any(money(v.get("compare_at_price")) > money(v.get("price")) * 1.02 for v in variants) \
         and bool(scan.brands.of(s.get("brand") or p.get("vendor"), p["title"], s["store"])[0]
                  or quick_kind(p) in scan.brands.kinds_from_anyone)
@@ -378,11 +421,7 @@ def read_sale_pages(scan, s, products):
         except Exception as e:
             log(f"  {s['store']}: page for {p['handle']} couldn't be read: {e}")
             prices = {}
-        for v in p["variants"]:
-            full = money(v["price"])
-            if 0.1 * full < prices.get(v["id"], 0) < 0.99 * full:
-                v["compare_at_price"], v["price"] = full, prices[v["id"]]
-                cheaper += 1
+        cheaper += mark_down(p, prices)
         items += take_product(scan, s, p)
     log(f"{s['store']}: {min(len(products), 600)} of {len(products)} sale pages read, {cheaper} sizes marked down")
     return items
@@ -622,7 +661,7 @@ def arcteryx_items(scan, s, r, p, page_url):
             "url": page_url, "variant": None, "price": price, "msrp": was, "condition": "", "year": "", "unmarked": False,
             "image": ((c.get("image") or {}).get("url") or ((c.get("heroImage") or {}).get("image") or {}).get("url") or ""),
             "specs": gear.specs_of(text, name), "tech": gear.tech_of(text, name), "shoe_type": gear.shoe_type_of(name),
-            "adults_only": False, "footwear_store": False, "ship": None, "final": False,
+            "footwear_store": False, "ship": None, "final": False,
             "sizes": sorted(found, key=gear.size_order), "size_prices": {k: v for k, v in found.items() if abs(v - price) > 0.005}})
     return items
 

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gear Deals · Outdoor gear on sale</title>
-<meta name="description" content="Ski and outdoor gear on sale, with the same item's price compared across __SHOPS__ shops. Updated every morning.">
+<title>Gear Deals · Outdoor clothing and gear on sale</title>
+<meta name="description" content="Men's and women's outdoor clothing, shoes and ski gear on sale. Every deal and brand is rated, with prices compared across __SHOPS__ shops.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Gear Deals">
-<meta property="og:description" content="__DEALS__ ski and outdoor deals at 40%+ off, with prices compared across __SHOPS__ shops. Updated every morning.">
+<meta property="og:description" content="__DEALS__ deals on outdoor clothing, shoes and ski gear at 40%+ off, each rated and compared across __SHOPS__ shops. Updated every morning.">
 <meta property="og:url" content="https://wasatchwildflour.github.io/gear-deals/">
 <meta property="og:image" content="https://wasatchwildflour.github.io/gear-deals/preview.png">
 <meta property="og:image:width" content="1200">
@@ -125,6 +125,10 @@ input[type=checkbox] { accent-color: var(--accent); width: 17px; height: 17px; m
 .achip.all { background: none; color: var(--link); font-weight: 600; padding: 3px 6px; text-decoration: underline; text-underline-offset: 2px; }
 .achip.all::after { content: none; }
 .hint { color: var(--muted); font-size: 14px; padding-top: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; border: 0; background: none; padding: 4px 0 2px; font-size: 13px; color: var(--muted); text-align: left; }
+.legend > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.legend .tier { width: 18px; height: 18px; font-size: 10.5px; }
+.dbtns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(218px, 1fr)); gap: 14px; margin-top: 12px; }
 .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
   display: flex; flex-direction: column; min-width: 0; }
@@ -132,18 +136,43 @@ input[type=checkbox] { accent-color: var(--accent); width: 17px; height: 17px; m
 .img { position: relative; aspect-ratio: 1; background: #fff; overflow: hidden; }
 .img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .img.noimg::before { content: "No photo"; position: absolute; inset: 0; display: grid; place-items: center; color: #6b6b6b; font-size: 13px; }
-.pct { position: absolute; top: 9px; left: 9px; background: var(--badge); color: #fff; font-weight: 800; font-size: 14px; padding: 3px 8px; border-radius: 8px; }
+.deal { font-weight: 750; font-size: 13.5px; line-height: 1.35; padding: 3px 8px; border-radius: 8px; color: #fff; background: #5b6066; white-space: nowrap; }
+.deal.d4 { background: #0b6b3a; } .deal.d3 { background: #1f7a52; } .deal.d2 { background: #47685b; } .deal.d1 { background: #63686d; } .deal.d0 { background: #8a5a00; }
+.deal.d4::before { content: "★ "; }
+.img + .deal { position: absolute; top: 9px; left: 9px; }
 .flags { position: absolute; top: 9px; right: 9px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
 .flag { font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #1d5fd1; color: #fff; }
 .flag.drop { background: #7436b5; } .flag.low { background: #17663f; } .flag.check { background: #8a5a00; } .flag.dull { background: #5b6066; }
 .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
-.brandrow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.brandrow { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .brand { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 2px 9px 2px 2px; border-radius: 999px; color: #fff;
-  background: var(--b, #555); min-width: 0; }
-.brand > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  background: var(--b, #555); min-width: 0; border: 0; line-height: 1.45; text-align: left; }
+button.brand { position: relative; z-index: 1; }  /* above the link that covers the card */
+button.brand::after { content: ""; position: absolute; inset: -8px -6px -5px; }  /* easier to tap */
+.brand .bname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand:has(.tier) { padding-right: 3px; }
+/* A brand's grade. Round with a letter, so it doesn't look like a size. */
+.tier { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; flex: none; font-size: 11.5px; font-weight: 800; line-height: 1; color: #1a1c1e; background: #d4d7d9; }
+.tier.S { background: #f6c945; } .tier.A { background: #a9dcb9; } .tier.B { background: #bcd6ee; } .tier.C { background: #d9d5cd; }
+.brand .tier { box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); }
+.check .tier { margin-right: -2px; }
+.tierbig { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
+.tierbig .tier { width: 46px; height: 46px; font-size: 24px; }
+.tierbig b { font-size: 17px; display: block; }
+.tierbig span:last-child { color: var(--muted); font-size: 14px; }
+.about { font-size: 15.5px; }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 18px; margin: 14px 0 0; font-size: 14.5px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; }
+.dollars { letter-spacing: .03em; font-weight: 700; } .dollars i { font-style: normal; color: var(--line); }
+.gtier { display: flex; align-items: center; gap: 10px; margin: 22px 0 4px; }
+.gtier .tier { width: 30px; height: 30px; font-size: 16px; }
+.gtier h3 { font-size: 16.5px; } .gtier p { color: var(--muted); font-size: 13.5px; }
+.guide { list-style: none; margin: 0; padding: 0; }
+.guide li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.guide li > small { color: var(--muted); font-size: 13.5px; white-space: nowrap; text-align: right; align-self: baseline; }
+.guide li > p { grid-column: 1 / -1; font-size: 14px; }
 .brand .mono { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; flex: none; background: rgba(255,255,255,.22); font-size: 9.5px; font-weight: 800; }
 .brand .logo { width: 22px; height: 22px; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; flex: none; }
-.sex { margin-left: auto; flex: none; font-size: 12px; color: var(--muted); font-weight: 600; }
 .name { font-weight: 650; font-size: 14.5px; line-height: 1.3; color: inherit; text-decoration: none; overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .name::after { content: ""; position: absolute; inset: 0; }  /* the whole card opens the shop */
@@ -152,7 +181,8 @@ input[type=checkbox] { accent-color: var(--accent); width: 17px; height: 17px; m
 .meta { color: var(--muted); font-size: 13px; }
 .price { display: flex; gap: 7px; align-items: baseline; flex-wrap: wrap; }
 .now { font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
-.was { color: var(--muted); text-decoration: line-through; font-size: 13.5px; }
+.was { color: var(--muted); text-decoration: line-through; font-size: 13px; }
+.price .off { font-size: 13.5px; }
 .at { font-size: 13.5px; }
 .at small { color: var(--muted); font-size: inherit; }
 .tags { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -189,10 +219,17 @@ dialog::backdrop { background: rgba(10,12,14,.55); }
 .ptop h2 { font-size: 21px; line-height: 1.25; letter-spacing: -0.01em; margin: 6px 0 2px; }
 .ptop .now { font-size: 26px; }
 .off { color: var(--deal); font-weight: 750; }
-.facts { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; display: grid; gap: 3px; }
-.facts li { padding-left: 17px; position: relative; }
-.facts li::before { content: "✓"; position: absolute; left: 0; color: var(--good); font-weight: 800; }
-.facts li.care::before { content: "!"; left: 4px; color: var(--deal); }
+.why { margin-top: 16px; padding: 13px 15px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+.why > .deal { display: inline-block; font-size: 14.5px; padding: 4px 10px; }
+.facts { margin: 9px 0 0; padding: 0; list-style: none; font-size: 14.5px; display: grid; gap: 5px; }
+.facts li { padding-left: 20px; position: relative; }
+.facts li::before { content: "+"; position: absolute; left: 2px; color: var(--good); font-weight: 800; }
+.facts li.care::before { content: "–"; color: var(--deal); }
+.facts li.note::before { content: "·"; left: 5px; color: var(--muted); }
+.why details { margin-top: 9px; font-size: 13.5px; color: var(--muted); }
+.why summary { cursor: pointer; color: var(--link); font-weight: 600; }
+.why details p { margin-top: 5px; }
+.brandline { margin-top: 8px; font-size: 14px; color: var(--muted); }
 .pickrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 18px; }
 .pickrow > span { font-size: 14px; font-weight: 650; margin-right: 4px; }
 .pickrow button { min-width: 40px; padding: 5px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); font-size: 13.5px; }
@@ -258,11 +295,12 @@ dialog::backdrop { background: rgba(10,12,14,.55); }
   .card { border-radius: 12px; }
   .body { padding: 8px 9px 9px; }
   .name { font-size: 14px; }
-  .pct { top: 6px; left: 6px; font-size: 13px; padding: 2px 7px; }
+  .img + .deal { top: 6px; left: 6px; font-size: 12.5px; padding: 2px 7px; }
   .flags { top: 6px; right: 6px; }
   .flag { font-size: 11px; padding: 2px 6px; }
   .brand { font-size: 11.5px; }
-  .now { font-size: 18px; }
+  .now { font-size: 17.5px; }
+  .was { font-size: 12.5px; } .price .off { font-size: 13px; } .price { gap: 5px; }
   .rhead h2 { font-size: 17px; }
   dialog { width: 100vw; margin: auto 0 0; max-height: 92dvh; border-radius: 18px 18px 0 0; }
   .dbody { padding: 14px 14px 24px; }
@@ -282,7 +320,7 @@ dialog::backdrop { background: rgba(10,12,14,.55); }
     <div class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f8a6b"/><path transform="rotate(-30 20 20)" d="M14 9.5h15a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H14a2 2 0 0 1-1.5-.7l-6-8.5a2.2 2.2 0 0 1 0-2.6l6-8.5a2 2 0 0 1 1.5-.7z" fill="#fff"/><circle cx="11.6" cy="24.3" r="1.9" fill="#2f8a6b"/><path d="M15.5 26l7-11 7 11z" fill="#2f8a6b"/><path d="M20.15 18.7l2.35-3.7 2.35 3.7-1.2 1.1-1.15-1.1-1.15 1.1z" fill="#fff"/></svg></div>
     <div class="titles">
       <h1>Gear Deals</h1>
-      <p class="status"><span id="checked"></span><button class="linkish" id="shopsbtn" type="button"></button></p>
+      <p class="status"><span id="checked"></span><button class="linkish" id="shopsbtn" type="button"></button> · <button class="linkish" id="brandsbtn" type="button">Brand guide</button></p>
     </div>
     <button class="btn scan" id="scan" type="button" title="Check every shop for new prices">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Scan now</span>
@@ -295,7 +333,7 @@ dialog::backdrop { background: rgba(10,12,14,.55); }
     <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Search gear or brands" aria-label="Search gear, brands and shops" autocomplete="off" enterkeyhint="search"></label>
     <div class="seg" id="gender" role="group" aria-label="Who it's for">
-      <button data-v="men" type="button">Men</button><button data-v="women" type="button">Women</button><button data-v="unisex" type="button">Unisex</button><button data-v="kids" type="button">Kids</button>
+      <button data-v="men" type="button">Men</button><button data-v="women" type="button">Women</button><button data-v="unisex" type="button">Unisex</button>
     </div>
     <button class="btn ftoggle" id="ftoggle" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filters<b id="fcount" hidden></b></button>
   </div>
@@ -310,14 +348,16 @@ dialog::backdrop { background: rgba(10,12,14,.55); }
         </div>
       </div>
       <div class="fg plain">
+        <label class="check"><input type="checkbox" id="great"> Great deals only</label>
         <label class="check"><input type="checkbox" id="newonly"> New &amp; price drops</label>
         <label class="check"><input type="checkbox" id="ship"> Free shipping</label>
         <label class="check"><input type="checkbox" id="nouse"> Hide used &amp; demo gear</label>
       </div>
+      <details class="fg" data-key="tier" open><summary>Brand quality <span class="picked"></span></summary><div class="opts"></div></details>
       <details class="fg" data-key="brand"><summary>Brand <span class="picked"></span></summary><input class="find" type="search" placeholder="Find a brand" aria-label="Find a brand"><div class="opts"></div></details>
+      <details class="fg" data-key="stype"><summary>Style <span class="picked"></span></summary><div class="opts"></div></details>
       <details class="fg" data-key="size"><summary>Clothing size <span class="picked"></span></summary><div class="opts pills"></div></details>
       <details class="fg" data-key="shoe"><summary>Shoe size <span class="picked"></span></summary><div class="opts pills"></div></details>
-      <details class="fg" data-key="stype"><summary>Shoe type <span class="picked"></span></summary><div class="opts"></div></details>
       <details class="fg" data-key="mat"><summary>Material <span class="picked"></span></summary><div class="opts"></div></details>
       <details class="fg" data-key="shop"><summary>Shop <span class="picked"></span></summary><input class="find" type="search" placeholder="Find a shop" aria-label="Find a shop"><div class="opts"></div></details>
     </div></aside>
@@ -326,6 +366,7 @@ dialog::backdrop { background: rgba(10,12,14,.55); }
       <div class="rhead"><h2 id="count" role="status"></h2><label>Sort <select id="sort">
         <option value="best">Best deals</option><option value="disc">Biggest discount</option><option value="price">Lowest price</option>
         <option value="save">Most $ saved</option><option value="new">Newest</option></select></label></div>
+      <button class="legend" id="legend" type="button" aria-label="What the letters on brands mean: open the brand guide"></button>
       <div class="active" id="active"></div>
       <p class="hint" id="hint" hidden></p>
       <div class="grid" id="grid"></div>
@@ -335,7 +376,8 @@ dialog::backdrop { background: rgba(10,12,14,.55); }
 
   <footer>
     <p>Every morning Gear Deals reads each shop's website, matches the same product across shops, and shows the lowest price first. Sales can end quickly, so check the price and your size at the shop before you buy.</p>
-    <p>Product matching, sizes and materials are worked out from what the shops write, so a few will be off. Gear Deals isn't connected to any of these shops.</p>
+    <p>Deal ratings are worked out from the prices. Brand ratings are this page's own opinion: see the <button class="linkish" type="button" id="brandsbtn2">brand guide</button>.</p>
+    <p>Product matching, styles, sizes and materials are worked out from what the shops write, so a few will be off. Gear Deals isn't connected to any of these shops or brands.</p>
   </footer>
 </div>
 
@@ -356,7 +398,7 @@ dialog::backdrop { background: rgba(10,12,14,.55); }
 "use strict";
 const $ = (id) => document.getElementById(id);
 const read = (id) => JSON.parse($(id).textContent);
-const D = read("data"), LOGOS = read("logos");
+const D = read("data"), LOGOS = new Set(read("logos"));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const money = (n) => "$" + n.toLocaleString("en-US", {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
 const many = (n, one, more = one + "s") => `${n.toLocaleString("en-US")} ${n === 1 ? one : more}`;
@@ -393,27 +435,50 @@ const SIZES = D.sizes.map(label => {
 // Shops add notes to the same size: "S" and "S (51-55cm)". An inseam is no such note: 30 (10.5") isn't 30 (12.5").
 const SAME = new Map();
 SIZES.forEach((s, i) => { if (!SAME.has(s.plain)) SAME.set(s.plain, i); s.like = SAME.get(s.plain); });
-const PRODUCTS = D.products.map(p => {
-  const q = {id: p.g, name: p.n, brand: D.brands[p.b][0], tier: D.brands[p.b][1], kind: p.k, sex: p.x, age: p.a || "", shoe: p.s || "",
-             tech: (p.t || []).map(i => D.tech[i]), specs: p.f || [], pack: !!p.p, words: p.w || "",
-             usual: p.u ? p.u[0] : 0, agree: p.u ? p.u[1] : 0, maker: !!(p.u && p.u[2]), others: p.r || 0, cheaper: p.c, low: p.l, offers: []};
-  q.bkey = squash(q.brand);
-  for (const [shop, link, colors] of p.o) {
-    const url = /^https:/.test(link) ? link : `${SHOPS[shop].home}/products/${link}`;
-    for (const [color, price, was, sizes, variant, img, flags, day, more = {}] of colors)
-      q.offers.push({shop, url: variant ? `${url}?variant=${variant}` : url, color, price, was, sizes, img, flags, day,
-                     cond: more.c || "", year: more.y || "", drop: more.d || 0, claimed: more.w || 0, own: more.z || {}});
+// habits: how many of its products are in stock, then how many of those are at least 20%, 30%, ... 70% off today.
+// level: how dear it is next to others making the same things, 1 to 4 (0: too few to say).
+const MAKERS = D.brands.map(([name, tier, about, habits, level]) => ({name, key: squash(name), tier, about, habits, level}));
+const MAKER = new Map(MAKERS.map(m => [m.key, m]));
+const PRODUCTS = [], BY_ID = new Map();
+function addProducts(list) {
+  for (const p of list) {
+    const m = MAKERS[p.b], q = {id: p.g, name: p.n, brand: m.name, bkey: m.key, tier: m.tier, made: m, kind: p.k, sex: p.x, shoe: p.s || "", style: p.s || D.families[p.y] || "",
+      tech: (p.t || []).map(i => D.tech[i]), specs: p.f || [], pack: !!p.p, words: p.w || "",
+      usual: p.u ? p.u[0] : 0, agree: p.u ? p.u[1] : 0, maker: !!(p.u && p.u[2]), others: p.r || 0, cheaper: p.c, low: p.l, offers: []};
+    for (const [shop, link, colors] of p.o) {
+      const url = /^https:/.test(link) ? link : `${SHOPS[shop].home}/products/${link}`;
+      for (const [color, price, was, sizes, variant, img, flags, day, more = {}] of colors)
+        q.offers.push({shop, url: variant ? `${url}?variant=${variant}` : url, color, price, was, sizes, img, flags, day,
+                       cond: more.c || "", year: more.y || "", drop: more.d || 0, claimed: more.w || 0, own: more.z || {}});
+    }
+    PRODUCTS.push(q); BY_ID.set(q.id, q);
   }
-  return q;
-});
-const BY_ID = new Map(PRODUCTS.map(p => [p.id, p]));
+}
+addProducts(D.products);  // the smaller discounts come later: loadMore()
 
 const KINDS = [["tops", "Jackets & tops"], ["cashmere", "Cashmere sweaters"], ["pants", "Pants & bibs"], ["gloves", "Gloves & mitts"], ["footwear", "Footwear"],
   ["accessories", "Hats & accessories"], ["packs", "Packs & bags"], ["snow", "Ski & snowboard gear"], ["helmets", "Ski helmets"],
   ["goggles", "Ski goggles"], ["camp", "Camping & climbing"], ["other", "Other"]];
-const WEAR = ["tops", "cashmere", "pants", "gloves"];
-const SHOE_TYPES = ["Running", "Trail running", "Hiking", "Winter & snow boots", "Rain & work boots", "Ski boots", "Snowboard boots",
-  "Climbing & approach", "Sandals & water", "Slippers", "Casual & lifestyle", "Other shoes"];
+const WEAR = ["tops", "cashmere", "pants", "gloves"], CLOTHES = [...WEAR, "accessories"];
+const isKind = (p, k) => k === p.kind || k === "clothes" && CLOTHES.includes(p.kind);
+// The finer types, in the order they're listed. The scanner's names for them are in gear.py.
+const STYLES = {
+  gloves: ["Warm gloves & mitts", "Light gloves & liners"],
+  tops: ["Ski jackets & suits", "Down & insulated jackets", "Rain & shell jackets", "Softshell & wind jackets", "Casual jackets & coats", "Fleece & midlayers", "Vests", "Base layers",
+    "Hoodies & sweatshirts", "Sweaters", "Shirts & polos", "T-shirts, tanks & sun shirts", "Sports bras", "Dresses & jumpsuits", "Swimwear", "Wetsuits"],
+  pants: ["Ski pants & bibs", "Rain & shell pants", "Hiking & casual pants", "Tights & leggings", "Shorts", "Skirts & skorts", "Underwear", "Waders"],
+  footwear: ["Running", "Trail running", "Hiking", "Winter & snow boots", "Rain & work boots", "Ski boots", "Cross-country boots", "Snowboard boots", "Climbing & approach",
+    "Sandals & water", "Slippers", "Casual & lifestyle", "Other shoes"],
+  accessories: ["Hats & beanies", "Neck gaiters & balaclavas", "Socks", "Sunglasses", "Belts & wallets"],
+  packs: ["Backpacks", "Small bags & hip packs", "Duffels & luggage", "Ski & boot bags", "Avalanche airbags"],
+  snow: ["Skis", "Cross-country skis", "Snowboards", "Bindings", "Poles", "Skins & snowshoes", "Avalanche safety"],
+  camp: ["Climbing gear", "Tents", "Sleeping bags & pads", "Headlamps & lanterns", "Trekking poles", "Traction for ice"],
+};
+const SHOE_NAMES = {Running: "running shoes", "Trail running": "trail running shoes", Hiking: "hiking shoes and boots", "Winter & snow boots": "winter boots", "Climbing & approach": "climbing and approach shoes",
+  "Sandals & water": "sandals and water shoes", "Casual & lifestyle": "casual shoes", "Other shoes": "shoes"};
+const inWords = (style) => SHOE_NAMES[style] || (/^T-/.test(style) ? style : style[0].toLowerCase() + style.slice(1)).replace(/ & /g, " and ");
+const GRADES = ["S", "A", "B", "C"], gradeName = (t) => D.tiers[t]?.[0] || "Not rated yet";
+const grade = (t) => `<span class="tier ${t}" aria-hidden="true">${t || "?"}</span>`;
 const has = (rx) => (p) => p.tech.some(x => rx.test(x));
 const MATERIALS = [
   ["gtx", "Gore-Tex (any)", p => p.specs.includes("gore-tex") || has(/gore/i)(p)],
@@ -431,8 +496,8 @@ const MATERIALS = [
 const MAT = Object.fromEntries(MATERIALS.map(([k, , test]) => [k, test]));
 
 /* ---------- what's picked ---------- */
-const PICKS = ["gender", "kind", "brand", "size", "shoe", "stype", "mat", "shop"];  // lists; empty means any
-const DEFAULTS = {q: "", min: D.threshold, max: 0, sort: "best", newonly: false, ship: false, nouse: false,
+const PICKS = ["gender", "kind", "tier", "brand", "stype", "size", "shoe", "mat", "shop"];  // lists; empty means any
+const DEFAULTS = {q: "", min: D.threshold, max: 0, sort: "best", great: false, newonly: false, ship: false, nouse: false,
                   ...Object.fromEntries(PICKS.map(k => [k, []]))};
 const fresh = () => JSON.parse(JSON.stringify(DEFAULTS));
 const MINS = [20, 30, 40, 50, 60, 70].filter(v => v >= D.floor), MAXES = [25, 50, 75, 100, 150, 200, 300, 500];
@@ -466,8 +531,10 @@ function tidy(s) {  // drop anything an old link or an earlier version saved tha
   if (t.max && !MAXES.includes(t.max)) t.max = 0;
   if (![...$("sort").options].some(o => o.value === t.sort)) t.sort = DEFAULTS.sort;
   t.stype = t.stype.flatMap(v => v === "Ski & snowboard boots" ? ["Ski boots", "Snowboard boots"] : v);
+  t.gender = t.gender.filter(v => v in SEX_WORDS);
   return t;
 }
+const SEX_WORDS = {men: "men mens", women: "women womens ladies", unisex: "unisex men mens women womens ladies"};
 const opened = fromHash();
 const old = LS.get("filters2", null);  // the page before December 2026 kept its filters here
 const st = tidy(opened.filters || LS.get("filters3", old && {...old, q: "", sort: "best"}));
@@ -480,9 +547,12 @@ const SWIM = /baggies|board ?shorts?|wavefarer|\btrunks?\b|swim|hydropeak|surf s
 const NOT_SWIM = /jacket|vest|hat|cap\b|hood|tee\b|shirt|pullover|fleece|top\b|bra\b/i;
 const KIND_WORDS = {helmets: "ski snowboard snow helmets", goggles: "ski snowboard snow goggles", cashmere: "cashmere sweaters jumpers knits",
                     footwear: "shoes footwear", gloves: "gloves mittens"};
-const SNOW_WORDS = [["skis", /\bskis?\b(?! (?:pole|binding|skin|strap|wax|bag|boot|brake|crampon|leash|lock|tun|tool))/i],
-                    ["snowboards", /(?:snow|split)boards?\b(?! (?:boot|binding|bag|tool|leash|skin))/i]];
-const SEX_WORDS = {men: "men mens", women: "women womens ladies", kids: "kids youth children junior", unisex: "unisex men mens women womens ladies"};
+const STYLE_WORDS = {"Ski jackets & suits": "ski snowboard snow jackets", "Down & insulated jackets": "insulated jackets", "Rain & shell jackets": "rain shell jackets", "Softshell & wind jackets": "softshell wind jackets",
+  "Casual jackets & coats": "jackets coats", "Fleece & midlayers": "midlayers", Vests: "vests", "Base layers": "baselayer long underwear thermals", "Hoodies & sweatshirts": "sweatshirts", Sweaters: "sweaters",
+  "Shirts & polos": "shirts", "T-shirts, tanks & sun shirts": "shirts tops", "Sports bras": "sports bras", Swimwear: "swimwear", Wetsuits: "wetsuits", "Ski pants & bibs": "ski snowboard snow pants",
+  "Rain & shell pants": "rain shell pants", "Hiking & casual pants": "pants", "Tights & leggings": "tights leggings", Shorts: "shorts", Underwear: "underwear", Socks: "socks", "Hats & beanies": "hats",
+  "Neck gaiters & balaclavas": "neck warmers gaiters", Backpacks: "backpacks packs", "Duffels & luggage": "duffels bags luggage", "Small bags & hip packs": "bags", Skis: "skis", "Cross-country skis": "skis xc nordic crosscountry",
+  "Cross-country boots": "xc nordic crosscountry ski boots", Snowboards: "snowboards", Bindings: "bindings", Poles: "poles"};
 const ALIKE = [["hoodie", "hoody", "hooded"], ["tee", "tshirt"], ["beanie", "toque"], ["mitt", "mitten"], ["pant", "trouser"], ["jacket", "coat"],
                ["backpack", "daypack", "rucksack"], ["puffer", "puffy", "puffie"], ["legging", "tight"], ["fanny", "waist", "hip", "lumbar"]];
 // "Ski jacket" and "snowboard pants" find the same things, and few puffers or base layers call themselves that.
@@ -498,20 +568,19 @@ const oneWord = (s) => s.replace(/\b(t|tee)[ -]shirt/gi, "tshirt").replace(/\bgo
   .replace(/\bbase ?layer|\blong johns?\b|\b(?:long|thermal) underwear\b/gi, "baselayer").replace(/\btennis shoes?\b/gi, "sneakers");
 const nameWords = (p) => p.nw ??= " " + [words(oneWord(p.name)), p.name.split(/\s+/).map(squash).join(" "), words(p.brand), p.bkey, "=" + p.bkey,
   p.bkey.replace(/^the/, ""), words(p.shoe)].join(" ").replace(/\b(?:short|long) sleeved?\b/g, "") + " ";
-const hay = (p) => p.hay ??= nameWords(p) + [alsoCalled(p), SEX_WORDS[p.sex], p.age === "Baby" ? "baby toddler infant" : "", KIND_WORDS[p.kind] || "",
-  p.sex === "kids" ? (/\bgirl/i.test(p.name) ? "girls" : /\bboy/i.test(p.name) ? "boys" : "boys girls") : "",
-  /running|casual/i.test(p.shoe) ? "sneakers" : "", p.kind === "snow" ? SNOW_WORDS.filter(([, rx]) => rx.test(p.name)).map(([w]) => w).join(" ") : "",
-  ...(wears(p) ? MADE_FOR.filter(([rx]) => rx.test(p.nw + p.words + " ")).map(([, w]) => w) : []),
+// What it is, and then all it can be found by: "ski jacket" finds the first kind before a jacket that only mentions skiing.
+const isCalled = (p) => p.cw ??= nameWords(p) + [SEX_WORDS[p.sex], p.kind !== "gloves" ? KIND_WORDS[p.kind] || "" : /mitt/i.test(p.name) ? "mittens" : "gloves", STYLE_WORDS[p.style] || "", /running|casual/i.test(p.shoe) ? "sneakers" : "",
   p.kind === "tops" && PUFFY.test(p.name) && !NOT_PUFFY.test(p.name) ? "puffer" : "", / bra /.test(p.nw) ? "sports" : "",
-  SWIM.test(p.name) && !NOT_SWIM.test(p.name) ? "swim trunks boardshorts swimsuit" : "", p.pack ? "backpacks packs" : "",
+  SWIM.test(p.name) && !NOT_SWIM.test(p.name) ? "swim trunks boardshorts swimsuit" : "", p.pack ? "backpacks packs" : ""].join(" ") + " ";
+const hay = (p) => p.hay ??= isCalled(p) + [alsoCalled(p), p.kind === "gloves" ? KIND_WORDS.gloves : "", ...(wears(p) ? MADE_FOR.filter(([rx]) => rx.test(p.nw + p.words + " ")).map(([, w]) => w) : []),
   p.tech.map(x => words(x) + " " + squash(x)).join(" "), p.specs.map(squash).join(" "),
   ...new Set(p.offers.flatMap(o => [words(o.color), SHOPS[o.shop].key, SHOPS[o.shop].own, words(o.cond), o.year]))].join(" ") + " ";
 // "size 10 boots", "mens large jacket": a size typed in the search box works like a picked one.
 const SAID_SIZES = {xxs: "XXS", xs: "XS", s: "S", small: "S", m: "M", medium: "M", l: "L", large: "L", xl: "XL", xlarge: "XL", xxl: "XXL", "2xl": "XXL", xxxl: "XXXL", "3xl": "XXXL"};
-let query = [], typed = "", typedAs = "";  // typed: "L"; typedAs: " large"
+let query = [], typed = "", typedAs = "", meant = "";  // typed: "L"; typedAs: " large"; meant: "Snowboards", for "snowboard"
 // Each word must start a word of the product: "boot" finds bootie, not reboot. "Gloves" also finds glove, "hoodie" also hoody.
 // These must be the whole word: "cap" isn't for Capri pants, nor "ski" for skirts.
-const WHOLE = new Set(["cap", "ski", "tee", "bra", "top", "pack", "short", "evo"]);
+const WHOLE = new Set(["cap", "ski", "tee", "bra", "top", "pack", "short", "evo", "nordic", "tent", "jean"]);
 const SAYS_NOTHING = new Set(["for", "and", "the", "with", "a", "in", "of", "gear", "clothes", "clothing", "apparel", "deal", "deals", "sale", "cheap", "best"]);
 function setQuery(text) {
   typed = typedAs = "";
@@ -523,13 +592,15 @@ function setQuery(text) {
     typed = size; typedAs = " " + words(said || word); return " ";
   });
   text = words(text);
+  const said = squash(text.replace(/\b(?:mens?|womens?|ladies|unisex)\b/g, "")).replace(/s$/, "");
+  meant = said && Object.values(STYLES).flat().find(s => squash(s).replace(/s$/, "") === said) || "";
   // "ski barn" and "half moon": everything at that shop.
   const named = SHOPS.filter(s => ` ${text} `.includes(` ${words(s.name)} `) || text.includes(" ") && words(s.name).startsWith(text + " "));
   const all = text.split(" ").filter(Boolean), telling = all.filter(w => !SAYS_NOTHING.has(w));
   query = (telling.length ? telling : all).map(w => {
     if (w === "on" && !/\b(slip|pull|step|snap|clip) on\b/.test(text)) return [" =on "];  // the brand
     const forms = new Set([w]);
-    if (w.length > 3 && w.endsWith("s") && !SNOW_WORDS.some(([s]) => s === w)) { forms.add(w.slice(0, -1)); if (w.endsWith("es")) forms.add(w.slice(0, -2)); }
+    if (w.length > 3 && w.endsWith("s") && w !== "skis" && w !== "snowboards") { forms.add(w.slice(0, -1)); if (w.endsWith("es")) forms.add(w.slice(0, -2)); }
     for (const group of ALIKE) if (group.some(g => forms.has(g))) group.forEach(g => forms.add(g));
     return [...[...forms].flatMap(f => WHOLE.has(f) ? [` ${f} `, ` ${f}s `] : " " + f),
             ...named.filter(s => words(s.name).split(" ").includes(w)).map(s => ` ${s.key} `)];
@@ -537,17 +608,18 @@ function setQuery(text) {
 }
 const picked = (key) => typed ? [typed] : st[key];  // key: "size" or "shoe"
 // What each product can be found by is worked out a little at a time after opening, so the first letter typed is quick on a phone.
-setTimeout(function warmUp(n = 0) {
+function warmUp(n) {
   for (const end = performance.now() + 6; n < PRODUCTS.length && performance.now() < end; n++) hay(PRODUCTS[n]);
   if (n < PRODUCTS.length) setTimeout(warmUp, 25, n);
-}, 1500);
+}
 
 /* ---------- filtering ---------- */
 const TESTS = {
   gender: p => st.gender.includes(p.sex),
-  kind: p => st.kind.includes(p.kind),
+  kind: p => st.kind.some(k => isKind(p, k)),
+  tier: p => st.tier.includes(p.tier || "none"),
   brand: p => st.brand.includes(p.bkey),
-  stype: p => p.kind !== "footwear" || st.stype.includes(p.shoe),  // only narrows the shoes; use Type to show shoes only
+  stype: p => st.stype.includes(p.style),
   mat: p => st.mat.some(k => MAT[k]?.(p)),
 };
 const fits = (p, skip) => {
@@ -558,7 +630,7 @@ function shoeSize(p, i) {  // the US size, or 0
   const s = SIZES[i].shoe, womens = p.sex === "women" || (p.sex === "unisex" && st.gender.length && !st.gender.includes("men") && st.gender.includes("women"));
   if (s.eu) return s.eu - (womens ? 31 : 33);
   if (s.uk) return s.uk + (womens ? 2 : .5);
-  if (s.mondo) return /^(Ski|Snowboard) boots/.test(p.shoe) ? s.mondo - (womens ? 17 : 18) : 0;
+  if (s.mondo) return /^(Ski|Snowboard|Cross-country) boots/.test(p.shoe) ? s.mondo - (womens ? 17 : 18) : 0;
   return (womens ? s.W : s.M) || (p.sex === "unisex" && (s.W || s.M)) || 0;
 }
 // Whether a shoe comes in one of the picked US sizes. European and British sizes differ from brand to brand, so half a size
@@ -569,7 +641,7 @@ const shoeFits = (p, i) => {
 };
 // The picked sizes an offer has in stock; null when size doesn't matter for it (packs, skis).
 function sizesHit(p, o) {
-  if (p.kind === "footwear") return !picked("shoe").length ? null : p.sex === "kids" && !st.gender.includes("kids") ? [] : o.sizes.filter(i => shoeFits(p, i));
+  if (p.kind === "footwear") return !picked("shoe").length ? null : o.sizes.filter(i => shoeFits(p, i));
   const want = picked("size");
   if (!want.length) return null;
   const hits = o.sizes.filter(i => SIZES[i].wear.some(w => want.includes(w)));
@@ -602,9 +674,72 @@ function pick(p, min = st.min) {
   }
   if (!good || !news) return null;
   const best = found.reduce((a, b) => (b.price - a.price || !!(a.o.flags & SHIPS) - !!(b.o.flags & SHIPS) || a.o.sizes.length - b.o.sizes.length) < 0 ? b : a);
-  const pct = off(best.price, best.o.was);
+  const pct = off(best.price, best.o.was), have = sizes.size + (bySize ? 0 : p.others);
   const less = low.price < best.price * .995 ? [low.price, SHOPS[low.o.shop].name] : p.cheaper?.[0] < best.price * .995 ? p.cheaper : null;  // [a lower price, where]
-  return {p, o: best.o, price: best.price, pct, less, bad: doubtful(p, best.o, pct), have: sizes.size + (bySize ? 0 : p.others), shops: new Set(p.offers.map(o => o.shop)).size};
+  const deal = rate(p, best.o, best.price, have, less);
+  if (st.great && deal.level < 3) return null;
+  return {p, o: best.o, price: best.price, pct, less, deal, have, shops: new Set(p.offers.map(o => o.shop)).size};
+}
+
+/* ---------- how good a deal is ---------- */
+// Percent off says little by itself: original prices can be made up, some brands always have half their things on sale, and half
+// off a dear jacket can still be a lot for what it is. So a deal gets points, about 100 at most, for what it really saves (25),
+// its price next to similar things from brands this good (25), how rarely the brand is this cheap (23), the brand's quality (20)
+// and other shops' prices.
+const DEAL_WORDS = ["Check price", "Fair deal", "Good deal", "Great deal", "Top deal"], CUTOFFS = [45, 62, 77];
+const between = (x, from, to) => Math.max(0, Math.min(1, (x - from) / (to - from)));
+const STEPS = [20, 30, 40, 50, 60, 70];
+const stepOf = (pct) => STEPS.filter(s => pct >= s - .5).length - 1;
+// The share of a brand's things that are at least this much off today, or null when it has too few to say.
+function howUsual(p, pct) {
+  const [n, ...at] = p.made.habits, k = stepOf(pct);
+  if (!(n >= 8) || k < 0) return null;
+  const next = at[k + 1] ?? at[k] / 2;
+  return (at[k] + (next - at[k]) * between(pct, STEPS[k], STEPS[k] + 10)) / n;
+}
+function rate(p, o, price, have, less) {
+  const pct = off(price, o.was), cut = 1 - price / o.was, bad = doubtful(p, o, pct);
+  const sure = p.agree >= 2 || p.maker || o.flags & OWN && !(o.flags & SHAKY);  // the original price is real
+  // Not for things far from the usual: a leash next to skis, a race suit next to ski jackets.
+  const row = D.typical[p.style], usual = row ? row[GRADES.indexOf(p.tier)] || row[4] : 0;
+  // A $2,200 ski jacket for $700 still costs more than others do without a sale. A real one of a kind (the original price is sure) may.
+  const dear = !!usual && !sure && o.was >= usual * 3 && price > usual, typical = dear || o.was > usual * .4 && o.was < usual * 3 ? usual : 0;
+  const share = howUsual(p, pct);
+  // Halfway between its own normal price and the usual one: an entry-level model isn't a bargain for costing less than most.
+  const worth = typical ? Math.sqrt(o.was * typical) : o.was;
+  const points = 25 * between(cut * (bad ? .6 : sure ? 1 : .9), .1, .6) + 25 * between(1 - price / worth, .1, .7)
+    + ({S: 20, A: 12, B: 5, C: 0}[p.tier] ?? 3) + (share === null ? 7 : Math.max(-9, 23 * (1 - share / .35)))
+    + (less ? -10 : have > 1 ? 4 : 0) + (p.low && p.low[0] >= price * .995 ? 3 : 0);
+  let level = 1 + CUTOFFS.filter(c => points >= c).length;
+  if (!sure || less) level = Math.min(level, 3);
+  if (o.cond || dear) level = Math.min(level, 2);
+  return {points, level: bad ? 0 : level, sure, typical, share};
+}
+// The same in words, for the compare window: [mark, text], where the mark is "" for a plus, "care" for a minus, "note" for neither.
+function reasons(p, o, price, deal, have, label) {
+  const out = [], pct = off(price, o.was), saved = money(Math.round(o.was - price)), shop = SHOPS[o.shop].name, whose = `${esc(p.brand)}${/s$/i.test(p.brand) ? "’" : "’s"}`;
+  if (!deal.level) out.push(["care", `${esc(shop)}’s original price of ${money(o.was)} looks too high, so the real discount may be smaller`]);
+  // Last season's price can be lower: skis that were $849.95 next to this year's at $1,099.95.
+  else if (p.usual) out.push(["", `${p.usual > o.was * 1.02 ? "Full price is now" : "Normally"} ${money(p.usual)}${p.agree > 1 ? ` at ${p.agree} shops${p.maker ? `, ${whose} own included` : ""}` : p.maker ? ` at ${whose} own shop` : ""}, so you save ${saved}`]);
+  else if (deal.sure) out.push(["", `${money(o.was)} was ${whose} own price, so you save ${saved}`]);
+  else out.push(["note", `${esc(shop)} says it was ${money(o.was)}. No other shop here confirms that`]);
+  if (deal.typical) {
+    const what = inWords(p.style), say = `${what} from ${p.tier ? "brands this good" : "other brands"} usually cost about ${money(deal.typical)}`, Say = say[0].toUpperCase() + say.slice(1);
+    out.push(price <= deal.typical * .65 ? ["", Say] : price > deal.typical * .95 ? ["care", `Not cheap for what it is: ${say}`] : ["note", Say]);
+  }
+  if (p.tier === "S" || p.tier === "A") out.push(["", `${esc(p.brand)} is rated ${p.tier}: ${gradeName(p.tier).toLowerCase()}`]);
+  else if (p.tier === "C") out.push(["care", `${esc(p.brand)} is rated C: ${gradeName("C").toLowerCase()}`]);
+  else if (p.brand && !p.tier) out.push(["note", `${esc(p.brand)} isn’t rated yet`]);
+  const [n, ...at] = p.made.habits, k = stepOf(pct), share = n >= 8 && k >= 0 ? at[k] / n : null;
+  const part = share < .01 ? "under 1%" : Math.round(share * 100) + "%";
+  if (share !== null && share <= .08) out.push(["", `Rarely this cheap: only ${part} of ${whose} things are ${STEPS[k]}%+ off today`]);
+  else if (share >= .35) out.push(["care", `${esc(p.brand)} is often this cheap: ${part} of its things are ${STEPS[k]}%+ off today`]);
+  if (p.cheaper?.[0] < price * .995) out.push(["care", `${esc(p.cheaper[1])} sells it for ${money(p.cheaper[0])}, without a sale`]);
+  else if (have > 1) out.push(["", `Lowest price${label} of the ${have} shops that have it`]);
+  if (p.low) out.push(p.low[0] >= Math.min(...p.offers.map(x => x.price)) * .995 ? ["", `The lowest price since ${day(p.low[2])}, when Gear Deals first saw it`]
+    : ["care", `It has been as low as ${money(p.low[0])}${p.low[1] ? ` (${day(p.low[1])})` : ` since ${day(p.low[2])}`}`]);
+  if (o.cond) out.push(["care", `${esc(o.cond)}, not new`]);
+  return out;
 }
 // How many of the sizes most people wear an offer has: M, L, 32, a women's 8 shoe. -1 when it doesn't come in sizes.
 const usualSize = (p, i) => {
@@ -613,27 +748,28 @@ const usualSize = (p, i) => {
   return wear.some(w => /\d/.test(w) ? womens ? +w >= 2 && +w <= 10 || +w >= 26 && +w <= 31 : +w >= 30 && +w <= 36 : womens ? /^[SML]$/.test(w) : /^(M|L|XL)$/.test(w));
 };
 function usualSizes(p, o) {
-  if (!WEAR.includes(p.kind) && p.kind !== "footwear" || p.sex === "kids" || o.sizes.every(i => SIZES[i].label === "One size")) return -1;
+  if (!WEAR.includes(p.kind) && p.kind !== "footwear" || o.sizes.every(i => SIZES[i].label === "One size")) return -1;
   return o.sizes.filter(i => usualSize(p, i)).length;
 }
-function score(r) {
-  const {p, o, price, pct} = r, n = usualSizes(p, o);
-  // Past 70% off it's mostly odd leftovers, so more discount counts for less from there.
-  let v = Math.min(pct, 70) / 100 + Math.max(0, pct - 70) / 300 + ({S: .08, A: .04}[p.tier] || 0) + Math.min(.08, (o.was - price) / 4000);
-  if (p.agree >= 2 || o.flags & OWN) v += .04;  // the original price is real
-  if (n >= 0) v += [-.22, -.07, 0, .04][Math.min(n, 3)];
-  if (o.flags & NEW || o.drop) v += .03;
-  if (p.kind === "other") v -= .06;
-  if (o.cond) v -= .25;
-  if (o.flags & STALE) v -= .1;
-  if (query.length) v += .4 * query.filter(forms => forms.some(f => nameWords(p).includes(f))).length / query.length;  // the name says it
-  return r.bad ? v - 1 : v;
+function score(r) {  // for "Best deals": the rating, and whether there's a good chance it's any use
+  const {p, o, deal} = r, n = usualSizes(p, o);
+  let v = deal.points;
+  if (n >= 0) v += [-22, -7, 0, 4][Math.min(n, 3)];
+  if (deal.level === 3) v = Math.min(v, CUTOFFS[2]);  // held back from "Top deal" for a reason
+  if (o.flags & NEW || o.drop) v += 3;
+  v += Math.min(6, (o.was - r.price) / 50);
+  if (p.kind === "other") v -= 6;
+  if (o.cond) v -= 15;
+  if (o.flags & STALE) v -= 10;
+  return deal.level ? v : v - 100;
 }
+const says = (p) => query.length ? 40 * query.filter(forms => forms.some(f => isCalled(p).includes(f))).length / query.length + (meant && p.style === meant ? 45 : 0) : 0;
+const bad = (r) => !r.deal.level;
 const SORTS = {
   best: (a, b) => b.score - a.score,
-  disc: (a, b) => a.bad - b.bad || b.pct - a.pct || a.price - b.price,
+  disc: (a, b) => bad(a) - bad(b) || b.pct - a.pct || a.price - b.price,
   price: (a, b) => a.price - b.price,
-  save: (a, b) => a.bad - b.bad || (b.o.was - b.price) - (a.o.was - a.price),
+  save: (a, b) => bad(a) - bad(b) || (b.o.was - b.price) - (a.o.was - a.price),
   new: (a, b) => Math.max(...b.p.offers.map(o => o.day)) - Math.max(...a.p.offers.map(o => o.day)) || b.pct - a.pct,
 };
 function results() {
@@ -641,9 +777,13 @@ function results() {
   if (st.sort === "best") {
     for (const r of list) r.score = score(r);
     list.sort(SORTS.best);
-    // Mix it up: each further deal from the same brand and type counts a little less.
-    const seen = new Map();
-    for (const r of list) { const k = r.p.bkey + r.p.kind, n = seen.get(k) || 0; seen.set(k, n + 1); r.score -= Math.min(.25, n * .008); }
+    // Mix it up: each further deal from the same brand counts less, more so when it's the same type of thing. But a top deal
+    // stays ahead of the great ones, and so on. When searching, what the words describe comes first.
+    const seen = new Map(), nth = (k) => { const n = seen.get(k) || 0; seen.set(k, n + 1); return Math.sqrt(n); };
+    for (const r of list) {
+      const less = r.score - 5 * nth(r.p.bkey + r.p.kind) - 2 * nth(r.p.bkey), least = (CUTOFFS[r.deal.level - 2] || 0) + r.score / 100;
+      r.score = Math.max(less, Math.min(r.score, least)) + says(r.p);
+    }
   }
   return list.sort(SORTS[st.sort]);
 }
@@ -654,17 +794,20 @@ const BRAND_COLORS = {arcteryx: "#1d1d1b", norrona: "#b3261e", mammut: "#b80c26"
   hellyhansen: "#c20119", rab: "#b5362a", flylow: "#6b4f9e", trewgear: "#2e6f8e"};
 const PALETTE = ["#2f6f73", "#6b4f9e", "#8e5b2e", "#2e5e8e", "#7a3b5b", "#4f6b2f", "#5b5b7a", "#8e2e4a"];
 const lookup = (table, k) => table[k] ?? table[Object.keys(table).find(n => n.length >= 5 && !n.includes("/") && k.startsWith(n))];
-function brandPill(p) {
+const logo = (key) => LOGOS.has(key) ? `logos/${key}.png` : "";
+const brandLogo = (p, or = "") => logo(p.bkey) ? `<img class="logo" src="${logo(p.bkey)}" alt="">` : or;
+function brandPill(p, tag = "span") {
   if (!p.brand) return "";
   let h = 0; for (const c of p.bkey) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const logo = lookup(LOGOS, p.bkey), initials = words(p.brand).split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
-  return `<span class="brand" style="--b:${lookup(BRAND_COLORS, p.bkey) || PALETTE[h % PALETTE.length]}">${logo ? `<img class="logo" src="${logo}" alt="">` : `<span class="mono" aria-hidden="true">${esc(initials)}</span>`}<span>${esc(p.brand)}</span></span>`;
+  const initials = words(p.brand).split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  const button = tag === "button" ? ` type="button" data-b="${esc(p.bkey)}" aria-label="About ${esc(p.brand)} (${p.tier ? `${p.tier}: ` : ""}${gradeName(p.tier).toLowerCase()})"` : "";
+  return `<${tag} class="brand"${button} style="--b:${lookup(BRAND_COLORS, p.bkey) || PALETTE[h % PALETTE.length]}">${brandLogo(p, `<span class="mono" aria-hidden="true">${esc(initials)}</span>`)}<span class="bname">${esc(p.brand)}</span>${p.tier ? grade(p.tier) : ""}</${tag}>`;
 }
-const SEX = {men: "Men's", women: "Women's", kids: "Kids'", unisex: "Unisex"};
-const sexOf = (p) => p.age || (p.sex === "unisex" && ["packs", "snow", "camp", "helmets", "goggles", "other"].includes(p.kind) ? "" : SEX[p.sex]);
+const SEX = {men: "Men’s", women: "Women’s", unisex: "Unisex"};
+const sexOf = (p) => p.sex === "unisex" && !CLOTHES.includes(p.kind) && p.kind !== "footwear" ? "" : SEX[p.sex];
 function techTag(x) {
-  const logo = LOGOS["tech/" + (/gore|windstopper/i.test(x) ? "goretex" : /primaloft/i.test(x) ? "primaloft" : /polartec/i.test(x) ? "polartec" : /recco/i.test(x) ? "recco" : "")];
-  return `<span class="tag${/gore|windstopper/i.test(x) ? " gtx" : ""}">${logo ? `<img src="${logo}" alt="">` : ""}${esc(x)}</span>`;
+  const mark = logo("tech/" + (/gore|windstopper/i.test(x) ? "goretex" : /primaloft/i.test(x) ? "primaloft" : /polartec/i.test(x) ? "polartec" : /recco/i.test(x) ? "recco" : ""));
+  return `<span class="tag${/gore|windstopper/i.test(x) ? " gtx" : ""}">${mark ? `<img src="${mark}" alt="">` : ""}${esc(x)}</span>`;
 }
 
 /* ---------- cards ---------- */
@@ -686,9 +829,8 @@ const chipsFor = (p, o, max, mine) => {
 };
 const PHONE = matchMedia("(max-width: 760px)");
 function card(r) {
-  const {p, o, price, pct} = r, shop = SHOPS[o.shop], colors = new Set(p.offers.map(x => words(x.color).replace(/^tnf /, ""))).size;
-  const flags = [r.bad && `<span class="flag check">Check price</span>`,
-    o.cond && `<span class="flag dull">${esc(o.cond)}</span>`,
+  const {p, o, price, pct, deal} = r, shop = SHOPS[o.shop], colors = new Set(p.offers.map(x => words(x.color).replace(/^tnf /, ""))).size;
+  const flags = [o.cond && `<span class="flag dull">${esc(o.cond)}</span>`,
     o.flags & STALE && `<span class="flag dull">Not rechecked</span>`,
     o.flags & NEW && `<span class="flag">New</span>`,
     o.drop && `<span class="flag drop">Price drop</span>`,
@@ -696,20 +838,20 @@ function card(r) {
   const sizes = chipsFor(p, o, PHONE.matches ? 5 : 8, sizesHit(p, o));
   const tags = [o.flags & SHIPS && `<span class="tag ship">Free shipping</span>`, o.flags & FINAL && `<span class="tag">Final sale</span>`,
     ...p.tech.slice(0, 3).map(techTag)].filter(Boolean).join("");
-  const about = [p.shoe && p.shoe !== "Other shoes" ? p.shoe : "", colors > 1 ? `${colors} colors` : o.color].filter(Boolean).join(" · ");
-  const label = r.shops > 1 ? `Compare ${r.shops} shops` : colors > 1 ? colors === 2 ? "See both colors" : `See all ${colors} colors` : p.offers.length > 1 ? "See all options" : r.bad ? "Why check the price?" : "";
+  const about = [sexOf(p), p.shoe && p.shoe !== "Other shoes" ? p.shoe : "", colors > 1 ? `${colors} colors` : o.color].filter(Boolean).join(" · ");
+  const label = r.shops > 1 ? `Compare ${r.shops} shops` : colors > 1 ? colors === 2 ? "See both colors" : `See all ${colors} colors` : p.offers.length > 1 ? "See all options" : deal.level ? "Why this rating?" : "Why check the price?";
   return `<article class="card">
     ${photo(o, "(max-width: 760px) 46vw, 240px", [320, 480, 720])}
-    <span class="pct">−${pct}%</span><div class="flags">${flags}</div>
+    <span class="deal d${deal.level}">${DEAL_WORDS[deal.level]}</span><div class="flags">${flags}</div>
     <div class="body">
-      <div class="brandrow">${brandPill(p)}<span class="sex">${sexOf(p)}</span></div>
+      <div class="brandrow">${brandPill(p, "button")}</div>
       <a class="name" href="${web(o.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>
       ${about ? `<div class="meta">${esc(about)}</div>` : ""}
-      <div class="price"><span class="now">${money(price)}</span><s class="was" aria-label="was ${money(o.was)}">${money(o.was)}</s></div>
+      <div class="price"><span class="now">${money(price)}</span><span class="off">−${pct}%</span><s class="was" aria-label="was ${money(o.was)}">${money(Math.round(o.was))}</s></div>
       <div class="at">${esc(shop.name)}${r.less ? ` <small>· ${money(r.less[0])} at ${esc(r.less[1])}</small>` : r.have > 1 ? ` <small>· lowest of ${r.have}</small>` : ""}</div>
       ${sizes ? `<div class="sizes">${sizes}</div>` : ""}
       ${tags ? `<div class="tags">${tags}</div>` : ""}
-      ${label ? `<button class="btn cmp" type="button" data-p="${esc(p.id)}">${label}</button>` : ""}
+      <button class="btn cmp" type="button" data-p="${esc(p.id)}">${label}</button>
     </div></article>`;
 }
 const day = (iso) => new Date(iso + "T12:00").toLocaleDateString("en-US", {month: "short", day: "numeric"});
@@ -742,23 +884,21 @@ function productHtml() {
   const rows = [...byShop].map(([shop, list]) => ({shop: SHOPS[shop], list: list.sort((a, b) => a.price - b.price)}))
     .sort((a, b) => a.list[0].price - b.list[0].price || !!(b.list[0].o.flags & SHIPS) - !!(a.list[0].o.flags & SHIPS));
   const top = rows[0].list[0], o = top.o, pct = off(top.price, o.was), label = size === null ? "" : ` in ${esc(nameOf(size))}`;
-  const facts = [], have = rows.length + (size === null ? p.others : 0);
-  if (p.cheaper?.[0] < top.price * .995) facts.push(`<li class="care">${esc(p.cheaper[1])} sells it for ${money(p.cheaper[0])}, without a sale</li>`);
-  else if (have > 1) facts.push(`<li>Lowest price${label} of ${have} shops that have it</li>`);
-  // Last season's price can be lower: skis that were $849.95 next to this year's at $1,099.95.
-  if (p.usual) facts.push(`<li>${p.usual > o.was * 1.02 ? "Full price is now" : "Normally"} ${money(p.usual)}${p.agree > 1 ? ` at ${p.agree} shops${p.maker ? `, ${esc(p.brand)}'s own included` : ""}` : p.maker ? ` at ${esc(p.brand)}'s own shop` : ""}</li>`);
-  if (p.low) facts.push(p.low[0] >= Math.min(...p.offers.map(x => x.price)) * .995 ? `<li>The lowest price since ${day(p.low[2])}, when Gear Deals first saw it</li>`
-    : `<li class="care">It has been as low as ${money(p.low[0])}${p.low[1] ? ` (${day(p.low[1])})` : ` since ${day(p.low[2])}`}</li>`);
-  if (doubtful(p, o, pct)) facts.push(`<li class="care">${esc(rows[0].shop.name)}'s original price looks too high, so the real discount may be smaller</li>`);
+  const have = rows.length + (size === null ? p.others : 0), deal = rate(p, o, top.price, have, p.cheaper?.[0] < top.price * .995);
   const line = ({o, price}) => `<li><a href="${web(o.url)}" target="_blank" rel="noopener">${photo(o, "52px", [120, 180])}
       <span><b>${esc([o.color || (p.offers.some(x => x !== o && x.shop === o.shop) ? "As pictured" : p.name), o.year, o.cond].filter(Boolean).join(" · "))}</b><span class="sizes">${chipsFor(p, o, 14, inSize(o))}</span></span>
       <span class="go"><span>${money(price)}</span>View</span></a></li>`;
   return `<div class="dhead"><h2>${new Set(p.offers.map(o => o.shop)).size > 1 ? "Compare prices" : "All options"}</h2><button class="btn" type="button" data-act="share">Copy link</button><button class="x" type="button" data-close aria-label="Close">×</button></div>
     <div class="dbody"><div class="ptop">${photo(o, "180px", [320, 480])}<div>
-      <div class="brandrow">${brandPill(p)}<span class="sex">${sexOf(p)}</span></div>
+      <div class="brandrow">${brandPill(p)}</div>
       <h2 id="dlgname">${esc(p.name)}</h2>
-      <div class="price"><span class="now">${money(top.price)}</span><s class="was" aria-label="was ${money(o.was)}">${money(o.was)}</s><span class="off">${pct}% off</span></div>
-      <ul class="facts">${facts.join("")}</ul></div></div>
+      ${sexOf(p) || p.style ? `<div class="meta">${esc([sexOf(p), p.style].filter(Boolean).join(" · "))}</div>` : ""}
+      <div class="price"><span class="now">${money(top.price)}</span><s class="was" aria-label="was ${money(o.was)}">${money(o.was)}</s><span class="off">${pct}% off</span></div></div></div>
+    <section class="why" aria-label="How good a deal it is"><span class="deal d${deal.level}">${DEAL_WORDS[deal.level]}</span>
+      <ul class="facts">${reasons(p, o, top.price, deal, have, label).map(([mark, text]) => `<li${mark ? ` class="${mark}"` : ""}>${text}</li>`).join("")}</ul>
+      <details><summary>How deals are rated</summary><p>Percent off alone says little: an original price can be made up, and some brands always have half their things on sale.
+        So a deal is rated by what it really saves, its price next to similar things from brands this good, the brand’s quality, how rarely the brand is this cheap, and what other shops charge.</p></details>
+      ${p.brand && p.made.about ? `<p class="brandline"><b>${esc(p.brand)}${p.tier ? `, ${p.tier}: ${gradeName(p.tier).toLowerCase()}` : ""}.</b> ${esc(p.made.about)}</p>` : ""}</section>
     ${all.length > 1 ? `<div class="pickrow" role="group" aria-label="Your size"><span>Your size</span><button type="button" data-size="" aria-pressed="${size === null}">Any</button>${all.map(i => `<button type="button" data-size="${i}" aria-pressed="${size === i}">${esc(nameOf(i))}</button>`).join("")}</div>` : ""}
     ${rows.map(({shop, list}, n) => {
       const best = list[0], few = view.all.has(shop.key) ? list : list.slice(0, 4), notes = [];
@@ -795,6 +935,9 @@ $("dlg").addEventListener("click", async (e) => {
   if (!b) return;
   if (b.dataset.size !== undefined) { view.size = b.dataset.size === "" ? null : +b.dataset.size; drawProduct(`[data-size="${b.dataset.size}"]`); }
   else if (b.dataset.all) { view.all.add(b.dataset.all); drawProduct(".offer .showall"); }
+  else if (b.dataset.act === "guide") showGuide();
+  else if (b.dataset.brand) { closeDialog(); clearAll({brand: [b.dataset.brand], min: +b.dataset.min || DEFAULTS.min}); $("count").scrollIntoView({block: "center"}); }  // all its deals
+  else if (b.dataset.tier) { closeDialog(); clearAll({tier: [b.dataset.tier]}); $("count").scrollIntoView({block: "center"}); }
   else if (b.dataset.shop) { closeDialog(); clearAll({shop: [b.dataset.shop]}); $("count").scrollIntoView({block: "center"}); }  // all of its deals
   else if (b.dataset.act === "share") {
     const url = `${location.origin}${location.pathname}#p=${view.p.id}`;
@@ -805,19 +948,55 @@ $("dlg").addEventListener("click", async (e) => {
   }
 });
 
+/* ---------- the brands ---------- */
+const PRICEY = ["", "Lower than most", "Average", "Higher than most", "Among the highest"];
+const dollars = (n) => `<span class="dollars" aria-hidden="true">${"$".repeat(n)}<i>${"$".repeat(4 - n)}</i></span>`;
+const best = (p) => Math.max(...p.offers.map(o => off(o.price, o.was)));
+function counts() {  // brand -> [its deals at the usual discount or more, all of them]
+  const m = new Map();
+  for (const p of PRODUCTS) { const n = m.get(p.bkey) || m.set(p.bkey, [0, 0]).get(p.bkey); n[0] += best(p) >= D.threshold; n[1]++; }
+  return m;
+}
+function showBrand(key) {
+  const m = MAKER.get(key), [n, all] = counts().get(key) || [0, 0], share = m.habits[0] >= 8 ? m.habits[3] / m.habits[0] : null;
+  const often = share === null ? "" : share < .08 ? "Rarely" : share < .2 ? "Sometimes" : share < .4 ? "Often" : share < .75 ? "Very often" : "Nearly always";
+  openWindow(`<div class="dhead">${brandLogo({bkey: key}).replace('class="logo"', 'class="logo" width="30" height="30" style="border-radius:7px;background:#fff;object-fit:contain"')}<h2 id="dlgname">${esc(m.name)}</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dbody"><div class="tierbig">${grade(m.tier)}<span><b>${gradeName(m.tier)}</b>${esc(D.tiers[m.tier]?.[1] || "Too little is known about it to say how good it is.")}</span></div>
+    ${m.about ? `<p class="about">${esc(m.about)}</p>` : ""}
+    <dl class="kv">${m.level ? `<dt>Normal prices</dt><dd>${dollars(m.level)} ${PRICEY[m.level]}</dd>` : ""}
+      ${often ? `<dt>Big sales</dt><dd>${often}: ${share < .01 ? "under 1" : Math.round(share * 100)}% of its things are ${D.threshold}%+ off today</dd>` : ""}
+      <dt>Here now</dt><dd>${many(n, "deal")} at ${D.threshold}%+ off${all > n ? `, ${many(all, "deal")} at ${D.floor}%+` : ""}</dd></dl>
+    <div class="dbtns"><button class="btn main" type="button" data-brand="${esc(key)}" data-min="${n ? D.threshold : D.floor}">Show its deals</button><button class="btn" type="button" data-act="guide">All brands by quality</button></div></div>`);
+}
+function showGuide() {
+  const n = counts(), rows = MAKERS.filter((m, i) => m.name && n.has(m.key) && MAKER.get(m.key) === m).sort((a, b) => a.name.localeCompare(b.name));
+  const line = (m) => `<li data-name="${esc(m.key)}"><button class="linkish" type="button" data-brand="${esc(m.key)}" data-min="${n.get(m.key)[0] ? D.threshold : D.floor}" style="justify-self:start">${esc(m.name)}</button>
+    <small>${m.level ? `<span aria-label="Prices: ${PRICEY[m.level].toLowerCase()}">${dollars(m.level)}</span> · ` : ""}${many(n.get(m.key)[0], "deal")}</small>${m.about ? `<p>${esc(m.about)}</p>` : ""}</li>`;
+  const part = (t, list) => list.length ? `<section><div class="gtier">${grade(t)}<div><h3>${gradeName(t)}</h3><p>${esc(D.tiers[t]?.[1] || "Too little is known about these to say how good they are.")}
+    <button class="linkish" type="button" data-tier="${t || "none"}">See the deals</button></p></div></div><ul class="guide">${list.map(line).join("")}</ul></section>` : "";
+  openWindow(`<div class="dhead"><h2 id="dlgname">Brand guide</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dbody"><p>How good each brand is, from S down to C. These are this page’s own opinion, from what the brands make, tests and reputation. The dollar signs compare normal prices with other brands making the same things.</p>
+    <input class="find" type="search" placeholder="Find a brand" aria-label="Find a brand" style="margin-top:12px">
+    ${[...GRADES, ""].map(t => part(t, rows.filter(m => m.tier === t))).join("")}</div>`);
+}
+$("dlg").addEventListener("input", (e) => {  // the guide's "Find a brand"
+  if (!e.target.classList.contains("find")) return;
+  const text = squash(e.target.value);
+  for (const s of $("dlg").querySelectorAll("section")) { let some = false; for (const li of s.querySelectorAll("li")) some = !(li.hidden = !li.dataset.name.includes(text)) || some; s.hidden = !some; }
+});
+
 /* ---------- the shops ---------- */
 function showShops() {
   const deals = new Map();
   for (const p of PRODUCTS) for (const s of new Set(p.offers.filter(o => off(o.price, o.was) >= D.threshold).map(o => o.shop))) deals.set(s, (deals.get(s) || 0) + 1);
   const rows = SHOPS.map((s, i) => ({s, n: deals.get(i) || 0})).sort((a, b) => b.n - a.n || a.s.name.localeCompare(b.s.name));
   const list = (names) => names.map(esc).join(", ");
-  $("dlg").innerHTML = `<div class="dhead"><h2 id="dlgname">${many(SHOPS.length + D.quiet_shops.length, "shop")}</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  openWindow(`<div class="dhead"><h2 id="dlgname">${many(SHOPS.length + D.quiet_shops.length, "shop")}</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
     <div class="dbody"><table class="shoplist">${rows.map(({s, n}) => `<tr><td><button class="linkish" type="button" data-shop="${esc(s.key)}">${esc(s.name)}</button>
       <small>${[s.over === 0 ? "Free shipping" : s.over ? `Free shipping on orders of $${s.over}+` : "", ...s.codes.map(([c, t]) => `Code ${esc(c)}: “${esc(t)}”`)].filter(Boolean).join("<br>")}</small></td>
       <td>${n ? `${n.toLocaleString("en-US")} at ${D.threshold}%+ off` : "smaller sales"}</td></tr>`).join("")}</table>
     ${D.problems.length ? `<p class="fine" style="padding:14px 0 0"><b>Couldn't be checked in the last scan:</b> ${list(D.problems)}. Their earlier prices stay up for a few days.</p>` : ""}
-    ${D.quiet_shops.length ? `<p class="fine" style="padding:14px 0 0"><b>Checked, with nothing on sale right now:</b> ${list(D.quiet_shops)}.</p>` : ""}</div>`;
-  openDialog($("dlg"));
+    ${D.quiet_shops.length ? `<p class="fine" style="padding:14px 0 0"><b>Checked, with nothing on sale right now:</b> ${list(D.quiet_shops)}.</p>` : ""}</div>`);
 }
 
 /* ---------- dialogs ---------- */
@@ -828,6 +1007,11 @@ function openDialog(dlg, hash) {
   history.pushState({layer: 1}, "", hash || location.href);
   layer = dlg; dlg.showModal(); document.body.classList.add("locked");
   const body = dlg.querySelector(".dbody"); if (body) body.scrollTop = 0;
+}
+function openWindow(html) {  // in the window that's open already, or a new one
+  $("dlg").innerHTML = html;
+  if (layer !== $("dlg")) openDialog($("dlg"));
+  else { $("dlg").querySelector(".dbody").scrollTop = 0; $("dlg").querySelector(".x").focus(); }
 }
 function closeDialog() {
   const dlg = layer;
@@ -863,10 +1047,11 @@ function writeHash() {
 const atMin = (p) => p.offers.some(o => off(o.price, o.was) >= st.min);
 function options(key) {
   if (key === "brand") {
-    const m = new Map(D.all_brands.map(b => [squash(b), {v: squash(b), label: b}]));
+    const m = new Map(D.followed.map(b => [squash(b), {v: squash(b), label: b}]));
     for (const p of PRODUCTS) if (p.brand) { const e = m.get(p.bkey) || m.set(p.bkey, {v: p.bkey, label: p.brand}).get(p.bkey); e.has ||= atMin(p); }
-    return [...m.values()].sort((a, b) => a.label.localeCompare(b.label)).map(e => ({...e, note: e.has ? "" : `none at ${st.min}%+`}));
+    return [...m.values()].sort((a, b) => a.label.localeCompare(b.label)).map(e => ({...e, tier: MAKER.get(e.v)?.tier, note: e.has ? "" : `none at ${st.min}%+`}));
   }
+  if (key === "tier") return [...GRADES, "none"].map(t => ({v: t, label: gradeName(t), tier: t === "none" ? "" : t}));
   if (key === "shop") {
     const have = new Set(PRODUCTS.filter(p => fits(p)).flatMap(p => p.offers.filter(o => off(o.price, o.was) >= st.min).map(o => o.shop)));
     return SHOPS.map((s, i) => ({v: s.key, label: s.name, note: have.has(i) ? "" : "no matches"})).sort((a, b) => a.label.localeCompare(b.label));
@@ -882,18 +1067,22 @@ function options(key) {
   }
   if (key === "shoe") {
     const seen = new Set();
-    for (const p of pool) if (p.kind === "footwear" && p.sex !== "kids") for (const o of p.offers) for (const i of o.sizes) { const s = shoeSize(p, i); if (!SIZES[i].shoe.eu && !SIZES[i].shoe.uk && s >= 4 && s <= 16 && s * 2 % 1 === 0) seen.add(s); }
+    for (const p of pool) if (p.kind === "footwear") for (const o of p.offers) for (const i of o.sizes) { const s = shoeSize(p, i); if (!SIZES[i].shoe.eu && !SIZES[i].shoe.uk && s >= 4 && s <= 16 && s * 2 % 1 === 0) seen.add(s); }
     return [...seen].sort((a, b) => a - b).map(s => ({v: String(s), label: String(s)}));
   }
-  if (key === "stype") { const have = new Set(pool.filter(p => p.kind === "footwear").map(p => p.shoe)); return SHOE_TYPES.filter(s => have.has(s)).map(s => ({v: s, label: s})); }
+  if (key === "stype") {
+    const have = new Set(pool.map(p => p.kind + p.style)), seen = new Set(), kinds = KINDS.filter(([k]) => STYLES[k]?.some(s => have.has(k + s)));
+    return kinds.flatMap(([k, label]) => STYLES[k].filter(s => have.has(k + s) && !seen.has(s) && seen.add(s)).map(s => ({v: s, label: s, group: kinds.length > 1 ? label : ""})));
+  }
   return MATERIALS.filter(([, , test]) => pool.some(test)).map(([v, label]) => ({v, label}));
 }
 const labels = {};  // key -> value -> its label, for the chips above the deals
 function fill(group) {
   const key = group.dataset.key, box = group.querySelector(".opts"), chosen = st[key], pills = box.classList.contains("pills");
-  group.hidden = (key === "size" && st.kind.length && !st.kind.some(k => WEAR.includes(k))) || (["shoe", "stype"].includes(key) && st.kind.length && !st.kind.includes("footwear"));
+  group.hidden = !!st.kind.length && (key === "size" && !st.kind.some(k => k === "clothes" || WEAR.includes(k)) || key === "shoe" && !st.kind.includes("footwear"));
   if (group.hidden) return;
   const opts = options(key);
+  if (key === "stype" && !opts.length && !chosen.length) { group.hidden = true; return; }  // gloves, goggles
   for (const v of chosen) if (!opts.some(o => o.v === v)) opts.push({v, label: labels[key]?.[v] || v, note: "none right now"});  // stays listed, so it can be unticked
   labels[key] = Object.fromEntries(opts.map(o => [o.v, o.label]));
   const sig = JSON.stringify(opts);
@@ -902,7 +1091,7 @@ function fill(group) {
     box.innerHTML = opts.map(o => {
       const title = o.group && o.group !== head ? `<div class="ogroup">${esc(head = o.group)}</div>` : "";
       return title + (pills ? `<label class="pill"><input type="checkbox" value="${esc(o.v)}"><span>${esc(o.label)}</span></label>`
-        : `<label class="check"><input type="checkbox" value="${esc(o.v)}">${esc(o.label)}${o.note ? `<small>${esc(o.note)}</small>` : ""}</label>`);
+        : `<label class="check"><input type="checkbox" value="${esc(o.v)}">${o.tier !== undefined ? grade(o.tier) : ""}${esc(o.label)}${o.note ? `<small>${esc(o.note)}</small>` : ""}</label>`);
     }).join("") || `<p class="hint" style="padding:0">Nothing to pick right now</p>`;
     box.dataset.sig = sig;
   }
@@ -912,26 +1101,31 @@ function fill(group) {
 }
 function narrow(group) {  // the "Find a brand" box
   const text = squash(group.querySelector(".find")?.value);
-  for (const l of group.querySelectorAll(".check")) l.hidden = !!text && !squash(l.textContent).includes(text);
+  for (const l of group.querySelectorAll(".check")) l.hidden = !!text && !squash(labels[group.dataset.key][l.firstChild.value]).includes(text);
 }
+// A great deal can be less than 40% off, so asking for those looks at the smaller discounts too.
+function greatOnly(on) { st.great = on; if (on && st.min === DEFAULTS.min) st.min = D.floor; else if (!on && st.min === D.floor) st.min = DEFAULTS.min; }
 function toggle(key, v) { st[key] = st[key].includes(v) ? st[key].filter(x => x !== v) : [...st[key], v]; }
 function activeChips() {
   const out = [];
   if (st.min !== DEFAULTS.min) out.push(["min", "", `${st.min}%+ off`]);
   if (st.max) out.push(["max", "", `Under ${money(st.max)}`]);
+  if (st.great) out.push(["great", "", "Great deals only"]);
   if (st.newonly) out.push(["newonly", "", "New & price drops"]);
   if (st.ship) out.push(["ship", "", "Free shipping"]);
   if (st.nouse) out.push(["nouse", "", "No used or demo"]);
-  for (const k of ["brand", "size", "shoe", "stype", "mat", "shop"]) for (const v of st[k])
-    out.push([k, v, `${{size: "Size ", shoe: "Shoe size "}[k] || ""}${labels[k]?.[v] || MATERIALS.find(m => m[0] === v)?.[1] || v}`]);
+  for (const k of ["tier", "brand", "stype", "size", "shoe", "mat", "shop"]) for (const v of st[k])
+    out.push([k, v, `${k === "tier" && v !== "none" ? `${v}: ` : {size: "Size ", shoe: "Shoe size "}[k] || ""}${labels[k]?.[v] || MATERIALS.find(m => m[0] === v)?.[1] || v}`]);
   return out;
 }
 
 /* ---------- the page ---------- */
 const PAGE = 60;
 let shown = PAGE, list = [];
-function render() {
-  shown = PAGE;
+const onScreen = () => list.slice(0, shown).map(r => r.p.id + r.price + r.deal.level).join();
+function render(again) {  // again: the same filters, with more products loaded
+  const before = again === true && onScreen();
+  if (again !== true) shown = PAGE;
   setQuery(st.q);
   list = results();
   document.querySelectorAll(".fg[data-key]").forEach(fill);
@@ -939,22 +1133,33 @@ function render() {
   document.querySelectorAll("#kinds button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v ? st.kind.includes(b.dataset.v) : !st.kind.length));
   if ($("q") !== document.activeElement) $("q").value = st.q;
   for (const k of ["min", "max", "sort"]) $(k).value = st[k];
-  for (const k of ["newonly", "ship", "nouse"]) $(k).checked = st[k];
+  for (const k of ["great", "newonly", "ship", "nouse"]) $(k).checked = st[k];
   const chips = activeChips(), any = chips.length + !!st.q + st.kind.length + st.gender.length;
   $("active").innerHTML = chips.map(([k, v, text]) => `<button class="achip" type="button" data-k="${k}" data-v="${esc(v)}" aria-label="Remove ${esc(text)}">${esc(text)}</button>`).join("")
     + (any > 1 ? `<button class="achip all" type="button" data-k="all">Clear all</button>` : "");
   $("fcount").hidden = !chips.length; $("fcount").textContent = chips.length;
   $("count").textContent = many(list.length, "deal");
   $("fdone").textContent = `Show ${many(list.length, "deal")}`;
-  // Picking Men or Women leaves out what fits both, so say when there is some.
-  const both = (st.gender.includes("men") || st.gender.includes("women")) && !st.gender.includes("unisex");
-  if (both) { st.gender.push("unisex"); const n = PRODUCTS.filter(p => p.sex === "unisex" && pick(p)).length; st.gender.pop();
-    $("hint").innerHTML = `${many(n, "more deal is", "more deals are")} unisex. <button class="linkish" type="button" data-k="unisex">Show ${n === 1 ? "it" : "them"} too</button>`; $("hint").hidden = !n; }
-  else $("hint").hidden = true;
-  $("grid").innerHTML = list.length ? list.slice(0, shown).map(card).join("") : emptyNote(any);
+  hints();
+  if (before === false || before !== onScreen() || !list.length) $("grid").innerHTML = list.length ? list.slice(0, shown).map(card).join("") : emptyNote(any);
   moreButton();
   LS.set("filters3", {...st, q: ""});
   writeHash();
+}
+// What the filters leave out: things for everyone when Men or Women is picked, and great deals that aren't so many percent off.
+function hints() {
+  const out = [];
+  if (st.min > D.floor && !st.great) {
+    const n = rest === "done" ? PRODUCTS.filter(p => best(p) < st.min && pick(p, D.floor)?.deal.level >= 3).length : 0;
+    if (n) out.push(`${many(n, "great deal is", "great deals are")} less than ${st.min}% off. <button class="linkish" type="button" data-k="great">Show ${n === 1 ? "it" : "them"} too</button>`);
+    else if (rest === "loading") out.push("Looking for great deals at smaller discounts…");
+  }
+  if (st.min < D.threshold && rest === "failed") out.push(`The smaller discounts couldn’t be loaded. <button class="linkish" type="button" data-k="again">Try again</button>`);
+  if ((st.gender.includes("men") || st.gender.includes("women")) && !st.gender.includes("unisex")) {
+    st.gender.push("unisex"); const n = PRODUCTS.filter(p => p.sex === "unisex" && pick(p)).length; st.gender.pop();
+    if (n) out.push(`${many(n, "deal is", "deals are")} unisex. <button class="linkish" type="button" data-k="unisex">Show ${n === 1 ? "it" : "them"} too</button>`);
+  }
+  $("hint").innerHTML = out.join("<br>"); $("hint").hidden = !out.length;
 }
 function moreButton() {  // the next page of deals, or the smaller discounts after the last one
   const left = list.length - shown, b = $("more");
@@ -964,6 +1169,7 @@ function moreButton() {  // the next page of deals, or the smaller discounts aft
   b.textContent = left > 0 ? `Show ${Math.min(left, PAGE)} more (${left.toLocaleString("en-US")} left)` : `Show ${many(smaller, "smaller discount")} (${D.floor}%+)`;
 }
 function emptyNote(any) {
+  if (/\b(kids?|boys?|girls?|youth|teens?|toddlers?|babys?(?! (?:cashmere|alpaca|merino|tee))|babies|children|childrens|juniors?)\b/i.test(st.q)) return `<div class="empty"><p>This page only has men’s and women’s things.</p><button class="btn main" type="button" data-k="all">Clear the search</button></div>`;
   const near = PRODUCTS.map(p => pick(p, 0)).filter(Boolean).sort(SORTS.disc), smaller = near.length && st.min > D.floor;
   return `<div class="empty"><p>${smaller ? `Nothing here is ${st.min}%+ off right now. The best is ${near[0].pct}% off: ${esc(near[0].p.brand)} ${esc(near[0].p.name)}, ${money(near[0].price)} at ${esc(SHOPS[near[0].o.shop].name)}.` : "No deals match these filters right now."}</p>
     ${smaller ? `<button class="btn main" type="button" data-k="floor">Show ${many(near.length, "smaller discount")}</button>` : any ? `<button class="btn main" type="button" data-k="all">Clear all filters</button>` : ""}</div>`;
@@ -983,10 +1189,22 @@ function header() {
 }
 function clearAll(keep) { Object.assign(st, fresh(), {sort: st.sort}, keep); $("q").value = ""; document.querySelectorAll(".find").forEach(f => f.value = ""); render(); }
 
+// The smaller discounts are in a file of their own, so the page opens with half the weight.
+let rest = D.more ? "loading" : "done";
+async function loadMore() {
+  rest = "loading";
+  try {
+    const r = await fetch(`more.json?v=${encodeURIComponent(D.generated)}`), m = await r.json();
+    if (m.generated !== D.generated) throw 0;  // a newer scan was published in between; the Scan button offers it
+    addProducts(m.products); rest = "done";
+  } catch { rest = "failed"; }
+  render(true);
+}
+
 (function start() {
   $("min").innerHTML = MINS.map(v => `<option value="${v}">${v}%+ off</option>`).join("");
   $("max").innerHTML = `<option value="0">Any price</option>` + MAXES.map(v => `<option value="${v}">Under $${v}</option>`).join("");
-  $("kinds").innerHTML = [["", "Everything"], ...KINDS].map(([v, label]) => `<button type="button" data-v="${v}">${esc(label)}</button>`).join("");
+  $("kinds").innerHTML = [["", "Everything"], ["clothes", "All clothing"], ...KINDS].map(([v, label]) => `<button type="button" data-v="${v}">${esc(label)}</button>`).join("");
   // On phones the filters open full screen; on wider screens they sit beside the deals.
   const wide = matchMedia("(min-width: 900px)");
   const place = () => { (wide.matches ? $("side") : $("fslot")).append($("filters")); if (wide.matches && layer === $("fdlg")) closeDialog();
@@ -994,12 +1212,18 @@ function clearAll(keep) { Object.assign(st, fresh(), {sort: st.sort}, keep); $("
   wide.addEventListener("change", place); place();
 
   $("gender").onclick = e => { const v = e.target.dataset.v; if (v) { toggle("gender", v); render(); } };
-  $("kinds").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.v) toggle("kind", b.dataset.v); else st.kind = []; render(); };
+  $("kinds").onclick = e => {
+    const v = e.target.closest("button")?.dataset.v; if (v === undefined) return;
+    if (!v) st.kind = []; else toggle("kind", v);
+    if (v === "clothes") st.kind = st.kind.filter(k => !CLOTHES.includes(k)); else if (CLOTHES.includes(v)) st.kind = st.kind.filter(k => k !== "clothes");  // one or the other
+    render();
+  };
   let wait; $("q").oninput = () => { clearTimeout(wait); wait = setTimeout(() => { st.q = $("q").value; render(); }, 200); };
   $("q").onkeydown = e => { if (e.key === "Enter") { $("q").blur(); $("count").scrollIntoView({block: "center"}); } };
   $("filters").addEventListener("change", e => {
     const el = e.target, key = el.closest(".fg")?.dataset.key;
     if (key && el.type === "checkbox") toggle(key, el.value);
+    else if (el.id === "great") greatOnly(el.checked);
     else if (el.id in st) st[el.id] = el.type === "checkbox" ? el.checked : +el.value;
     else return;
     render();
@@ -1010,23 +1234,32 @@ function clearAll(keep) { Object.assign(st, fresh(), {sort: st.sort}, keep); $("
     const b = e.target.closest("button"); if (!b) return;
     const {k, v, p, act} = b.dataset;
     if (p) showProduct(p);
+    else if (b.dataset.b) showBrand(b.dataset.b);
     else if (act === "more") { const n = shown; shown += PAGE; $("grid").insertAdjacentHTML("beforeend", list.slice(n, shown).map(card).join("")); moreButton(); $("grid").children[n]?.querySelector(".name").focus({preventScroll: true}); }
     else if (act === "smaller" || k === "floor") { st.min = D.floor; render(); }
     else if (k === "all") clearAll();
     else if (k === "unisex") { st.gender.push("unisex"); render(); }
+    else if (k === "again") { loadMore(); render(); }
+    else if (k === "great") { greatOnly(!st.great); render(); }
     else if (k) { if (PICKS.includes(k)) toggle(k, v); else st[k] = DEFAULTS[k]; render(); }
   });
   $("ftoggle").onclick = () => openDialog($("fdlg"));
   $("fclear").onclick = () => clearAll();
   $("fdlg").addEventListener("close", () => { if (scrollY > $("count").offsetTop) $("count").scrollIntoView({block: "center"}); });
   $("shopsbtn").onclick = showShops;
+  $("brandsbtn").onclick = $("brandsbtn2").onclick = $("legend").onclick = showGuide;
+  $("legend").innerHTML = `${GRADES.map(t => `<span>${grade(t)}${gradeName(t)}</span>`).join("")}`;
   $("totop").onclick = () => scrollTo({top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   addEventListener("scroll", () => { $("totop").hidden = scrollY < 1200; }, {passive: true});
   header(); setInterval(header, 60e3);
   history.scrollRestoration = "manual";  // closing a dialog steps back in history, which would jump to an old position
   history.replaceState(null, "");
   render();
-  if (opened.product && !showProduct(opened.product)) ended();
+  const waiting = opened.product && !showProduct(opened.product);  // a link to one product, which may be in the second file
+  (rest === "loading" ? loadMore() : Promise.resolve()).then(() => {
+    if (waiting && !layer && !showProduct(opened.product)) ended();
+    setTimeout(warmUp, 800, 0);
+  });
 })();
 
 // Home-screen web apps on iPhone have no pull-to-refresh, so add one there.
