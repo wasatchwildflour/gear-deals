@@ -571,7 +571,8 @@ const nameWords = (p) => p.nw ??= " " + [words(oneWord(p.name)), p.name.split(/\
 // What it is, and then all it can be found by: "ski jacket" finds the first kind before a jacket that only mentions skiing.
 const isCalled = (p) => p.cw ??= nameWords(p) + [SEX_WORDS[p.sex], p.kind !== "gloves" ? KIND_WORDS[p.kind] || "" : /mitt/i.test(p.name) ? "mittens" : "gloves", STYLE_WORDS[p.style] || "", /running|casual/i.test(p.shoe) ? "sneakers" : "",
   p.kind === "tops" && PUFFY.test(p.name) && !NOT_PUFFY.test(p.name) ? "puffer" : "", / bra /.test(p.nw) ? "sports" : "",
-  SWIM.test(p.name) && !NOT_SWIM.test(p.name) ? "swim trunks boardshorts swimsuit" : "", p.pack ? "backpacks packs" : ""].join(" ") + " ";
+  SWIM.test(p.name) && !NOT_SWIM.test(p.name) ? "swim trunks boardshorts swimsuit" : "", p.pack ? "backpacks packs" : "",
+  wears(p) ? p.tech.map(x => words(x) + " " + squash(x)).join(" ") : ""].join(" ") + " ";
 const hay = (p) => p.hay ??= isCalled(p) + [alsoCalled(p), p.kind === "gloves" ? KIND_WORDS.gloves : "", ...(wears(p) ? MADE_FOR.filter(([rx]) => rx.test(p.nw + p.words + " ")).map(([, w]) => w) : []),
   p.tech.map(x => words(x) + " " + squash(x)).join(" "), p.specs.map(squash).join(" "),
   ...new Set(p.offers.flatMap(o => [words(o.color), SHOPS[o.shop].key, SHOPS[o.shop].own, words(o.cond), o.year]))].join(" ") + " ";
@@ -763,7 +764,12 @@ function score(r) {  // for "Best deals": the rating, and whether there's a good
   if (o.flags & STALE) v -= 10;
   return deal.level ? v : v - 100;
 }
-const says = (p) => query.length ? 40 * query.filter(forms => forms.some(f => isCalled(p).includes(f))).length / query.length + (meant && p.style === meant ? 45 : 0) : 0;
+// How much of the search a product's own name and type say. All of it leads: "rain jacket" puts rain jackets before windbreakers for light rain.
+const says = (p) => {
+  if (!query.length) return 0;
+  const part = query.filter(forms => forms.some(f => isCalled(p).includes(f))).length / query.length;
+  return 40 * part + (part === 1 && query.length > 1 ? 20 : 0) + (meant && p.style === meant ? 45 : 0);
+};
 const bad = (r) => !r.deal.level;
 const SORTS = {
   best: (a, b) => b.score - a.score,
