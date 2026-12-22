@@ -270,6 +270,7 @@ dialog::backdrop { background: rgba(10,12,14,.55); }
   .ptop { grid-template-columns: 104px minmax(0, 1fr); gap: 13px; }
   .ptop h2 { font-size: 17.5px; }
   .ptop .now { font-size: 22px; }
+  .pickrow button { min-width: 44px; min-height: 38px; font-size: 14px; }
 }
 @media (max-width: 340px) { .grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -366,7 +367,7 @@ const squash = (s) => deaccent(s).replace(/[^a-z0-9]/g, "");  // "Arc'teryx" -> 
 const words = (s) => deaccent(s).replace(/['’`®™]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 /* ---------- data (written by page_data in deal_watcher.py) ---------- */
-const NEW = 1, STALE = 2, SHIPS = 4, FINAL = 8, UNMARKED = 16, OVERSTATED = 32, OWN = 64;
+const NEW = 1, STALE = 2, SHIPS = 4, FINAL = 8, UNMARKED = 16, OVERSTATED = 32, OWN = 64, SHAKY = 128;
 const SHOPS = D.shops.map(s => ({name: s.n, key: squash(s.n), home: s.u, photos: s.i, over: s.s, codes: s.c || []}));
 const LETTERS = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "4XL", "5XL", "1X"];
 const SIZES = D.sizes.map(label => {
@@ -546,7 +547,8 @@ function sizesHit(p, o) {
 const priceOf = (o, sizes) => sizes?.length ? Math.min(...sizes.map(i => o.own[i] ?? o.price)) : o.price;
 const off = (price, was) => Math.round((1 - price / was) * 100);
 // 75%+ off at a reseller is usually a shop's pricing error, unless other shops confirm what it normally costs.
-const doubtful = (p, o, pct) => pct >= 75 && !(o.flags & OWN) && !(p.agree >= 2 && o.was <= p.usual * 1.05);
+// So is 50%+ when the scanner found reason to doubt the original price.
+const doubtful = (p, o, pct) => pct >= (o.flags & SHAKY ? 50 : 75) && !(o.flags & OWN) && !(p.agree >= 2 && o.was <= p.usual * 1.05);
 
 // A product as the page shows it: its cheapest offer that fits the filters. null when none does.
 function pick(p, min = st.min) {
@@ -754,6 +756,7 @@ function showProduct(id) {
   openDialog($("dlg"), "#" + toHash(id));
   return true;
 }
+function ended() { $("hint").textContent = "That deal has ended. Here's what's on sale now."; $("hint").hidden = false; writeHash(); }
 $("dlg").addEventListener("click", async (e) => {
   const b = e.target.closest("button");
   if (!b) return;
@@ -811,11 +814,11 @@ addEventListener("popstate", () => {
   else if (leaving) { leaving = false; writeHash(); }
   else if (!layer && inDialog) history.back();  // the Forward button, to a dialog that was closed
 });
-addEventListener("hashchange", () => {  // a link to other deals was opened in this tab
+addEventListener("hashchange", () => {  // a link to other deals, or to a product, was opened in this tab
   const h = fromHash();
-  if (location.hash.slice(1) === toHash(h.product)) return;
+  if (location.hash.slice(1) === toHash(h.product) && (!h.product || history.state?.layer)) return;
   if (h.filters) { Object.assign(st, tidy(h.filters)); render(); }
-  if (h.product && !layer) showProduct(h.product);
+  if (h.product && !layer && !showProduct(h.product)) ended();
 });
 function writeHash() {
   if (layer) return;
@@ -990,7 +993,7 @@ function clearAll(keep) { Object.assign(st, fresh(), {sort: st.sort}, keep); $("
   history.scrollRestoration = "manual";  // closing a dialog steps back in history, which would jump to an old position
   history.replaceState(null, "");
   render();
-  if (opened.product && !showProduct(opened.product)) { $("hint").textContent = "That deal has ended. Here's what's on sale now."; $("hint").hidden = false; }
+  if (opened.product && !showProduct(opened.product)) ended();
 })();
 
 // Home-screen web apps on iPhone have no pull-to-refresh, so add one there.

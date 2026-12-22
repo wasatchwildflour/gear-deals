@@ -167,28 +167,29 @@ def unify_names(counts):
 # words ("ski", "snowboard") that also turn up in clothing names like "Ski Pant".
 _KIND_RULES = [
     # "Cap MW Bottoms" is Patagonia's Capilene Midweight, not a cap.
-    ("accessories", r"\blaces\b|shoelace|insoles?\b|\bdryers?\b|footbed|\bsocks?\b|\bhats?\b|"
-                    r"\bcaps?\b(?! sleeve| rock\b| mw\b| lw\b| tw\b| ew\b| sw\b| air\b| cool\b| thermal\b| midweight| lightweight)|toque|beanie|"
+    ("accessories", r"\blaces\b|shoelace|insoles?\b|\bdryers?\b|(?<!soft )footbed|\bsocks?\b|\bhats?\b|"
+                    r"\bcaps?\b(?! sleeve| rock\b| mw\b| lw\b| tw\b| ew\b| sw\b| air\b| cool\b| thermal\b| mid ?weight| light ?weight)|toque|beanie|"
                     r"bandana|neck ?gaiter|gaiters?\b|headband|headwear|balaclava|\bbuff\b|\bscarf|\bvisor\b|brimmer|"
                     r"trucker(?! jacket)|sunglass|eyewear|\bbelts?\b|wallet|keychain|sticker|(?<!berry )\bpatch\b|gift card|ear ?warmer|"
                     r"neck ?warmer|face ?mask|\bhijab|arm sleeves?|\bwarmers?$|(?:arm|leg) warmers?|\bpoms?$|ear ?band|\bsuspenders?\b"),
-    ("camp", r"\btents?\b|sleeping|\bquilts?\b|hammock|\bbivy|\bstoves?\b|cookware|cook ?set|\bpots?\b|\bmugs?\b|\bcups?\b|"
+    ("camp", r"\btents?\b(?! mule)|sleeping|(?<!brick )\bquilts?\b|hammock|\bbivy|\bstoves?\b|cookware|cook ?set|\bpots?\b|\bmugs?\b|\bcups?\b|"
              r"bottles?\b|headlamp|lantern|flashlight|\bchairs?\b|\btables?\b|ground ?cloth|footprint|\btarps?\b|"
-             r"trekking poles?|hiking poles?|carabiner|quickdraw(?!.*probe)|harness|\bropes?\b|belay(?! (?:blue|red|gr[ea]y|green))|\bchalk\b|camalot|\bdynex\b|\b[1-6] ?p\b|crampon|ice axe|ice tool|"
+             r"trekking poles?|hiking poles?|carabiner|quickdraw(?!.*probe)|harness|\bropes?\b|belay(?! (?:blue|red|gr[ea]y|green))|(?<!/)(?<!pink )\bchalk\b(?!\s?/)|camalot|\bdynex\b|\b[1-6] ?p\b|crampon|ice axe|ice tool|"
              r"\bcams?\b|\bice screws?\b|cordelette|climbing gear|water filter|purifier|\bknife|multi-?tool|first aid|bear (can|canister|spray)|"
-             r"\btrowel|\bpillow|\btowels?\b|bouldering|quickpack|nylon runner|\bbatter(?:y|ies)\b|pocket spike"),
+             r"\btrowel|\bpillows?\b|\bstoppers?\b|\btowels?\b|bouldering|quickpack|nylon runner|\bbatter(?:y|ies)\b|pocket spike"),
     ("packs", r"backpacks?\b|(?<!\d-)(?<!\d )\bpacks?\b(?! out)|daypack|duffel|duffle|\bbags?\b|\btotes?\b|\bslings?\b|luggage|"
-              r"hip ?pack|fanny|waist ?pack|hydration|\bcubes?\b|stuff ?sack|dry ?bag|\bpouch|\bcases?\b|organizer"),
+              r"hip ?pack|fanny|waist ?pack|hydration|(?<!mons )(?<!nepal )\bcubes?\b|stuff ?sack|dry ?bag|\bpouch|\bcases?\b|organizer"),
     # EST / Re:Flex / Step On bindings are Burton's; "Step On" boots are caught under footwear below.
-    ("snow", r"bindings?\b|\best\b|re:flex|helmet|goggle|avalanche|\bavy\b|beacon|transceiver|\bprobes?\b|shovel|airbag|"
-             r"splitboard|snowshoe|climbing skins?|\bskins\b|ski straps?|\bwax\b|tuning|\bpoles?\b|stomp pad|leash|ski lock|\bbrakes?\b|channel surfer"),
-    ("gloves", r"glove|mitt(?!ed|ee)"),  # not "Committed"
+    ("snow", r"bindings?\b|\best\b|re:flex|helmet|goggle|avalanche|\bavy\b|\bbeacons?\b|transceiver|\bprobes?\b|shovel|airbag|"
+             r"splitboard|snowshoe|climbing skins?|\bskins\b|ski straps?|\bwax\b|tuning|\bpoles?\b(?! vault)|stomp pad|leash|ski lock|\bbrakes?\b|channel surfer"),
+    ("footwear", r"\b(?:trail|vapor) glove\b"),  # Merrell's
+    ("gloves", r"(?<!fox)glove|mitt(?!ed|ee)|\bglittens?\b"),  # not "Foxglove", a colour, or "Committed"
     ("footwear", r"footwear|shoe|boots?\b(?! (?:pants?|cut|leg)\b)|bootie|sandal|step on\b|\bboa\b|slipper|\bclogs?\b|sneaker|\bslides?\b|"
-                 r"flip[- ]?flops?|\bmoc\b|moccasin|loafer|chukka|\bmules?\b|trainer|\bcleats?\b|\bvectiv\b|\bhoji (?:free|pro|px)\b(?!.*(?:jacket|pant))|"
+                 r"flip[- ]?flops?|\b(?:high|low|mid)[- ]tops?\b|\bmoc\b|moccasin|loafer|chukka|\bmules?\b|trainer|\bcleats?\b|\bvectiv\b|\bhoji (?:free|pro|px)\b(?!.*(?:jacket|pant))|"
                  r"\bmach ?1\b|\bcochise\b|\bhawx\b|\bs/?pro (?:alpha|supra|[hlm]v)\b|\bshift (?:pro|alpha)\b"),
     ("tops", r"short[- ]sleeve|\bss\b|t-shirt|\btee\b"),
-    ("pants", r"pant|\bbib|\bshorts?\b|bottom|\btights?\b|chino|jogger|legging|liner \d|skirt|skort|overalls?\b|baggies|"
-              r"\btrunks?\b|boardshort|boxer|\bbriefs?\b|capri|\bjeans?\b|\blongs\b"),
+    ("pants", r"pant|\bpnts?\b|\bbib|\bshorts?\b|bottom|\btights?\b|chino|jogger|legging|liner \d|skirt|skort|overalls?\b|baggies|"
+              r"\btrunks?\b|boardshort|\bbermudas?\b|boxer|\bbriefs?\b|capri|\bjeans?\b|\blongs\b"),
     ("tops", r"jacket|\bjkt\b|shell|hood|vest|fleece|\btops?\b|shirt|sweater|parka|anorak|insulat|\bdown\b|"
              r"synthetic|softshell|windbreaker|button|midlayer|mid-layer|base ?layer|puffy|puffer|flannel|marsupial|pull[- ]on\b|\bpile\b|\bls\b|coat|\bcrew|polo|long[- ]sleeve|"
              r"henley|zip|turtle ?neck|mock ?neck|dress|jumpsuit|\brompers?\b|onesie|pullover|cardigan|\btanks?\b|\bbras?\b|singlet|bikini|swimsuit|"
@@ -282,14 +283,22 @@ _WEAK_RULES = 1  # the last rule in _KIND_RULES ("climbing", "camping") only cou
 
 # "Trolling Pack Fleece Lined Ankle Deck Boot", "Trail Glove 8 Running Shoes": what a name ends with is what it is. Not a
 # package ("Snowboard + Bindings + Boots").
-_ENDS_IN_SHOE = re.compile(r"^[^+&]*\b(?:boots?|shoes?|sneakers?|sandals?|slippers?|clogs?|booties)\s*"
+_ENDS_IN_SHOE = re.compile(r"^[^+&]*\b(?:boots?|shoes?|sneakers?|sandals?|slippers?|clogs?|booties|chukkas?)\s*"
                            r"(?:[-–—|(,].*|(?:20)?\d\d(?:/\d\d)?\s*(?:-.*)?)?$")
 
 
 # What shoe departments sell besides shoes, and dresses filed under "Skirts & Dresses": here the name tells, not the category.
 _NAME_TELLS = [("tops", r"\b(?:dress|jumpsuit|romper)\b(?! (?:shoe|boot|sandal|sock|pant|short))"),
                ("camp", r"footwear traction|traction (?:device|cleat|aid)|(?:micro|nano)spikes?\b|yaktrax|(?:flex|free)steps?\d?\b|\bcrampons?\b"),
-               ("accessories", r"\bgaiters?\b|\bjibbitz\b|\binsoles?\b|footbed|^laces?\b(?! up)|shoe ?laces|\bsocks\b|\bsock$")]
+               ("accessories", r"\bgaiters?\b|\bjibbitz\b|\binsoles?\b|(?<!soft )footbed|^laces?\b(?! up)|shoe ?laces|\bsocks\b|\bsock$")]
+
+
+# Clothing is what its name ends in, wherever a shop files it: "Llama Patch Pullover Hoodie", "Nano Puff Brick Quilt Jacket - Men's".
+_WHO_AND_LENGTH = r"(?:wo)?men['’]?s?|wmns|kids['’]?|youth|boys['’]?|girls['’]?|unisex|[mw](?:['’]s)?|reg(?:ular)?|short|long|tall"
+_ENDS_IN_CLOTHES = [(kind, re.compile(rf"^[^+&]*\b(?:{words})(?:\s+(?:{_WHO_AND_LENGTH}))*\s*(?:[-–—|(,].*|(?:20)?\d\d(?:/\d\d)?\s*(?:-.*)?)?$")) for kind, words in (
+    ("tops", r"jackets?|jkt|parka|anorak|hoody|hoodie|pullover|sweater|sweatshirt|shirt|t-shirt|tee|coat|cardigan|henley|bra|singlet|(?:crew|tank|zip) top|"
+             r"(?:1/[24]|1[24]|[¼½]|half|quarter|full)[- ]?zip"),
+    ("pants", r"pants?|pnts?|bibs?|joggers?|tights|leggings|shorts|capris|waders"))]
 
 
 def kind_of(title, category):
@@ -298,11 +307,16 @@ def kind_of(title, category):
     title, category = title.lower().strip(), category.lower()
     if _ENDS_IN_SHOE.match(title) and not re.search(r"\bbags?\b|dryer|spray|laces|binding|\bfor\b", title):
         return "footwear"
+    if re.search(r"sleeping ?bag", category):
+        return "camp"
+    for kind, pattern in _ENDS_IN_CLOTHES:
+        if pattern.match(title):
+            return kind
     for kind, pat in _NAME_TELLS:
         if re.search(pat, title):
             return kind
     # Categories like accessories or base layers hold many kinds of item, so the name goes first for those.
-    ambiguous = re.search(r"accessor|base ?layer|underwear|synthetic|down\b|insulated$|race suit", category)
+    ambiguous = re.search(r"accessor|base ?layer|underwear|synthetic|down\b|insulated$|race suit|hard ?goods", category)
     texts = (title, category) if ambiguous else (category, title)
     for rules in (_KIND_RULES[:-_WEAK_RULES], _KIND_RULES[-_WEAK_RULES:]):
         for text in texts:
@@ -573,7 +587,8 @@ _KIDS_RE = re.compile(r"(?<![a-z])(kids?|youth|juniors?|jr|boys?|girls?|toddlers
                       r"baby(?!\s+(?:cashmere|alpaca|merino|camel|yak|mohair))|babies|child|children|childrens|"
                       r"pre-?school(?:ers?)?|grade[ -]?school(?:ers?)?)(?![a-z])")
 # Sneaker shops' "(GS)", "(PS)" and "(TD)": grade school, preschool and toddler pairs, which cost less than adult ones.
-_SHOE_AGE = re.compile(r"\((?:gs|ps|td|gs/ps)\)|\b(?:grade|pre)[ -]?school\b")
+# New Balance's "9060 Lace", "740 Bungee" and "574 New-B" are for children too.
+_SHOE_AGE = re.compile(r"\((?:gs|ps|td|gs/ps)\)|\b(?:grade|pre)[ -]?school\b|^(?:new balance )?\d{3,4} (?:lace|bungee|new-b|hook)\b")
 # "Hoka - W Speedgoat 7", "Beta Jacket - W" and "Ultra 100 V3 W" are women's; an M at the end can also be the size.
 _WOMEN_RE = re.compile(r"(?<![a-z])(wom[ae]n'?s?(wear)?|wmn?s?|ladies|lady's)(?![a-z])|^(?:[\w&'. ]{2,24} - )?w(?:'s)? |(?<![a-z'])w's(?![a-z])|\sw$")
 _MEN_RE = re.compile(r"(?<![a-z])(men'?s?(wear)?)(?![a-z])|^(?:[\w&'. ]{2,24} - )?m(?:'s)? |(?<![a-z'])m's(?![a-z])")
@@ -684,6 +699,7 @@ def clean_title(p):
     title, width = re.sub(r"(?<=[A-Za-z])[`´](?=[A-Za-z])", "'", p["title"]), ""
     title = re.sub(r"\b((?:Wom|M)en's)(?=[A-Z])", r"\1 ", re.sub(r"(?<=[a-z]|\b[MW])'S\b", "'s", title))
     title = re.sub(r"^\s*\[(.+?)\s*\]\s*$", r"\1", title)
+    title = re.sub(r"\s*\((?:(?:multiple|assorted|various)\s+colou?rs?\b|available in\b)[^)]*\)", "", title, flags=re.I)
     if m := _ONE_PAIR.match(title):
         title, width = f"{m.group(1)} - {m.group(2)}", m.group(3)
     title = _END_CODE.sub("", title)
@@ -708,6 +724,39 @@ def clean_title(p):
     return (title, width) if len(title) >= 4 else (p["title"], "")
 
 
+# "Bondi 9 Wide", "Bondi (Wide) 9", "Flash A/C 3.0 Wide Width", "Gel Nimbus 26 Wide 2E", "Ghost 15 2E Width". Not "Highshot X Wide"
+# as extra wide, and not "Wide Calf Boot" or "Z/1 Wide Strap".
+_SHOE_WIDTH = re.compile(r"[\s–-]*[(\[]?(?<![\w.])(?:(?:extra[ -]?|x-?)?(?:wide|narrow)\b(?:[\s/(-]*(?:[246]E|EE|2A|D|B)\b\)?)?"
+                         r"|[246]E\b(?:\s+(?:extra\s+)?wide\b)?|2A(?=\s+width))(?:\s+(?:widths?|sizes?|fit)\b)?[)\]]?"
+                         r"(?![\s-]*(?:calf|leg|shaft|toe|strap|open|band|brim)\b)", re.I)
+
+
+_LENGTH = r"(?:regular|reg|short|long|tall|petite)"
+_THEN = r"(?=\s*(?:$|[|(]|20\d\d|(?:for\s+)?(?:wo)?men\b)|\s+[-–]\s)"  # what can come after a length at the end of a name
+# "Rain Pants - Short", "Cirque Lite Pant-Tall", "Phantom 15 - Long"
+_FIT_AT_END = re.compile(rf"\s*[-–—,]\s*[(\[]?(?:{_LENGTH}|wide|narrow)\b(?:\s+(?:length|inseam|leg|fit)\b)?[)\]]?{_THEN}", re.I)
+# "PreCip Eco Pant Long", "Terravia Alpine Pants Reg Women's", "Freedom Insulated Tall Bibs". Not "Short Tight" or "Baggies Short".
+_LEG_LENGTH = re.compile("(?:" + "|".join(rf"(?<=\b{w})" for w in ("pants", "pant", "bibs", "bib", r"pants 20\d\d", r"pant 20\d\d", r"bibs 20\d\d", r"bib 20\d\d"))
+                         + rf")\s+{_LENGTH}\b(?:\s+(?:inseam|length|leg)\b)?{_THEN}|\b(?:regular|short|tall|petite)\s+(?=(?:(?:bib|snow|ski)\s+)?(?:pants?|bibs?)\b)", re.I)
+# "Lenado Pant 2024 - Women's Short"
+_LENGTH_AFTER_WHO = re.compile(rf"\b(?:pants?|bibs?)\b.*\b(?:wo)?men'?s(\s+{_LENGTH}\b{_THEN})", re.I)
+
+
+def take_fit(title, kind, fit=""):
+    """("Bondi 9", "Wide") from "Bondi 9 Wide", ("Torrentshell Pants", "Short") from "Torrentshell Pants - Short": many shops list
+    the wide shoe or the short leg as a product of its own, and few of them say so in its sizes. Taking it out of the name puts
+    it with every other shop's Bondi 9."""
+    out = title
+    for pattern in (_SHOE_WIDTH,) if kind == "footwear" else (_FIT_AT_END, _LEG_LENGTH) if kind == "pants" else (_FIT_AT_END,):
+        while m := pattern.search(out):
+            fit = fit or re.sub(r"[\s()\[\],–—-]+|\b(?:widths?|sizes?|fit|length|inseam|leg)\b", " ", m.group(0), flags=re.I).strip()
+            out = out[:m.start()] + " " + out[m.end():]
+    if kind == "pants" and (m := _LENGTH_AFTER_WHO.search(out)):
+        out, fit = out[:m.start(1)] + out[m.end(1):], fit or m.group(1).strip()
+    out = re.sub(r"\s{2,}", " ", out).strip(" -–|,")
+    return (out, fit) if re.search(r"[A-Za-z]{2}|\d{2}", out) else (title, fit)
+
+
 # ---------------------------------------------------------------- sizes, colours and other option columns
 
 _LETTER_SIZES = {
@@ -723,11 +772,19 @@ _ONE_SIZE = set("ONESIZE ONESIZEFITSALL ONESIZEFITSMOST ONESIZEFITS OS OSFA OSFM
 _USUAL_FIT = set("REGULAR REG R STANDARD STD NORMAL MEDIUM MED MD M D B DM BM MB US USA AVERAGE NEW WIDTH LENGTH INSEAM".split())
 _FIT = {"TALL": "Tall", "T": "Tall", "LONG": "Long", "LNG": "Long", "SHORT": "Short", "SHRT": "Short", "SHT": "Short",
         "PETITE": "Petite", "WIDE": "Wide", "W": "Wide", "WD": "Wide", "E": "Wide", "NARROW": "Narrow", "N": "Narrow",
-        "XWIDE": "Extra wide", "XW": "Extra wide", "2E": "2E", "EE": "2E", "4E": "4E", "2A": "2A", "AA": "2A"}
+        "XWIDE": "Extra wide", "XW": "Extra wide", "2E": "2E", "EE": "2E", "4E": "4E", "6E": "6E", "2A": "2A", "AA": "2A"}
+_WIDTHS = ("6E", "4E", "2E", "2A", "Extra wide", "Wide", "Narrow")  # the most exact first
 
 
 def _squash(s):
     return re.sub(r"[^A-Z0-9]", "", (s or "").upper())
+
+
+def has_half_sizes(sizes):
+    """Whether something comes in half sizes ("8.5", "M 9.5", "10.5 Wide"), as only shoes do; not 7.5", an inseam."""
+    nums = [float(m.group(1)) for s in sizes if (m := re.fullmatch(
+        r"\s*(?:us|men'?s|women'?s|m|w)?\s*(\d{1,2}(?:\.[05])?)\s*(?:[a-z\d() ]{0,12})", s or "", re.I)) and 1 <= float(m.group(1)) <= 16]
+    return len(nums) * 2 >= len(sizes) and any(n % 1 for n in nums)
 
 
 def fit_word(s):
@@ -867,6 +924,8 @@ def size_label(size, extras=(), legs=False, shoes=False, who="", cm=False):
             base = f"{base}x{inseam.group(1)}"
         else:
             (fits if fit else out).append(fit or x)
+    if len(widths := {f for f in fits if f in _WIDTHS}) > 1:  # "Wide" in the name and "2E" as the size
+        fits = [f for f in fits if f not in _WIDTHS] + [min(widths, key=_WIDTHS.index)]
     if base == "One size" and (out or fits):
         return ", ".join(dict.fromkeys(fits + out))
     return " ".join([base] + list(dict.fromkeys(fits))) + (f" ({', '.join(dict.fromkeys(out))})" if out else "")
@@ -911,6 +970,52 @@ def split_columns(p):
             a, b = b, a  # the size comes first, or there's only a size
         v[f"option{at}"], v[f"option{len(options) + 1}"] = a, b
     p["options"] = [*options[:at - 1], {"name": "Color"}, *options[at:], {"name": "Size"}]
+
+
+def spell_out_who(title, maker="", kind=""):
+    """A name with the short forms of "Men's" and "Women's" written out where they're clear: "Dynafit W DNA Race Pant", Lowa's
+    "Renegade Evo GTX Mid WS", "Jasper-W | Silver", "Mach1 LV 95 W (26/27)"."""
+    if maker and re.match(rf"{re.escape(maker)}\s+[WM]\s+\w\w", title, re.I):
+        title = title[len(maker):].strip()
+    if kind == "footwear":
+        title = re.sub(r"\bWS\b(?=\s*(?:$|\|))|-W(?=\s+\||$)", " Women's", title)
+        title = re.sub(r"-M(?=\s+\||$)", " Men's", title)
+    if kind in ("footwear", "packs", "snow"):  # "S/Pro Supra BOA 95 W GW", but not "12 W/Leash"
+        title = re.sub(r"(?<=\d)\s+W(?=\s*(?:$|[|(]|-\s)|\s+(?:GW|DYN|GTX|BOA)\b)", " Women's", title, flags=re.I)
+    return title
+
+
+def shoe_numbers(sizes):
+    """The US sizes among a shoe's stock labels, as numbers: "9.5", "10 / D". European and ski boot sizes don't count."""
+    found = {float(m.group(1)) for s in sizes if (m := re.match(r"\s*(\d{1,2}(?:\.5)?)(?![\d.])", s or ""))}
+    return sorted(found) if found and max(found) <= 18 else []
+
+
+def who_wears(sizes, title="", maker=""):
+    """Who a shoe is for by its sizes, when the shop doesn't say: "baby" for 4 to 10 without halves below 5, "women" for 5 or 6 to
+    11, "men" for 7 to 13, "" when that's not clear. New Balance's and Blundstone's come in one run of sizes for both."""
+    n = shoe_numbers(sizes)
+    if len(n) >= 6 and n[0] == 4 and n[-1] == 10 and 4.5 not in n:
+        return "baby"
+    if len(n) < 6 or re.search(r"\bunisex\b|all[- ]gender|\bspikes?\b|\bcleats?\b|nordic|prolink|\b(?:skate|classic|combi)\b", title, re.I) \
+            or re.search(r"new balance|blundstone|birkenstock|\bcrocs\b|converse|\bvans\b|oofos", maker, re.I):
+        return ""
+    return "women" if n[0] <= 6 and 9 <= n[-1] <= 11 else "men" if n[0] >= 7 and n[-1] >= 12.5 else ""
+
+
+_A_TOP = re.compile(r"\b(?:jackets?|jkt|parka|anorak|hood(?:y|ie)|pullover|sweater|sweatshirt|shirt|tee|coat|vest|cardigan|fleece|onesie|suit|crew|(?:half|quarter|full|\d/\d)[- ]?zip)\b", re.I)
+
+
+def has_leg_lengths(p):
+    """Whether a product comes in short, regular and long and its name doesn't say it's a top: then it's pants. Some shops call the
+    jacket and the pants of a ski suit the same ("Freedom Insulated")."""
+    if _A_TOP.search(p["title"]):
+        return False
+    for k in range(1, len((p.get("options") or [])[:3]) + 1):
+        said = {(v.get(f"option{k}") or "").strip().lower() for v in p.get("variants") or []}
+        if len(said) >= 2 and said <= {"sht", "shrt", "short", "reg", "regular", "lng", "long"}:
+            return True
+    return False
 
 
 def option_columns(p):

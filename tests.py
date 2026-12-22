@@ -32,6 +32,13 @@ class Case(unittest.TestCase):
 
 class Types(Case):
     def test_kind(self):
+        # Shops with a category that doesn't fit, and colours called chalk.
+        self.all(gear.kind_of, [
+            ("Womens R1 Ultralight 12 Zip", "Shoes", "tops"), ("Women's Luxe Strappy Bra - Wildcat Cocoa", "Running Shoes", "tops"),
+            ("W HIGHSHOT STEP ON | 27O-GRAY C", "SKI HARDGOODS", "footwear"), ("S/PRO SUPRA BOA 85 W | BLACK", "SKI HARDGOODS", "footwear"),
+            ("CARTEL X EST BINDINGS | BLACK", "SKI HARDGOODS", "snow"), ("BLACK PEARL 88 | 159", "SKI HARDGOODS", "snow"),
+            ("REFUGE PNT | 21987-CHIN", "INSULATED OUTERWEAR", "pants"), ("Men's Swiftcurrent Waders", "Fishing", "pants"), ("Swiftcurrent Wading Boots", "Fishing", "footwear"),
+            ("Women's 603 Pink Salt/Pink Chalk", "", "other"), ("Women's OOmy Zen Chalk/Black", "", "other"), ("Eco Gold Liquid Chalk", "", "camp"), ("Mojo Zip Chalk Bag", "", "camp")])
         self.all(gear.kind_of, [
             ("Committed Tee", "", "tops"), ("Watertight Jacket", "", "tops"), ("Nano Puff Hoody", "Baselayers", "tops"),
             ("Merino 250 Crew", "Base Layers", "tops"), ("Organic Cotton Crewneck", "", "tops"), ("Losdos Romper - Women's", "", "tops"),
@@ -54,8 +61,13 @@ class Types(Case):
             ("Lace", "Footwear", "accessories"), ("Crocs Jibbitz 5 Pack", "Clogs", "accessories"), ("FreeSteps6", "Footwear", "camp"), ("Vapor Lace", "Climbing Shoes", "footwear"), ("Nanospikes Footwear Traction", "Footwear", "camp"),
             # names that need a rule of their own
             ("McMurdo Bomber Men's", "Apparel", "tops"), ("Kids' Cotton Summer Set - Graphic", "Sets", "tops"), ("Revival Pom", "", "accessories"),
-            ("Black Hole Cube 3L", "Packing Accessories", "packs"), ("Hoji Free 130", "Snowsports", "footwear"), ("TLT Speed Brake", "", "snow"), ("Mach1 MV 115 W", "", "footwear"), ("S/Pro Supra BOA 105", "", "footwear"),
-            ("18 mm Nylon Runner", "", "camp"), ("Camalot C4 Set", "", "camp")])
+            ("Black Hole Cube 3L", "Packing Accessories", "packs"), ("Hoji Free 130", "Snowsports", "footwear"), ("Pole Vault Elite", "", "other"), ("Olympus Mons Cube S", "", "other"), ("TLT Speed Brake", "", "snow"), ("Mach1 MV 115 W", "", "footwear"), ("S/Pro Supra BOA 105", "", "footwear"),
+            ("18 mm Nylon Runner", "", "camp"), ("Camalot C4 Set", "", "camp"), ("Climbing Stopper 3", "", "camp"),
+            # clothing is what its name ends in
+            ("Llama Patch Pullover Hoodie - Men's", "", "tops"), ("Nano Puff Brick Quilt Jacket", "", "tops"), ("Pillowline GORE-TEX 2L Jacket 2026", "", "tops"),
+            ("Cap Mid Weight Crew Top - Men's", "", "tops"), ("Houdini Rock Jacket", "Climbing Pants", "tops"), ("Stoney HS Pants", "Ski Jackets", "pants"), ("Daily Polo Shirt-Twin Rope", "", "tops"),
+            ("Daybeacon 3L Pertex Bibs", "", "pants"), ("Trucker Jacket + Hat", "", "accessories"),
+            ("Vapor Glove 6 Leather", "", "footwear"), ("Baby Tent Mule", "", "footwear"), ("Arizona Soft Footbed Taupe Suede", "Sandals", "footwear"), ("Dynama Tee - Foxglove", "", "tops")])
 
     def test_not_gear(self):
         self.all(gear.not_gear, [
@@ -153,7 +165,7 @@ class Names(Case):
         for title, want in [
             ("Spike-S29074-85", "Spike"), ("XC Seven v2-MXCS7NY2", "XC Seven v2"), ("Structure 25 - HV5161-600", "Structure 25"),
             ("Ariel GTS 24 - 120414 1B 080", "Ariel GTS 24"), ("860v11 - YP860E11", "860v11"), ("W`S Nano Puff", "W's Nano Puff"),
-            ("Rock`N`Wool", "Rock'N'Wool"), ("[Clifton 10]", "Clifton 10"), ("ATC-Guide Belay Device",) * 2, ("Air-Cooled MXC-2027",) * 2,
+            ("Rock`N`Wool", "Rock'N'Wool"), ("Limelight BOA Boots 2027 (Multiple Color Options)", "Limelight BOA Boots 2027"), ("[Clifton 10]", "Clifton 10"), ("ATC-Guide Belay Device",) * 2, ("Air-Cooled MXC-2027",) * 2,
             ("X-ULTRA-GTX",) * 2, ("Hawx Ultra XTD 130 - 24/25",) * 2, ("Smith Squad XL",) * 2, ("Base Camp Duffel - Medium",) * 2]:
             with self.subTest(title):
                 self.assertEqual(clean(title)[0], want)
@@ -163,11 +175,41 @@ class Names(Case):
         self.assertEqual(clean("Clifton 10", ("Size",), option1="10")[0], "Clifton 10")
         self.assertEqual(clean("Cashmere Crewneck Sweater in Ash Rose", ("Color",), option1="Ash Rose")[0], "Cashmere Crewneck Sweater")
 
+    def test_fit_in_name(self):
+        for kind, title, *want in [
+            ("footwear", "Women's Bondi 9 Wide", "Women's Bondi 9", "Wide"), ("footwear", "Men's Bondi (Wide) 9", "Men's Bondi 9", "Wide"),
+            ("footwear", "Preschool Flash A/C 3.0 Wide Width", "Preschool Flash A/C 3.0", "Wide"), ("footwear", "Bondi 9 Extra Wide", "Bondi 9", "Extra Wide"),
+            ("footwear", "GEL NIMBUS 26 WIDE 2E RUNNING SHOES", "GEL NIMBUS 26 RUNNING SHOES", "WIDE 2E"), ("footwear", "Clifton 10 2E Wide Men", "Clifton 10 Men", "2E Wide"),
+            ("footwear", "Ghost 18 - Black/White Extra Wide (2E)", "Ghost 18 - Black/White", "Extra Wide 2E"), ("footwear", "Go Walk Flex (WIDE)", "Go Walk Flex", "WIDE"),
+            ("footwear", "Bushido III Men's - Wide Sizes", "Bushido III Men's", "Wide"), ("footwear", "Mint Boa Wide 2027 - Women's Wide", "Mint Boa 2027 - Women's", "Wide"),
+            ("footwear", "Highshot X Wide Step On Boots", "Highshot X Step On Boots", "Wide"), ("footwear", "990v6 Sneakers (2E width) — Grey", "990v6 Sneakers — Grey", "2E"),
+            ("footwear", "Ghost 17 Narrow", "Ghost 17", "Narrow"),
+            ("pants", "Men's Torrentshell 3L Rain Pants - Short", "Men's Torrentshell 3L Rain Pants", "Short"), ("pants", "Cirque Lite Pant-Tall", "Cirque Lite Pant", "Tall"),
+            ("pants", "Terravia Alpine Pants Reg Women's", "Terravia Alpine Pants Women's", "Reg"), ("pants", "Ferrosi Pants - Tall Inseam", "Ferrosi Pants", "Tall"),
+            ("pants", "Lenado Insulated Pant Short 2025", "Lenado Insulated Pant 2025", "Short"), ("pants", "Freedom Insulated Tall Bibs - Women's", "Freedom Insulated Bibs - Women's", "Tall"),
+            ("pants", "Avalon Bib Short 2023 - Women's Short Bib", "Avalon Bib 2023 - Women's Bib", "Short"), ("pants", "Lenado Pant 2024 - Women's Short", "Lenado Pant 2024 - Women's", "Short"),
+            ("pants", "Ballast Pant 2025 Tall - Men's", "Ballast Pant 2025 - Men's", "Tall"), ("pants", "Men's Arch Rock Pant Short Inseam", "Men's Arch Rock Pant", "Short"),
+            ("pants", "Gloria Stretch Pants 2024 - Women's Short Snow Pants", "Gloria Stretch Pants 2024 - Women's Snow Pants", "Short"), ("camp", "Phantom 15 Sleeping Bag - Long", "Phantom 15 Sleeping Bag", "Long")]:
+            with self.subTest(title):
+                self.assertEqual(gear.take_fit(title, kind), tuple(want))
+        for kind, title in [("footwear", '15" Wide Calf Legacy Boot'), ("footwear", "Mega Z/1 Wide Strap Sandal"), ("footwear", "Z/1 Wide-Strap"), ("footwear", "Clifton 10"),
+                            ("pants", "Audrey Wide Leg"), ("pants", 'Method 8" Short Tight'), ("pants", "Women's Nike Team Stock Tight Short"), ("pants", "Men's Baggies Short"),
+                            ("tops", "Wander Shirt - Long Sleeve"), ("tops", "Fjord Flannel Long Sleeve"), ("tops", "Patagonia - Short-sleeved Self Guided Shirt"),
+                            ("pants", "Patagonia - Wide-Leg Cord Pants"), ("pants", "Baggies - Men's Short")]:
+            with self.subTest(title):
+                self.assertEqual(gear.take_fit(title, kind), (title, ""))
+        for width, want in [("Wide", "9 Wide"), ("2E Wide", "9 2E"), ("Extra Wide 2E", "9 2E"), ("Extra Wide", "9 Extra wide")]:
+            with self.subTest(width):
+                self.assertEqual(gear.size_label("9", (width,), shoes=True), want)
+        self.assertEqual(gear.size_label("9", ("Wide", "2E"), shoes=True), "9 2E")
+        self.assertEqual(gear.size_label("9 Wide", ("Wide",), shoes=True), "9 Wide")
+        self.assertEqual(gear.size_label("9", ("Wide", "Regular"), shoes=True), "9 Wide")
+
     def test_colour_in_name(self):
         for name, want in [
             ("P-6 Logo Trucker Hat-Light Pink", "P-6 Logo Trucker Hat"), ("Cashmere Crew in Pine Green", "Cashmere Crew"),
             ("9060R Shoes (Black/White)", "9060R Shoes"), ("MagMax Shoe - PUMA Black-PUMA White-Cool Dark Gray", "MagMax Shoe"),
-            ("'Ohana Sandal/ Petal Pink", "'Ohana Sandal"),
+            ("'Ohana Sandal/ Petal Pink", "'Ohana Sandal"), ("Bondi 9 Black", "Bondi 9"), ("Cloudrunner 3 WP Dark Grey", "Cloudrunner 3 WP"),
             # not a colour at the end
             ("ATC-Guide Belay Device Black",) * 2, ("1/2 Zip Fleece",) * 2, ("Z/Cloud 2 Sandal",) * 2, ("Trail Jacket w/ Hood",) * 2,
             ("Topo Trucker Hat - Original Logo",) * 2, ("Women's Jacket - Medium/Tall",) * 2, ("Classic Hoodie - Semi-Fitted",) * 2,
@@ -286,6 +328,22 @@ class Reading(Case):
     def test_shoe_the_name_doesnt_explain(self):
         shoe = product("Cielo X1 2.0", "HOKA", [("M12", 150, 275), ("M12.5", 150, 275)])
         self.assertEqual([i["sizes"] for i in self.take(shoe)], [["M 12", "M 12.5"]])
+        for title, sizes, want in [("Beast GTS 26 Peacoat/Indigo", ("9.5", "10"), "footwear"), ("KM2 Jogger", ("7", "8.5"), "footwear"), ("Moab Fleece Jacket", ("8", "10"), "tops"),
+                                   ("Strider Shorts", ('5"', '7.5"'), "pants")]:
+            with self.subTest(title):
+                self.assertEqual([i["row"]["kind"] for i in self.take(product(title, "Merrell", [(s, 50, 100) for s in sizes]))][:1], [want])
+
+    def test_fit_goes_to_the_sizes(self):
+        wide = product("Bondi 9 Wide", "HOKA", [("10.5", 119, 175)])
+        self.assertEqual([(i["name"], i["sizes"]) for i in self.take(wide)], [("Bondi 9", ["10.5 Wide"])])
+        short = product("Men's Torrentshell 3L Rain Pants - Short", "Patagonia", [("M", 69, 139)])
+        self.assertEqual([(i["name"], i["sizes"]) for i in self.take(short)], [("Men's Torrentshell 3L Rain Pants", ["M Short"])])
+
+    def test_made_up_originals(self):
+        made_up = product(variants=[("M", 100, 130)], tags=["NYCMode", "Shoes"])
+        self.assertEqual(self.take(made_up, made_up_was="NYCMode"), [])
+        self.assertEqual(len(self.take(product(variants=[("M", 100, 130)]), made_up_was="NYCMode")), 1)
+        self.assertEqual(len(self.take(product(variants=[("M", 100, 130)], tags=[]))), 1)
 
     def test_free_shipping(self):
         for text, want in [
@@ -349,11 +407,146 @@ class Comparing(Case):
             with self.subTest(a):
                 self.assertEqual(together(row("A", a, 100), row("B", b, 130)), [["A"], ["B"]])
 
+    def test_words_some_shops_leave_out(self):
+        for brand, kind, titles in [
+            ("Smith", "goggles", ("Smith Preview Goggles", "Preview", "PREVIEW | BLK-GOLD")), ("Smith", "helmets", ("Smith Descend MIPS Helmet", "Descend MIPS")),
+            ("Smith", "accessories", ("Smith Barra Sunglasses", "Barra", "Smith Optics Barra ChromaPop Sunglasses")),
+            ("Patagonia", "tops", ("Down Sweater Jacket", "Down Sweater")), ("Patagonia", "tops", ("Daily Polo Shirt", "Daily Polo")),
+            ("Black Diamond", "tops", ("Recon Stretch Shell Jacket", "Black Diamond Equipment Recon Stretch Shell")),
+            ("Burton", "pants", ("Reserve GORE-TEX 2L Bib Pants", "Reserve Gore Tex 2L Bibs")), ("The North Face", "tops", ("Summit Series Breithorn Hoodie", "Summit Breithorn Hoodie")),
+            ("ASICS", "footwear", ("Gel-Nimbus 28", "Nimbus 28", "GEL-NIMBUS 28 | BLACK")), ("New Balance", "footwear", ("FuelCell Rebel v5", "Rebel v5 Running Shoes")),
+            ("Altra", "footwear", ("Lone Peak 9 Trail Running Shoe", "Altra Lone Peak 9 Men's Trail-running Shoes", "Lone Peak 9")),
+            ("La Sportiva", "footwear", ("Tarantula Climbing Shoe", "Tarantula")), ("Salomon", "snow", ("QST 100 Skis", "QST 100 Alpine Ski", "QST 100 Black")),
+            ("Patagonia", "tops", ("R1 Air Zip Neck Fleece Pullover", "R1 Air Zip-Neck")), ("KEEN", "footwear", ("Targhee II Mid Waterproof Hiking Boots", "Targhee II Waterproof Mid")),
+            ("Oboz", "footwear", ("Bridger Mid B-DRY Waterproof Boots", "Bridger Mid B-Dry")), ("Smith", "helmets", ("Vantage 2 MIPS Helmet", "Vantage 2 MIPS Snowsport Helmet")),
+            ("KEEN", "footwear", ("Hyperport H2 Sandal", "Hyperport H2", "Hyperport H2 Shoe")), ("Patagonia", "pants", ('Barely Baggies Shorts - 2½"', 'Barely Baggies Shorts - 2 1/2"', "Barely Baggies 2.5 in. Shorts")),
+            ("Salomon", "footwear", ("S/Pro Supra S BOA 100 Ski Boots", "S/PRO Supra S BOA 100")), ("Patagonia", "accessories", ("P-6 Logo Trucker Hat", "P-6 Logo Trucker Cap")),
+            ("The North Face", "tops", ("Crest 1/4 Zip Jacket", "Crest 1/4 Zip Pullover", "Crest Quarter Zip")), ("Chaco", "footwear", ("Lowdown Slide Sandal", "Lowdown Slide")),
+            ("Salomon", "footwear", ("Shift Pro 120 AT", "Shift Pro 120 Alpine Touring Ski Boots", "Shift Pro 120 Boot")), ("Burton", "tops", ("BRTN Short Sleeve T-Shirt", "BRTN SS Shirt")),
+            ("Patagonia", "pants", ("Barely Baggies Shorts - 2 1/2", 'Barely Baggies 2.5" Shorts')), ("Salomon", "footwear", ("Junior's S/Max 65 Ski Boots", "Junior S Max 65"))]:
+            with self.subTest(titles[0]):
+                self.assertEqual(together(*(row(f"{n}", t, 150, brand=brand, kind=kind) for n, t in enumerate(titles))), [[f"{n}" for n in range(len(titles))]])
+
+    def test_words_that_make_another_product(self):
+        for brand, kind, *titles in [
+            ("Altra", "footwear", "Lone Peak 9", "Lone Peak 9+"), ("Brooks", "footwear", "Glycerin Max", "Glycerin Max 3"), ("La Sportiva", "footwear", "TX2 Evo", "TX2 Evo Leather"),
+            ("Patagonia", "tops", "Nomader Jacket", "Nomader Hooded Jacket"), ("Burton", "pants", "Reserve 2L Pants", "Reserve 2L Bib Pants"),
+            ("The North Face", "tops", "Freedom Jacket", "Freedom Shirt"), ("Smith", "goggles", "4D Mag Goggles", "4D Mag XL Goggles"), ("OS1st", "accessories", "WP4 Crew Sock", "WP4™+ Crew Sock"),
+            ("Chaco", "footwear", "Chillos Sneaker", "Chillos Slide Sandal"), ("Burton", "snow", "Lexa X Bindings", "Lexa X Step On Bindings"), ("The North Face", "pants", "Freedom Stretch Pants", "Freedom Insulated Pants"),
+            ("HOKA", "footwear", "Chillos Clog", "Chillos Sneaker"), ("KEEN", "footwear", "Targhee IV Low Shoe", "Targhee IV Boot"),
+            ("Nike", "tops", "Primary Long Sleeve", "Primary T-Shirt"), ("Black Diamond", "camp", "Hotforge Bent Gate", "Hotforge Straight Gate"),
+            ("Merrell", "footwear", "Jungle Moc AT", "Jungle Moc"), ("Nike", "footwear", "ZoomX Dragonfly XC", "ZoomX Dragonfly"), ("Salomon", "footwear", "S/Pro Supra S BOA 100", "S/Pro Supra BOA 100"),
+            ("Patagonia", "packs", "Black Hole Duffel - Wld/Wterln Sleet/Grn 55l", "Black Hole Duffel - Unity Fitz/Ink Black 40l"),
+            ("Burton", "snow", "Smalls Snowboard + Smalls Snowboard Bindings", "Smalls Snowboard Bindings"),
+            ("Salomon", "snow", "S/Lab Skate Ski with Shift Race Binding", "S/LAB Skate Ski")]:
+            with self.subTest(titles[1]):  # even at the same price
+                self.assertEqual(together(*(row(f"{n}", t, 150, brand=brand, kind=kind) for n, t in enumerate(titles))), [["0"], ["1"]])
+        # Another price, or a shop that sells both: two products.
+        self.assertEqual(together(row("A", "Barra Sunglasses", 217, brand="Smith"), row("B", "Barra", 150, brand="Smith")), [["A"], ["B"]])
+        self.assertEqual(together(row("A", "Firefall Insulated Jacket", 320), row("A", "Firefall Jacket", 320)), [["A"], ["A"]])
+        self.assertEqual(together(row("A", "Fleece 5-Panel Hat", 40, brand="Cotopaxi"), row("A", "5-Panel Hat", 40, brand="Cotopaxi")), [["A"], ["A"]])
+        # A shop's leftovers at another version's price don't make two versions one, unless only the kind of thing is missing.
+        for kind, one, other, apart in [("footwear", "Newport Slide", "Newport", True), ("helmets", "Vantage 2 MIPS Helmet", "Vantage 2 Helmet", True), ("tops", "Retro Pile Coat", "Retro Pile Jacket", True),
+                                        ("pants", 'Chaser 5" Short Tight', 'Chaser 5" Short', True), ("footwear", "Tivoli V WP Boots", "Tivoli V WP", False)]:
+            with self.subTest(one):
+                rows = [row(s, t, p, kind=kind, brand="Smith") for s, t, p in (("A", one, 295), ("B", one, 295), ("C", one, 265), ("D", other, 265), ("E", other, 265))]
+                self.assertEqual(together(*rows), [["A", "B", "C"], ["D", "E"]] if apart else [["A", "B", "C", "D", "E"]])
+        # What it's for says nothing new, even at a shop that uses both names.
+        self.assertEqual(together(row("A", "Quandary Hiking Pants", 99), row("A", "Quandary Pants", 99), row("B", "Quandary Pants", 99)), [["A", "A", "B"]])
+        # Not everyone says who it's for, or what it is.
+        self.assertEqual(together(row("A", "S/Pro Supra S BOA 100 GW Ski Boots", 580, gender="unisex", brand="Salomon"), row("B", "Men's S/Pro Supra S BOA 100", 580, brand="Salomon", kind="footwear")), [["A", "B"]])
+        self.assertEqual(together(row("A", "Lineup Sunglasses", 217, gender="unisex", brand="Smith", fit="any"), row("B", "Lineup", 217, gender="women", brand="Smith", kind="other")), [["A", "B"]])
+        # "Trail" is a shoe of its own when that's how shops name it.
+        shoes = [row(s, t, 160, brand="On", kind="footwear") for s, t in (("A", "Cloudsurfer Trail"), ("B", "Cloudsurfer Trail - Men's"), ("C", "Cloudsurfer Trail Running Shoes"), ("D", "Cloudsurfer"))]
+        self.assertEqual(together(*shoes), [["A", "B", "C"], ["D"]])
+        # A boot and a pole of the same name. What a shop doesn't say the type of is the pole if it costs as much.
+        thing = lambda shop, price, kind, fit="body": row(shop, "Escape Outpath", price, gender="unisex", brand="Salomon", kind=kind, fit=fit)
+        self.assertEqual(together(thing("A", 230, "footwear"), thing("B", 80, "snow", "version")), [["A"], ["B"]])
+        self.assertEqual(together(thing("B", 80, "snow", "version"), thing("C", 80, "other")), [["B", "C"]])
+        self.assertEqual(together(thing("B", 80, "snow", "version"), thing("C", 230, "other")), [["B"], ["C"]])
+        # Could be either one, so it's neither.
+        self.assertEqual(together(row("A", 'Flex Woven Short 3"', 50), row("B", 'Flex Woven Short 5"', 50), row("C", "Flex Woven Shorts", 50)), [["A"], ["B"], ["C"]])
+        self.assertEqual(together(row("A", 'Flex Woven Short 3"', 50), row("C", "Flex Woven Shorts", 50)), [["A", "C"]])
+
     def test_mens_and_womens_stay_apart(self):
         men, women = row("A", "Men's Nano Puff Jacket", 239, skus=["84213-BLK-M"]), row("B", "Women's Nano Puff Jacket", 239, gender="women", skus=["84218-BLK-M"])
         # Two shops that don't say who it's for: the maker's number tells.
         one, two = (row(s, "Nano Puff Jacket", 239, gender="unisex", skus=[n]) for s, n in (("C", "84213-FGE-L"), ("D", "84218-FGE-L")))
         self.assertEqual(together(men, women, one, two), [["A", "C"], ["B", "D"]])
+
+    def test_who_its_for(self):
+        harness = lambda shop, title: row(shop, title, 75, gender="unisex", brand="Black Diamond", fit="any", kind="camp")
+        self.assertEqual(together(harness("A", "Men's Momentum Harness"), harness("B", "Women's Momentum Harness"), harness("C", "Momentum Harness"), harness("D", "Momentum Harness Womens")),
+                         [["A", "C"], ["B", "D"]])
+        # The one without a word about it is the men's when its shop has a women's one too.
+        shoe = lambda shop, title, gender: row(shop, title, 185, gender=gender, brand="La Sportiva", kind="footwear")
+        self.assertEqual(together(shoe("A", "Mutant Women's", "women"), shoe("B", "Mutant - Women's", "women"), shoe("A", "Mutant", "unisex")), [["A"], ["A", "B"]])
+        self.assertEqual(together(shoe("A", "Mutant Women's", "women"), shoe("A", "Mutant", "unisex"), shoe("C", "Mutant", "unisex"), shoe("D", "Men's Mutant", "men")), [["A"], ["A", "D"], ["C"]])
+        rows = [shoe("A", "Mutant Women's", "women"), shoe("A", "Mutant", "unisex"), shoe("C", "Mutant", "unisex")]
+        self.assertEqual((together(*rows), rows[1]["gender"], rows[2]["gender"]), ([["A"], ["A", "C"]], "men", "men"))
+        self.assertEqual(together(shoe("A", "Mutant Women's", "women"), shoe("C", "Mutant", "unisex")), [["A", "C"]])
+        # Flylow's own shop has its Foxy Bib under women's, without saying so in the name: there's no men's one.
+        bib = lambda shop, title, gender: row(shop, title, 480, gender=gender, brand="Flylow", kind="pants")
+        rows = [bib("Flylow", "Foxy Bib", "women"), bib("CKS", "Flylow Women's Foxy Bib", "women"), bib("CKS", "Flylow Foxy Bib", "unisex")]
+        self.assertEqual((together(*rows), rows[2]["gender"]), ([["CKS", "CKS", "Flylow"]], "women"))
+        # It's one pair of sunglasses, whatever a shop calls it.
+        shades = lambda shop, title: row(shop, title, 217, gender="unisex", brand="Smith", fit="any", kind="accessories")
+        self.assertEqual(together(shades("A", "Cheetah Sunglasses"), shades("B", "Cheetah Sunglasses - Women's"), shades("C", "Men's Optics Cheetah Polarized Sunglasses")), [["A", "B", "C"]])
+        self.assertEqual(together(shoe("A", "Joan of Arctic Women's", "women"), shoe("B", "Women's Joan of Arctic", "women"), shoe("C", "Joan of Arctic Boot", "unisex")), [["A", "B", "C"]])
+        helmet = lambda shop, title, gender: row(shop, title, 105, gender=gender, brand="Smith", fit="any", kind="other" if gender == "kids" else "helmets")
+        self.assertEqual(together(helmet("A", "Rodeo MIPS Helmet", "unisex"), helmet("B", "Rodeo Jr. MIPS", "kids")), [["A"], ["B"]])
+        # Gear a shop doesn't call women's is, when it costs the same and no shop has two of that name.
+        helmet = lambda shop, title, price=159.99: row(shop, title, price, gender="unisex", brand="Pret", fit="any", kind="helmets")
+        self.assertEqual(together(helmet("A", "Women's Lyric"), helmet("B", "Lyric Helmet"), helmet("C", "Lyric Helmet", 120)), [["A", "B", "C"]])
+        self.assertEqual(together(helmet("A", "Women's Vantage"), helmet("B", "Vantage Helmet"), helmet("A", "Vantage")), [["A"], ["A", "B"]])
+        for vendor, title, kind, want in [("Lowa", "RENEGADE EVO GTX MID WS | SAGE", "footwear", "women"), ("Dynafit", "Dynafit W DNA Race Pant", "pants", "women"), ("Keen", "TARGHEE IV MID WP-M | TRIPLE BLACK", "footwear", "men"),
+                                          ("Salomon", "S/Pro Supra BOA 95 W GW Alpine Ski Boots 2025", "footwear", "women"), ("Tecnica", "TECNICA MACH1 LV 95 W (26/27)", "footwear", "women"), ("Salomon", "MTN Summit 12 W/Leash", "snow", "unisex")]:
+            with self.subTest(title):
+                self.assertEqual(shops.product_gender({}, {"title": title, "vendor": vendor, "variants": [], "options": []}, kind), want)
+
+    def test_who_wears(self):
+        half = lambda a, b: [f"{n / 2:g}" for n in range(a * 2, b * 2 + 1)]
+        for sizes, title, maker, want in [(half(5, 11), "Ghost 18", "Brooks", "women"), (half(7, 13), "Ghost 18", "Brooks", "men"), (half(5, 13), "Ghost 18", "Brooks", ""),
+                                          (["4", "5", "5.5", "6", "7", "8", "9", "10"], "574", "New Balance", "baby"), (half(5, 11), "9060", "New Balance", ""),
+                                          (half(5, 11), "Unisex Rocket X 3", "HOKA", ""), (["6", "7", "8", "9", "10", "11"], "Sandal", "Teva", "women"), (["7", "8", "9", "10", "11", "12", "13"], "Sandal", "Teva", "men"), (["38", "39", "40", "41", "42", "43", "44", "45"], "Miura", "La Sportiva", ""), (["8", "9"], "Ghost 18", "Brooks", "")]:
+            with self.subTest(title, sizes=sizes):
+                self.assertEqual(gear.who_wears(sizes, title, maker), want)
+
+    def test_pants_named_like_the_jacket(self):
+        scan = shops.Scan({"brand_tiers": {"S": ["The North Face"]}}, {})
+        def take(shop, title, price, sizes, ptype="INSULATED OUTERWEAR"):
+            names = ["Size 1", "Size 2"][:len(sizes[0])]
+            shops.take_product(scan, {"store": shop, "base_url": "https://x.example"}, {
+                "id": f"{shop}{title}{price}", "title": title, "vendor": "The North Face", "product_type": ptype, "tags": [], "options": [{"name": n} for n in names],
+                "variants": [{**{f"option{k + 1}": v for k, v in enumerate(s)}, "price": str(price), "available": True} for s in sizes]})
+        long, plain = [("M", "SHT"), ("M", "REG"), ("M", "LNG")], [("M",), ("L",)]
+        take("A", "MEN'S FREEDOM INSULATED | BLACK", 240, long); take("A", "MEN'S FREEDOM INSULATED | BLACK", 320, plain)
+        take("B", "Men's Freedom Insulated Jacket", 320, plain); take("C", "Men's Freedom Insulated Jacket", 320, plain); take("D", "Men's Freedom Insulated Pants", 240, plain)
+        self.assertEqual([r["kind"] for r in scan.rows], ["pants", "tops", "tops", "tops", "pants"])
+        self.assertEqual(sorted(sorted((r["shop"], r["regular"]) for r in g) for g in compare.group_rows(scan.rows).values()),
+                         [[("A", 240), ("D", 240)], [("A", 320), ("B", 320), ("C", 320)]])
+        # Without lengths only the price tells: one shop with one name and colour at two prices has two products.
+        kids = [row(s, "Girls' Freedom Insulated | BLACK", p, gender="kids", brand="The North Face", kind="tops") for s, p in (("A", 135), ("A", 180), ("B", 180), ("C", 180), ("D", 180))]
+        self.assertIsNone(compare.unmarked_sale(kids[0], kids, OWN))
+
+    def test_what_links_dont_join(self):
+        # A women's pack and everybody's: a shop that says neither sells the second one.
+        pack = lambda shop, gender, kind: row(shop, "Borealis", 109, gender=gender, brand="The North Face", kind=kind, fit="body" if kind == "other" else "version")
+        self.assertEqual(together(pack("A", "unisex", "packs"), pack("B", "women", "packs"), pack("C", "unisex", "other")), [["A", "C"], ["B"]])
+        # Two sizes with a wrong number, or one that a shop uses for both.
+        duffel = lambda shop, title, *numbers: row(shop, title, 169, skus=[f"{n}-BLK-ALL" for n in numbers], fit="any", kind="packs")
+        self.assertEqual(together(duffel("A", "Black Hole Duffel 40L", 49339), duffel("B", "Black Hole Duffel 55L", 49343), duffel("C", "Black Hole Duffel", 49339), duffel("D", "Black Hole Duffel", 49343)),
+                         [["A", "C", "D"], ["B"]])
+        # Sold under another product's name: the number and the price tell which one it is.
+        light, plain = (lambda s, t, p=95: row(s, t, p, skus=["42410-BLK-M"])), (lambda s, p=129: row(s, "Fjord Flannel Shirt", p, skus=["42402-BLK-M"]))
+        self.assertEqual(together(light("A", "Lightweight Fjord Flannel Shirt"), light("B", "Lightweight Fjord Flannel Shirt"), light("C", "Fjord Flannel Shirt"), plain("D"), plain("E")),
+                         [["A", "B", "C"], ["D", "E"]])
+        # A new number and price with a slightly longer name at one shop: still the same hat.
+        hat = lambda s, t, p, n: row(s, t, p, skus=[f"{n}-BLK-ALL"], fit="any", kind="accessories")
+        self.assertEqual(together(hat("A", "Furry Friends Fleece Hat", 35, 60560), hat("B", "Furry Friends Hat", 35, 60560), hat("C", "Furry Friends Hat", 39, 60561), hat("D", "Furry Friends Hat", 39, 60561)),
+                         [["A", "B", "C", "D"]])
+        # The same name with a new number and price is next season's.
+        self.assertEqual(together(*(row(s, "Nano Puff Hoody", p, skus=[f"{n}-BLK-M"]) for s, p, n in (("A", 289, 84222), ("B", 289, 84222), ("C", 319, 84224), ("D", 319, 84224)))), [["A", "B", "C", "D"]])
 
     def test_each_colour_on_its_own_page(self):
         # Such a plain name says little, so the regular price has to match too.
@@ -384,12 +577,87 @@ class Comparing(Case):
         self.assertEqual(compare.unmarked_sale(g[0], g, OWN), 100)
         self.assertIsNone(compare.unmarked_sale(g[1], g, OWN))
         self.assertIsNone(compare.unmarked_sale(g[0], g[:2], OWN))  # one other shop isn't enough
+        # Marked down twice: "$119.95, was $129.95" for shoes that cost $175.
+        g = [row("A", "x", 119.95, 129.95)] + [row(s, "x", 175) for s in "BCD"]
+        self.assertEqual(compare.unmarked_sale(g[0], g, OWN), 175)
+
+    def test_low_price_that_is_no_sale(self):
+        rest = [row(s, "x", 100) for s in "BCD"]
+        for why, first, more in [("others charge no more", row("A", "x", 65), [row("E", "x", 65), row("F", "x", 65)]),
+                                 ("another shop's list price too", row("A", "x", 69), [row("E", "x", 69)]),
+                                 ("goggles with a plainer lens", row("A", "x", 69, fit="version"), []),
+                                 ("this shop has it at the full price too", row("A", "x", 69), [row("A", "x", 100)])]:
+            with self.subTest(why):
+                self.assertIsNone(compare.unmarked_sale(first, [first, *more, *rest], OWN))
+        for why, first, more in [("a marked-down price", row("A", "x", 69.97, fit="version"), []), ("clothes", row("A", "x", 69), [row("A", "x", 100, stock=False)]),
+                                 ("its other colours are on sale as well", row("A", "x", 69), [row("A", "x", 75, 100)])]:
+            with self.subTest(why):
+                self.assertEqual(compare.unmarked_sale(first, [first, *more, *rest], OWN), 100)
 
     def test_made_up_originals(self):
         self.assertTrue(compare.overstated(459.95, (89, 5, False, 5)))
         self.assertFalse(compare.overstated(110, (100, 5, False, 5)))  # last year's price
+        self.assertFalse(compare.overstated(130, (100, 2, False, 2), now=80))
+        self.assertTrue(compare.overstated(130, (100, 2, False, 2), now=80, shaky=True))  # from a shop that often says too much
+        self.assertTrue(compare.overstated(409.95, (95, 13, False, 28), now=89, backed=False))
+        self.assertFalse(compare.overstated(185, (99.95, 1, False, 1), now=89.95, backed=False))  # one shop against another
+        # "Was $269", now $149, when everyone charges $149. Not so when somebody else also asked $269.
+        self.assertTrue(compare.overstated(269, (149, 1, False, 1), now=149, backed=False))
+        self.assertFalse(compare.overstated(269, (149, 1, False, 1), now=149))
+        self.assertFalse(compare.overstated(130, (74.98, 1, False, 1), now=80, backed=False))  # the other shop's is a sale price
+
+    def test_unmarked_in_two_steps(self):
+        def many(shop, title, prices, **kw):  # a listing with colours at different prices
+            r = compare.row(shop, title, "Patagonia", "patagonia", "men", title, [(p, 0, True) for p in prices], (), fit=kw.get("fit", "body"))
+            return {**r, "kind": kw.get("kind", "tops")}
+        shirt, others = "Go To Shirt", [row(s, "Go To Shirt", 85) for s in "BCD"]
+        for prices, want in [((49.98, 85), 85), ((49.98, 64.98), 85),  # two clearance prices
+                             ((49.98, 79), 79), ((74.98, 79), None),  # the shop still has last year's price on the other colours
+                             ((49.98, 110), None)]:  # the big sizes cost more: another product
+            with self.subTest(prices):
+                first = many("A", shirt, prices)
+                self.assertEqual(compare.unmarked_sale(first, [first, *others], OWN), want)
+        # Two shops clearing out the same pants don't make $199.95 its list price, two shops with $199 do.
+        pants = lambda s, p: row(s, "Recon Stretch Pants", p, kind="pants")
+        for low, want in [(199.97, 449), (199.0, None)]:
+            g = [pants("A", 199.95), pants("B", low), *(pants(s, 449) for s in "CDE")]
+            self.assertEqual(compare.unmarked_sale(g[0], g, OWN), want)
+        # Three years' prices: under the lowest that two shops share, or the name says it's a sale.
+        hoody = lambda s, p, title="Zip Neck", kind="tops": row(s, title, p, kind=kind)
+        years = [hoody("B", 99), hoody("C", 99), hoody("D", 109), hoody("E", 119), hoody("F", 119), hoody("G", 119), hoody("H", 115)]
+        for first, want in [(hoody("A", 64.98), 99), (hoody("A", 84.98), None), (hoody("A", 84.98, "Zip Neck (SALE)"), 119), (hoody("A", 64.98, kind="other"), None)]:
+            with self.subTest(first["title"], price=first["now"]):
+                self.assertEqual(compare.unmarked_sale(first, [first, *years], OWN), want)
+
+    def test_shops_that_often_say_too_much(self):
+        scan, rows, items = shops.Scan(CFG, {}), [], []
+        for n in range(12):  # every third original of shop A is too high
+            rows += [row("A", f"Thing {n}", 60, 130 if n % 3 == 0 else 100)] + [row(s, f"Thing {n}", 100) for s in "BC"]
+        rows += [row("A", "Only here", 60, 130), row("D", "Only here too", 60, 130), row("D", "Half the price elsewhere", 60, 200), row("E", "Half the price elsewhere", 100)]
+        # The shop itself has another colour at what the one other shop asks.
+        rows += [row("D", "Pickle Shoe", 70, 180), row("D", "Pickle Shoe", 75), row("E", "Pickle Shoe", 80)]
+        groups = compare.group_rows(rows)
+        for r in rows:
+            r["pid"] = r["title"]
+            if r["on_sale"]:
+                items.append({"row": r, "source": r["shop"], "price": 60, "msrp": r["top"], "year": "", "unmarked": False})
+        dw.correct_originals(items, groups, scan)
+        self.assertEqual({i["msrp"] for i in items if i["row"]["title"].startswith("Thing")}, {100})
+        self.assertEqual([(i["msrp"], i.get("shaky")) for i in items[-4:]], [(130, True), (130, None), (200, True), (80, None)])
+        # Whether a price is raised depends on the name of that very item: "GT-2000 13" says which version it is, a "Drift Goggle" doesn't.
+        both = [("Smith Drift Goggle", 60, 80), ("GT-2000 13", 99.95, 140)]
+        for names in (both, both[::-1]):
+            rows = [r for title, was, usual in names for r in [row("D", title, 48, was)] + [row(s, title, usual) for s in "ABC"]]
+            groups = compare.group_rows(rows)
+            items = [{"row": r, "source": "D", "price": 48, "msrp": r["top"], "year": "", "unmarked": False} for r in rows if r["on_sale"]]
+            dw.correct_originals(items, groups, scan)
+            self.assertEqual({i["row"]["title"]: i["msrp"] for i in items}, {"Smith Drift Goggle": 60, "GT-2000 13": 140})
         self.assertTrue(compare.understated(64.5, (135, 4, True, 4)))
         self.assertFalse(compare.understated(120, (135, 4, True, 4)))
+        for was, usual, title, want in [(60, 80, "Smith Drift Goggle", False), (99.95, 140, "GT-2000 13", True), (150, 299, "Mens Powder Town Bibs", True), (95, 199, "Fjord Flannel Shirt", False),
+                                        (22.5, 45, "Kids' Trim Brim Hat", True), (90, 120, "Men's Crest ¼ Zip", False), (35, 69, 'Baggies Shorts - 5" for Men', False), (75, 100, "Arcadia II Jacket", True)]:
+            with self.subTest(title):
+                self.assertEqual(compare.understated(was, (usual, 4, False, 4), title), want)
 
 
 # ---------------------------------------------------------------- price history and the page
@@ -441,36 +709,50 @@ class WholeRun(Case):
 
     def test_page(self):
         feeds = {"One": [product("Men's Nano Puff Hoody", variants=[("M", 149, 299), ("L", 179, 299)]),
-                         product("Men's Triolet Jacket", variants=[("M", 30, 60)])],
+                         product("Men's Triolet Jacket", variants=[("M", 30, 150)])],
                  "Two": [product("Nano Puff Hoody - Men's", variants=[("M", 199, 299)]), product("Men's Triolet Jacket", variants=[("M", 75, 150)])],
                  # Everything "was $400": made up, so none of it is on the page.
-                 "Four": [product(f"Smith Helmet: {n}", "Smith", variants=[("M", p, 400)]) for n, p in (("Holt Jr", 65), ("Icon MIPS Jr", 150), ("Code MIPS", 210))],
+                 "Four": [product(f"Smith Helmet: {n}", "Smith", variants=[("M", p, 400)]) for n, p in (("Holt Jr", 65), ("Icon MIPS Jr", 150), ("Code MIPS", 210))]
+                         + [product("Men's Triolet Jacket", variants=[("M", 69, 0)])],
                  "Three": [product("Men's Nano Puff® Hoody", variants=[("S", 299, 0)]), product("Better Sweater </script> Men's", variants=[("S", 60, 149)]),
-                           product("Men's Triolet Jacket", variants=[("M", 69, 0)])]}
+                           product("Men's Triolet Jacket", variants=[("M", 69, 0)])],
+                 "Five": [product("Men's Houdini Jacket", variants=[("M", 40, 119)])]}  # in Canadian dollars
         for n, p in enumerate(p for ps in feeds.values() for p in ps):
             p["id"] = n
         stores = [{"store": s, "base_url": f"https://{s.lower()}.example"} for s in feeds]
 
+        # Arc'teryx's own sites have a reader of their own.
+        listing = [{"slug": "mens/beta-jacket", "marketingName": "Beta Jacket", "priceRange": {"regularPrice": 450, "minDiscountPrice": 270}},
+                   {"slug": "mens/gamma-pant", "marketingName": "Gamma Pant", "priceRange": {"regularPrice": 200}}]
+        beta = {"id": 7, "name": "Beta Jacket Men's", "gender": "mens", "sizeOptions": {"options": [{"value": 1, "label": "M"}]}, "colourOptions": [{"id": 5, "label": "Black"}],
+                "variants": [{"price": 450, "discountPrice": 270, "stockStatus": "InStock", "colourId": 5, "sizeId": 1}]}
+
         def read(scan):
-            return [i for s in stores for p in feeds[s["store"]] for i in shops.take_product(scan, s, p)], {}
+            items = shops.read_arcteryx(scan, {"store": "Arc'teryx Outlet", "host": "outlet.arcteryx.com"})
+            return items + [i for s in stores for p in feeds[s["store"]] for i in shops.take_product(scan, s, p)], {}
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             (tmp / "config.json").write_text(json.dumps({**CFG, "catalog_stores": stores}), encoding="utf-8")
             keep = {k: getattr(dw, k) for k in ("DATA", "CONFIG_PATH", "STATE_PATH", "DEALS_PATH", "LOG_PATH", "PAGE_PATH")}
-            real = shops.read_shops, shops.shop_banners, shops.all_shops, shops.LOG_FILE
+            real = shops.read_shops, shops.shop_banners, shops.all_shops, shops.LOG_FILE, shops.fetch, shops.fetch_json
             try:
+                shops.fetch = lambda url, *a, **k: f'<script id="__NEXT_DATA__" type="application/json">{json.dumps({"props": {"pageProps": {"product": beta}}})}</script>'
+                shops.fetch_json = lambda url, *a, **k: {"result": {"data": {"json": {"productList": [] if "womens" in url else listing, "pagination": {}}}}}
                 dw.DATA, dw.CONFIG_PATH, dw.PAGE_PATH = tmp / "data", tmp / "config.json", tmp / "deals.html"
                 dw.STATE_PATH, dw.DEALS_PATH, dw.LOG_PATH = (tmp / "data" / f for f in ("state.json", "deals.json", "scan.log"))
-                shops.read_shops, shops.shop_banners, shops.all_shops = read, lambda cfg: {"One": (99, [])}, lambda cfg: stores
+                shops.read_shops, shops.shop_banners, shops.all_shops = read, lambda cfg: {"One": (99, [], "USD"), "Five": (None, [], "CAD")}, lambda cfg: cfg["catalog_stores"]
                 self.assertEqual(dw.main(), 0)
                 page = (tmp / "deals.html").read_text(encoding="utf-8")
             finally:
                 for k, v in keep.items():
                     setattr(dw, k, v)
-                shops.read_shops, shops.shop_banners, shops.all_shops, shops.LOG_FILE = real
+                shops.read_shops, shops.shop_banners, shops.all_shops, shops.LOG_FILE, shops.fetch, shops.fetch_json = real
         data = json.loads(page.split('id="data">', 1)[1].split("</script>", 1)[0])
+        self.assertNotIn("Five", [*data["problems"], *data["quiet_shops"], *(s["n"] for s in data["shops"])])
         hoody, = (p for p in data["products"] if "Nano Puff" in p["n"])
-        self.assertEqual(len(data["products"]), 3)
+        self.assertEqual(len(data["products"]), 4)
+        jacket, = (p for p in data["products"] if "Beta" in p["n"])
+        self.assertEqual((jacket["x"], jacket["o"][0][2][0][1]), ("men", 270))
         self.assertEqual(hoody["x"], "men")
         self.assertEqual(sorted(o[1] for listing in hoody["o"] for o in listing[2]), [149, 199])
         self.assertEqual(data["shops"][hoody["o"][0][0]]["n"], "One")  # the cheapest shop first

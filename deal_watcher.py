@@ -84,7 +84,7 @@ def finish(i, colours, brands):
     i["name"], i["colour"] = gear.tidy_name(i["name"], i["colour"], (r["vendor"], gear.clean_vendor(r["vendor"]), r["brand"]))
     if not i["colour"]:  # shops that list each colour as its own product: "P-6 Logo Trucker Hat-Light Star Pink"
         i["name"], i["colour"] = compare.split_colour(i["name"], colours)
-    kind = r["hint"] or brands.kind_of(i["name"], i["category"], i["bkey"])
+    kind = r["hint"] or ("pants" if r.get("legs") else brands.kind_of(i["name"], i["category"], i["bkey"]))
     # Shops often leave the category blank: an unclassified item sold in shoe sizes is a shoe. In shoe shops that also
     # goes for names that sound like clothing ("Hood River", "Mesa Crew"). Kids' clothing comes in number sizes too.
     # A brand that makes clothing (Patagonia at Playmakers) is taken at its word there.
@@ -131,7 +131,9 @@ def unmarked_sales(scan, groups, items):
     for i in items:
         gid = i["row"]["gid"]
         if not i["condition"]:
-            best[gid], was[gid] = min(i["price"], best.get(gid, 1e9)), min(i["msrp"], was.get(gid, 1e9))
+            best[gid] = min(i["price"], best.get(gid, 1e9))
+            if not i.get("shaky"):
+                was[gid] = min(i["msrp"], was.get(gid, 1e9))
     for gid, g in groups.items():
         if len({r["shop"] for r in g}) < 2:
             continue
@@ -140,7 +142,9 @@ def unmarked_sales(scan, groups, items):
                 continue
             usual = compare.unmarked_sale(r, g, scan.is_own_shop, scan.floor)
             if not usual and r["now"] < best.get(gid, 0) * 0.995:
-                usual = (compare.usual_price(g, scan.is_own_shop, judge=r) or [was[gid]])[0]
+                usual = (compare.usual_price(g, scan.is_own_shop, judge=r) or [was.get(gid)])[0]
+                if not usual or compare.another_list_price(r, g, usual):
+                    continue
             if usual:
                 found += shops.product_items(scan, r["shop_cfg"], json.loads(zlib.decompress(r["raw"])), r, usual=usual)
     return found
@@ -149,22 +153,36 @@ def unmarked_sales(scan, groups, items):
 def correct_originals(items, groups, scan):
     """Some shops overstate what a product used to cost ("was $459.95" for an $89 shirt), and some mark down a sale price
     again. When other shops agree on a different normal price, the discount is worked out from that one instead."""
-    fixed = collections.Counter()
+    fixed, seen, known = collections.Counter(), {}, []
     for i in items:
         r = i["row"]
-        if i["unmarked"] or r["condition"] or scan.is_own_shop(r["shop"], r["bkey"]):
-            continue
-        usual = compare.usual_price(groups[r["gid"]], scan.is_own_shop, judge=r)
-        for judge in (compare.overstated, compare.understated):
-            if judge(i["msrp"], usual) and not (i["year"] and judge is compare.understated):  # an older model cost less
-                i["claimed"], i["msrp"] = i["msrp"], max(usual[0], i["price"])
-                fixed[judge.__name__] += 1
-                break
+        if not r["condition"] and not scan.is_own_shop(r["shop"], r["bkey"]):
+            usual = compare.usual_price(groups[r["gid"]], scan.is_own_shop, judge=r)
+            known.append((i, usual, (r["shop"], r["kind"] == "footwear")))
+            if compare.agreed(usual):
+                seen[(r["shop"], r["kind"] == "footwear", r["pid"])] = i["msrp"] >= usual[0] * 1.15
+    # Shops that were too high for a quarter of the products other shops have as well aren't believed as easily.
+    checked = collections.Counter(k[:2] for k in seen)
+    wrong = collections.Counter(k[:2] for k, high in seen.items() if high)
+    shaky = {k for k, n in checked.items() if n >= 10 and wrong[k] * 4 >= n}
+    if shaky:
+        log("original prices often too high: " + ", ".join(f"{s} {'shoes' if shoes else 'other gear'} ({wrong[s, shoes]} of {checked[s, shoes]})" for s, shoes in sorted(shaky)))
+    for i, usual, shop in known:
+        rows = [r for r in groups[i["row"]["gid"]] if r is not i["row"] and not r["condition"]]
+        backed = any(p >= i["msrp"] * 0.97 for r in rows if r["shop"] != shop[0] for p in r["prices"])
+        if usual and any(r["shop"] == shop[0] and not r["on_sale"] and r["regular"] and abs(r["regular"] / usual[0] - 1) <= 0.08 for r in rows):
+            usual = (usual[0], usual[1] + 1, usual[2], usual[3] + 1)  # the shop itself has another colour at the usual price
+        high = compare.overstated(i["msrp"], usual, i["price"], backed, shop in shaky)
+        if high or compare.understated(i["msrp"], usual, i["row"]["title"]) and not i["year"]:  # an older model cost less
+            i["claimed"], i["msrp"] = i["msrp"], max(usual[0], i["price"])
+            fixed["overstated" if high else "understated"] += 1
+        elif not backed and (shop in shaky and not compare.agreed(usual) or usual and i["msrp"] >= usual[0] * 1.5 and compare.looks_normal(usual[0])):
+            i["shaky"] = True  # nobody else has that original price, and there's reason to doubt it
     # One "original" price on everything a shop discounts from a brand, far above prices that differ a lot themselves, is
     # made up: "was $400" on helmets at $65, $150 and $210.
     alike = collections.defaultdict(list)
     for i in items:
-        if not (i["unmarked"] or i["row"]["condition"]):
+        if not i["row"]["condition"]:
             alike[(i["source"], i["row"]["bkey"], i["row"]["kind"])].append(i)
     for g in alike.values():
         prices = [i["price"] for i in g]
@@ -261,23 +279,22 @@ def short_name(name):
     out = re.sub(r"\s+([-–—|,/])(?=\s*(?:[-–—|,/+]|$))", " ", out)
     out = re.sub(r"\s{2,}", " ", out).strip(" -–—|,:/")
     out = re.sub(r"^&\s+(?=\S)", "", out)  # "Kids' & Toddlers' Midweight Set"
-    out = re.sub(r"^(?:W|M|WM)\s+(?=[A-Z0-9])|\s+W$", "", out)  # "W Speedgoat 7", "Ultra 100 V3 W"
+    # "W Speedgoat 7", "Ws Powslayer Pants", "Ultra 100 V3 W", "F1 M's"
+    out = re.sub(r"^(?:W|M|WM|W[Ss]|M[Ss])\s+(?=[A-Z0-9])|\s+(?:W|[MW]['’]s)$", "", out)
     return out if len(out) >= 3 else name
 
 
 def product_name(offers, rows, scan):
     """The name most shops use, preferring the maker's own and ones that aren't in capitals."""
-    votes, spelled = collections.Counter(), {}
+    votes = collections.defaultdict(collections.Counter)  # "Gel-Nimbus 28" and "GEL-NIMBUS 28" count as one name, spelled two ways
     for r in rows:
-        n = gear.tidy_name(short_name(r["title"]), "", (r["vendor"], r["brand"]))[0]
+        n = gear.tidy_name(short_name(r["title"]), "", (r["vendor"], r["brand"], *(("TNF",) if r["bkey"] == "thenorthface" else ())))[0]
         n = compare.split_colour(short_name(n), scan.colour_words)[0]
-        votes[n.lower()] += 3 if scan.is_own_shop(r["shop"], r["bkey"]) else 1
-        if n.lower() not in spelled or spelled[n.lower()].isupper():
-            spelled[n.lower()] = n
+        votes[re.sub(r"[^a-z0-9+]+", " ", compare.plain(n)).strip()][n] += 3 if scan.is_own_shop(r["shop"], r["bkey"]) else 1
     if not votes:  # only offers from a shop that couldn't be read this time
         return gear.tidy_name(short_name(offers[0]["name"]), "", (offers[0]["brand"],))[0]
-    best = max(votes, key=lambda k: (votes[k], not spelled[k].isupper(), -len(k), k))
-    return spelled[best]
+    best = votes[max(votes, key=lambda k: (sum(votes[k].values()), -len(k), k))]
+    return max(best, key=lambda n: (not n.isupper(), best[n], n))
 
 
 def product_gender(offers, rows):
@@ -315,7 +332,7 @@ class Tables:
 
 
 # Bits of an offer's "flags" number, read by the page's script.
-NEW, STALE, SHIPS_FREE, FINAL, UNMARKED, OVERSTATED, OWN_SHOP = 1, 2, 4, 8, 16, 32, 64
+NEW, STALE, SHIPS_FREE, FINAL, UNMARKED, OVERSTATED, OWN_SHOP, SHAKY = 1, 2, 4, 8, 16, 32, 64, 128
 
 
 def page_data(items, groups, scan, banners, problems, state, now):
@@ -349,7 +366,7 @@ def page_data(items, groups, scan, banners, problems, state, now):
                     image = i["image"].split("?")[0] if folder and i["image"].startswith(folder) else i["image"]
                     flags = (NEW * bool(i["is_new"]) + STALE * bool(i.get("stale")) + SHIPS_FREE * bool(i["free_ship"]) + FINAL * bool(i["final"])
                              + UNMARKED * bool(i["unmarked"]) + OVERSTATED * bool(i.get("claimed"))
-                             + OWN_SHOP * scan.is_own_shop(shop, i["bkey"]))
+                             + OWN_SHOP * scan.is_own_shop(shop, i["bkey"]) + SHAKY * bool(i.get("shaky")))
                     extra = {k: v for k, v in (("c", i["condition"]), ("y", i["year"]), ("d", i["dropped_from"]), ("w", i.get("claimed")),
                                                ("z", {sizes[s]: p for s, p in i["size_prices"].items()})) if v}
                     first = max(0, (datetime.fromisoformat(i["first_seen"]) - day0).days)
@@ -393,7 +410,7 @@ def page_data(items, groups, scan, banners, problems, state, now):
     out.sort(key=lambda p: p["g"])
     fresh = {}
     for name in t.values("shops"):
-        over, codes = banners.get(name, (None, []))
+        over, codes, _ = banners.get(name, (None, [], ""))
         folder = folders[name].most_common(1)[0][0] if folders[name] else ""
         fresh[name] = {"n": name, "u": homes.get(name, ""), "i": folder, **({"s": over} if over is not None else {}),
                        **({"c": codes} if codes else {})}
@@ -474,14 +491,25 @@ def main():
 
     scan = shops.Scan(cfg, state["counts"])
     items, problems = shops.read_shops(scan)
+    try:
+        banners = shops.shop_banners(cfg)
+    except Exception as e:  # never let this sink a scan
+        log(f"shop banners couldn't be read: {e}")
+        banners = {}
+    foreign = {s: b[2] for s, b in banners.items() if b[2] not in ("", "USD")}
+    if foreign:
+        log("left out, prices aren't in US dollars: " + ", ".join(f"{s} ({c})" for s, c in sorted(foreign.items())))
+        scan.rows = [r for r in scan.rows if r["shop"] not in foreign]
+        items = [i for i in items if i["source"] not in foreign]
+        scan.cfg = cfg = {**cfg, "catalog_stores": [s for s in cfg["catalog_stores"] if s["store"] not in foreign]}
     t0 = time.time()
     settle_brands(scan.rows, scan.brands)
     uses = collections.Counter(c for names in scan.colours.values() for c in names)
     scan.colour_words = compare.colour_words(uses)
     groups = compare.group_rows(scan.rows, scan.colour_words)
-    hidden = unmarked_sales(scan, groups, items)
-    items = list({i["id"]: i for i in reversed(items + hidden)}.values())
     fixed = correct_originals(items, groups, scan)
+    hidden = unmarked_sales(scan, groups, [i for i in items if 1 - i["price"] / i["msrp"] >= scan.floor - 0.005])
+    items = list({i["id"]: i for i in reversed(items + hidden)}.values())
     for i in items:
         finish(i, scan.colour_words, scan.brands)
     settle_types(items)
@@ -492,14 +520,9 @@ def main():
         f"{sum(1 for i in items if i['unmarked'])} items on sale without saying so; original prices corrected: "
         f"{fixed['overstated']} too high, {fixed['understated']} too low")
 
-    try:
-        banners = shops.shop_banners(cfg)
-    except Exception as e:  # never let this sink a scan
-        log(f"shop banners couldn't be read: {e}")
-        banners = {}
     for i in items:
         # Free shipping when the shop tags the product, or this item alone reaches the shop's free-shipping total.
-        over = banners.get(i["source"], (None, []))[0]
+        over = banners.get(i["source"], (None,))[0]
         i["free_ship"] = i["ship"] == "free" or (i["ship"] != "no" and over is not None and i["price"] >= over)
         i["checked"] = now.isoformat(timespec="seconds")  # when the price was last confirmed at the shop
         del i["row"]

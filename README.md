@@ -1,6 +1,6 @@
 # Gear Deals
 
-A daily page of ski and outdoor gear on sale. It reads about 155 shops, works out which listings are the same product,
+A daily page of ski and outdoor gear on sale. It reads 154 shops, works out which listings are the same product,
 and shows each product once, at its lowest price, with every other shop's price one tap away.
 
 GitHub runs the scan every morning (8:07 AM Mountain, with two later backup runs that only scan if the morning one
@@ -26,18 +26,28 @@ the **Actions** tab, choose **Scan deals**, and click **Run workflow**.
 - **New Balance 9060s** come from ten sneaker shops of which only the 9060s are read (`"path"` and `"only"`), adults' sizes only.
 - **Left out:** rentals, lessons, gift cards, spare parts, and the brands in `exclude_brands`.
 - Shops that block automated reading are left out on purpose; the scanner doesn't try to get around it. So are shops
-  priced in Canadian dollars, pounds or euros.
+  priced in Canadian dollars, pounds or euros: each scan reads a shop's currency from its homepage, and leaves the shop
+  out if it isn't US dollars.
 - If a shop can't be read, the page keeps its deals from the last scan, marked "Not rechecked", for up to 3 days.
 
 ## Finding the best price
 - **Same product, one card.** Listings are matched by the maker's barcodes and style numbers, then by name with the brand,
   colours, seasons and filler words taken out. A name made only of common words ("Classic Shorts") needs the same full
   price as well. Men's, women's and children's versions, and used gear, stay apart.
+- **Words only some shops use.** "Preview" and "Preview Goggles", or "Nimbus 28" and "GEL-Nimbus 28", are one product when
+  the price agrees too. Words that name another version keep products apart: a hoody and a jacket, insulated and shell pants.
+- **Wide shoes and short or long legs** are sizes of the same product ("9 Wide", "M Short"), whatever the shop's title says.
+- **Who it's for.** When a shop doesn't say, the maker's number tells, or the name other shops use, or the run of shoe sizes: 5 to 11
+  is a women's shoe, 7 to 13 a men's. The page's Men and Women filters go by it.
 - **Usual price.** What most shops charge at full price, with the maker's own shop counting double.
 - **Made-up discounts.** When a shop's "was" price is well above what other shops agree on, the discount is worked out from
-  the usual price instead, and the card says so. The same when a shop marks down an already lowered price.
+  the usual price instead, and the card says so. The same when a shop marks down an already lowered price, and when a
+  "sale" costs no less than other shops charge every day.
+- **Shops that often overstate.** Each scan checks every shop's "was" prices against the others'. When a quarter of them are
+  well too high, the rest of that shop's are believed less easily.
 - **Unmarked sales.** A shop that sells at least 20% under what other shops agree on is on the page even if it doesn't call
-  it a sale. So is a shop that beats every sale price found.
+  it a sale. So is a shop that beats every sale price found. Not when it looks like another list price: last year's, or that
+  of goggles with a plainer lens.
 - **Sales hidden from the catalog.** Burton, Ski Essentials and Alpenglow Sports only show sale prices on the product's own
   page. `"sale_tags"` marks those products, and their pages are read too.
 - **Price history.** The page says when a price is new, dropped, or the lowest seen so far.
@@ -51,7 +61,8 @@ the **Actions** tab, choose **Scan deals**, and click **Run workflow**.
   price drops", "Free shipping" and "Hide used & demo gear". Links keep the filters, so a filtered page can be shared.
   **40%+ off** shows by default; the page holds everything from 20%.
 - **A card** shows the lowest price, the shop, sizes in stock there and the tags: free shipping, new, price drop, final
-  sale, used, **CHECK PRICE** (75%+ off at a reseller, often a wrong original price).
+  sale, used, **CHECK PRICE** (75%+ off at a reseller, often a wrong original price; from 50% when the only other
+  shop asks far less, or the shop often overstates).
 - **Compare** opens every shop's price for the product, by size and colour, with shipping and promo codes. "S" at one shop
   and "S (51-55cm)" at another count as the same size.
 - **FREE SHIPPING** means this item alone reaches the shop's free-shipping total, as its homepage states it, or the shop tags
@@ -83,6 +94,7 @@ The page can't hold a GitHub key, so the button talks to a small Cloudflare Work
   - `gender`: for a shop that only sells to `women` or `men` and doesn't say so.
   - `path` and `only`: read one collection, and keep just the names that match.
   - `sale_tags`: tags of products whose sale price is only on their own page.
+  - `made_up_was`: a tag of products whose "was" price means nothing. Proozy's `NYCMode` items sell at the normal price.
   - `sections`: collections to read as well when a catalog is over Shopify's limit of 25,000 products.
 
 ## Run it yourself

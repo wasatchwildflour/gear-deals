@@ -136,8 +136,8 @@ _GREGORY_WOMENS = re.compile(r"\b(?:amber|deva|maven|jade|kalmia|facet|juno|maya
 
 def product_gender(s, p, kind):
     """men, women, kids or unisex: from the name, then the tags, the category and the URL, then the shop's own default."""
-    g = gear.gender_of(p["title"], [" ".join(gear.tag_list(p.get("tags"))), p.get("product_type") or "",
-                                    (p.get("handle") or "").replace("-", " ")], default=s.get("gender") or "unisex")
+    g = gear.gender_of(gear.spell_out_who(p["title"], (p.get("vendor") or "").strip(), kind), [" ".join(gear.tag_list(p.get("tags"))), p.get("product_type") or "",
+                               (p.get("handle") or "").replace("-", " ")], default=s.get("gender") or "unisex")
     size = gear.option_columns(p)[1]
     said = [v.get(f"option{size}") or "" for v in p.get("variants") or []] if size else []
     if said and all(re.match(r"\d+\s*-?\s*\d*\s*(?:years?|yrs?|months?|mos?)\b", x, re.I) for x in said):
@@ -148,9 +148,11 @@ def product_gender(s, p, kind):
         return "women"
     if g == "unisex" and (kind == "footwear" or s.get("footwear_only")):
         # Shoes that don't say, but only come in children's sizes ("9060" in 3.5 to 7).
-        nums = [float(m.group(1)) for x in said if (m := re.match(r"\s*(\d{1,2}(?:\.5)?)(?![\d.])", x))]
+        nums = gear.shoe_numbers(said)
         if len(nums) >= 3 and (max(nums) <= 7 or any(1 <= n <= 3 for n in nums)):
             return "kids"
+        who = gear.who_wears(said, p["title"], p.get("vendor") or "")
+        return {"baby": "kids", "": g}.get(who, who)
     return g
 
 
@@ -169,19 +171,30 @@ def take_product(scan, s, p):
         return []
     if scan.brands.is_excluded(vendor, brand):
         return []
+    if s.get("made_up_was", "-").lower() in gear.tag_list(p.get("tags")):  # their "original" price is the normal one times 1.3
+        for v in variants:
+            v["compare_at_price"] = None
     colour, size, _, cond = gear.option_columns(p)
     if colour:
         scan.colours[store].update(compare.colour_key(v[f"option{colour}"]) for v in variants if v.get(f"option{colour}"))
     kind = hint or scan.brands.kind_of(p["title"], p.get("product_type") or "", key)
-    if kind == "other" and size and gear.looks_like_shoe_sizes([v.get(f"option{size}") or "" for v in variants], bool(s.get("footwear_only"))):
-        kind = "footwear"  # the name doesn't say, the sizes do: "Cielo X1 2.0" in "M12"
+    in_sizes = [v.get(f"option{size}") or "" for v in variants] if size else []
+    if in_sizes and (kind == "other" and gear.looks_like_shoe_sizes(in_sizes, bool(s.get("footwear_only")))
+                     or kind in ("tops", "pants") and not hint and gear.has_half_sizes(in_sizes)):
+        kind = "footwear"  # the name doesn't say, the sizes do: "Cielo X1 2.0" in "M12", the "KM2 Jogger" in 8.5
+    legs = kind == "tops" and not hint and gear.has_leg_lengths(p)
+    if legs:
+        kind = "pants"
+    p["title"], width = gear.take_fit(p["title"], kind, width)
     condition = gear.condition_of(full_title, p.get("product_type"), p.get("tags"),
                                   [v.get(f"option{cond}") for v in variants] if cond else ())
     r = compare.row(store, p["id"], brand or gear.maker_of(vendor), key, product_gender(s, p, kind), p["title"],
                     [(money(v.get("price")), money(v.get("compare_at_price")), bool(v.get("available"))) for v in variants],
                     [v.get("sku") for v in variants],
                     fit="body" if re.search(r"\bsocks?\b", p["title"], re.I) else _FIT.get(kind, "body"), condition=condition)
-    r.update(vendor=vendor, known=bool(brand), hint=hint, kind=kind, width=width)
+    r.update(vendor=vendor, known=bool(brand), hint=hint, kind=kind, width=width, legs=legs)
+    if r["gender"] == "kids" and kind == "footwear" and gear.who_wears(in_sizes) == "baby":
+        r["age"] = "baby"  # "574" in 4 to 10, next to the big kids' "574" in 3.5 to 7
     items = product_items(scan, s, p, r)
     # Kept in full only while it might turn out to be a sale the shop doesn't mark (unmarked_sales in deal_watcher.py).
     if r["in_stock"] and not items and not condition:
@@ -733,18 +746,19 @@ def promo_codes(page):
 
 
 def shop_banners(cfg):
-    """{shop: (order total for free shipping or None, promo codes)} from every shop's homepage. Config
+    """{shop: (order total for free shipping or None, promo codes, currency or "")} from every shop's homepage. Config
     "free_shipping_over" ({"Shop": 99}, or {"Shop": null} for none) overrides what's read."""
     def one(s):
         try:
             page = fetch(s["base_url"].rstrip("/") + "/", accept="text/html")
-            return s["store"], (free_shipping_over(page), promo_codes(page))
+            money_in = re.search(r'Shopify\.currency\s*=\s*\{\s*"active"\s*:\s*"([A-Z]{3})"', page)
+            return s["store"], (free_shipping_over(page), promo_codes(page), money_in.group(1) if money_in else "")
         except Exception:
-            return s["store"], (None, [])
+            return s["store"], (None, [], "")
     with cf.ThreadPoolExecutor(max_workers=SHOPS_AT_ONCE) as ex:
         out = dict(ex.map(one, all_shops(cfg)))
     for shop, over in (cfg.get("free_shipping_over") or {}).items():
-        out[shop] = (over, out.get(shop, (None, []))[1])
+        out[shop] = (over, *out.get(shop, (None, [], ""))[1:])
     log("free shipping: " + ", ".join(f"{k} ${v[0]}+" for k, v in sorted(out.items()) if v[0] is not None)
         + f" ({sum(v[0] is None for v in out.values())} shops without a stated minimum)")
     log("promo codes: " + ("; ".join(f"{k} {c}: {w}" for k, v in sorted(out.items()) for c, w in v[1]) or "none"))
