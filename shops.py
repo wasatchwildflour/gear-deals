@@ -244,7 +244,7 @@ def product_items(scan, s, p, r, usual=None):
         "source": store, "row": r, "name": p["title"], "category": ptype, "condition": r["condition"],
         "adults_only": bool(s.get("only")) or r["hint"] == "cashmere", "footwear_store": bool(s.get("footwear_only")),
         "ship": ship_tag(tags), "final": bool(re.search(r"final[\s_-]*sale", f"{p['title']} {tag_text}", re.I)),
-        "year": compare.model_year(p["title"]), "unmarked": bool(usual),
+        "year": compare.model_year(p["title"]), "unmarked": bool(usual), "uses": gear.uses_of(r["kind"], p["title"], ptype, tags, body),
         "specs": gear.specs_of(body, p["title"], tag_text), "tech": gear.tech_of(body, p["title"]),
         "shoe_type": gear.shoe_type_of(f"{p['title']} {ptype}", tag_text, body, default=s.get("default_shoe_type")),
         "url": p.get("url") or f"{s['base_url'].rstrip('/')}/products/{p['handle']}",

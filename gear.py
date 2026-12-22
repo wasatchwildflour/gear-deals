@@ -579,6 +579,43 @@ def tech_of(description, title=""):
     return out
 
 
+# What clothing is made for, so the page's search finds it: few ski jackets say "ski" in their name. From the name, the
+# category and the tags.
+_USES = {use: re.compile(rx, re.I) for use, rx in (
+    ("ski", r"(?<!apres[- ])(?<!après[- ])(?<!water[- ])\bski(?:ing|wear)?\b|\bsnow(?:board(?:ing)?|[ -]?sports?|[ -]?pants?|wear)?\b"),
+    ("running", r"\brunning\b|(?<![\w-])run\b(?! (?:small|large|big))"),
+    ("hiking", r"\bhik(?:e|es|ing|ers?)\b|\btrekking\b|\bbackpacking\b"),
+    ("climbing", r"\bclimb(?:ing|ers?)?\b|\bbouldering\b|\bmountaineering\b"),
+    ("bike", r"\bbik(?:e|es|ing)\b|\bbicycl|\bcycl(?:e|ing)\b|\bmtb\b"),
+    ("fishing", r"\bfishing\b"), ("yoga", r"\byoga\b"))}
+# Ski wear also shows in the description: by what only that has, or by what it talks about ("pow days at the resort").
+_SKI_PARTS = re.compile(r"(?:powder|snow)[ -]?skirt|(?:ski|lift)[ -]?(?:pass|ticket)|goggle (?:pocket|wipe|cloth)|"
+                        r"(?:boot|snow|powder|leg)[ -]?gaiter|(?:scuff|edge) ?guard|powder cuff", re.I)
+_SKI_KIND = {"pants": re.compile(r"\bbibs?\b|\binsulated\b.*\bpants?\b|\b2l\b", re.I), "tops": re.compile(r"\b2l\b|\[ak\]", re.I)}
+_SKI_TALK = re.compile(r"\bski(?:s|ing|ers?)?\b|freeski|snowboard|splitboard|freerid|\bpow(?:der)?\b|\bslopes?\b|\bresort|chair ?lift|\bsnow(?:y|sports?)?\b|"
+                       r"backcountry|\btouring\b|skin ?track|boot ?pack|\blaps\b|\blapping\b", re.I)
+_OTHER_TALK = re.compile(r"\brain(?:y|wear|coat)?\b|\bhik(?:e|es|ing|ers?)\b|\btrek|\bbik(?:e|es|ing)\b|\btravel|\bcity\b|\brun(?:ning)?\b", re.I)
+_SKI_NAME = re.compile(r"\bbibs?\b|\bshell\b|\binsulated\b|gore|\b[23]l\b|\banorak\b|\bgloves?\b|\bmitt", re.I)
+# A ski shop tags everything it sells: its fleeces, rain jackets and shorts aren't ski wear.
+_NOT_SKI_WEAR = re.compile(r"fleece|sherpa|\bpile\b|(?:base|mid|first)[ -]?layer|underwear|liner|shirt|\btee\b|\btop\b|\bcrew|sweat|cardigan|\bhood(?:y|ie)\b|"
+                           r"\bvest\b|\btights?\b|legging|bottoms?\b|jogger|jeans|\bshorts?\b(?! fit)|skirt|dress|\brain|\bwind ?(?:breaker|jacket|pant|shell)|"
+                           r"\bbra\b|\btank|zip\b|flannel|denim|bikini|swim|\bbik(?:e|ing)\b|\brunning\b|\bhik(?:e|ing)\b|fishing|trail|hi[ -]?vis|overall|\bwork\b", re.I)
+
+
+def uses_of(kind, title, ptype="", tags="", body=""):
+    """What something to wear or carry is made for, as search words: ["ski"], ["running", "hiking"]."""
+    if kind not in ("tops", "pants", "gloves", "accessories", "packs"):
+        return []
+    name, tagged = f"{title} {ptype}", re.sub(r"[_:|>-]", " ", " , ".join(tag_list(tags)))
+    uses = [use for use, rx in _USES.items() if rx.search(name) or rx.search(tagged)]
+    if kind in ("tops", "pants", "gloves") and not _USES["ski"].search(name):
+        text = re.sub(r"<[^>]+>", " ", body or "")
+        ski = bool(_SKI_PARTS.search(text)) or not _NOT_SKI_WEAR.search(name) and (
+            "ski" in uses or kind in _SKI_KIND and bool(_SKI_KIND[kind].search(title)) or len(_SKI_TALK.findall(text)) - len(_OTHER_TALK.findall(text)) >= (1 if _SKI_NAME.search(name) else 2))
+        uses = ["ski"] * ski + [u for u in uses if u != "ski"]
+    return uses
+
+
 # ---------------------------------------------------------------- men's, women's, kids'
 
 # Word matches that treat _ - and digits as separators, so store tags like "gender_mens" count but "Element" doesn't.

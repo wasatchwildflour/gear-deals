@@ -55,8 +55,10 @@ the **Actions** tab, choose **Scan deals**, and click **Run workflow**.
   say so.
 
 ## The page
-- **Search** understands sizes and who it's for ("mens size 10 hiking boots", "smith goggles", "9060"), and finds things by
-  what they are even if the name doesn't say ("swim trunks" finds Baggies, "backpack" finds a Baltoro 65).
+- **Search** understands sizes and who it's for ("mens size 10 hiking boots", "ski boots 27.5", "9060"), and finds things by
+  what they are even if the name doesn't say ("swim trunks" finds Baggies, "backpack" finds a Baltoro 65). For "ski jacket",
+  "running shorts" and the like, the scanner reads what a piece is made for from each shop's category, tags and description.
+  A shop's name finds everything there ("ski barn"), but its words don't count on their own.
 - **Filters:** men/women/unisex/kids, type, discount, price, brand, clothing size, shoe size and type, material, shop, "New &
   price drops", "Free shipping" and "Hide used & demo gear". Links keep the filters, so a filtered page can be shared.
   **40%+ off** shows by default; the page holds everything from 20%.

@@ -322,7 +322,18 @@ def search_words(name, offers, rows):
     votes = collections.Counter()
     for text in sorted({r["title"] for r in rows} | {i["category"] for i in offers}):
         votes.update(w for w in dict.fromkeys(re.findall(r"[a-z][a-z0-9]+", compare.plain(text))) if w not in have)
-    return " ".join(w for w, _ in votes.most_common(12))
+    # What it's made for ("ski", "running"), if a third of the shops that say anything about that agree.
+    said = {i["source"]: i["uses"] for i in offers if i.get("uses")}
+    uses = collections.Counter(u for us in said.values() for u in us)
+    return " ".join(dict.fromkeys([w for w, _ in votes.most_common(12)] + [u for u, n in uses.most_common() if n * 3 >= len(said) and u not in have]))
+
+
+def shop_words(names, products):
+    """The words of each shop's name that a search may use on their own: "clymb" and "campmor", but not the "ski" of Ski Barn,
+    or its rain jackets would come up as ski jackets."""
+    split = lambda s: [gear.brand_key(w) for w in re.split(r"[\s-]+", s)]
+    used = collections.Counter(w for p in products for w in {*split(p["n"]), *p.get("w", "").split()})
+    return {n: " ".join(w for w in split(n) if len(w) > 2 and used[w] < 5 and w not in ("the", "and")) for n in names}
 
 
 class Tables:
@@ -415,11 +426,11 @@ def page_data(items, groups, scan, banners, problems, state, now):
             p["l"] = [st["low"], st.get("low_at", "")[:10], st["first"][:10]]
         out.append(p)
     out.sort(key=lambda p: p["g"])
-    fresh = {}
+    fresh, findable = {}, shop_words(t.values("shops"), out)
     for name in t.values("shops"):
         over, codes, _ = banners.get(name, (None, [], ""))
         folder = folders[name].most_common(1)[0][0] if folders[name] else ""
-        fresh[name] = {"n": name, "u": homes.get(name, ""), "i": folder, **({"s": over} if over is not None else {}),
+        fresh[name] = {"n": name, "u": homes.get(name, ""), "i": folder, "w": findable[name], **({"s": over} if over is not None else {}),
                        **({"c": codes} if codes else {})}
     listed = {s["store"] for s in shops.all_shops(cfg)}
     return {

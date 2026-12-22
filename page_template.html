@@ -368,7 +368,7 @@ const words = (s) => deaccent(s).replace(/['’`®™]/g, "").replace(/[^a-z0-9]
 
 /* ---------- data (written by page_data in deal_watcher.py) ---------- */
 const NEW = 1, STALE = 2, SHIPS = 4, FINAL = 8, UNMARKED = 16, OVERSTATED = 32, OWN = 64, SHAKY = 128;
-const SHOPS = D.shops.map(s => ({name: s.n, key: squash(s.n), home: s.u, photos: s.i, over: s.s, codes: s.c || []}));
+const SHOPS = D.shops.map(s => ({name: s.n, key: squash(s.n), own: s.w || "", home: s.u, photos: s.i, over: s.s, codes: s.c || []}));
 const LETTERS = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "4XL", "5XL", "1X"];
 const SIZES = D.sizes.map(label => {
   // Clothing: "M", "S/M", "XL Tall", "M (55-59cm)", and numbers: "32x30", "34 Short", "8".
@@ -482,36 +482,65 @@ const KIND_WORDS = {helmets: "ski snowboard snow helmets", goggles: "ski snowboa
                     footwear: "shoes footwear", gloves: "gloves mittens"};
 const SNOW_WORDS = [["skis", /\bskis?\b(?! (?:pole|binding|skin|strap|wax|bag|boot|brake|crampon|leash|lock|tun|tool))/i],
                     ["snowboards", /(?:snow|split)boards?\b(?! (?:boot|binding|bag|tool|leash|skin))/i]];
-const SEX_WORDS = {men: "men mens", women: "women womens ladies", kids: "kids youth children junior boys girls", unisex: "unisex men mens women womens ladies"};
+const SEX_WORDS = {men: "men mens", women: "women womens ladies", kids: "kids youth children junior", unisex: "unisex men mens women womens ladies"};
 const ALIKE = [["hoodie", "hoody", "hooded"], ["tee", "tshirt"], ["beanie", "toque"], ["mitt", "mitten"], ["pant", "trouser"], ["jacket", "coat"],
-               ["backpack", "daypack", "rucksack"]];
-const oneWord = (s) => s.replace(/\b(t|tee)[ -]shirt/gi, "tshirt").replace(/\bgore[ -]tex/gi, "goretex").replace(/\bflip[ -]flop/gi, "flipflop");
-const nameWords = (p) => p.nw ??= " " + [words(p.name), p.name.split(/\s+/).map(squash).join(" "), words(oneWord(p.name)), words(p.brand), p.bkey,
-  p.bkey.replace(/^the/, ""), words(p.shoe)].join(" ") + " ";
-const hay = (p) => p.hay ??= nameWords(p) + [p.words, SEX_WORDS[p.sex], p.age === "Baby" ? "baby toddler infant" : "", KIND_WORDS[p.kind] || "",
+               ["backpack", "daypack", "rucksack"], ["puffer", "puffy", "puffie"], ["legging", "tight"], ["fanny", "waist", "hip", "lumbar"]];
+// "Ski jacket" and "snowboard pants" find the same things, and few puffers or base layers call themselves that.
+const MADE_FOR = [[/ (?:ski|snowboard|snow|snowpants?) /, "ski skiing snowboard snowboarding snow"], [/ (?:bike|biking|cycling|mtb) /, "mountain bike biking cycling mtb"],
+                  [/\bbaselayer|\bbase\b.*\blayer|\bunderwear\b|capilene (?:mid|therm|air)|\blifa\b|thermal (?:crew|top|bottom|tight|pant)/, "baselayer long underwear thermals"]];
+const PUFFY = /puff|\bdown\b|thermoball|nuptse|\bcerium|\bthorium|\batom\b|\bproton\b|microlight|nano-?air|insulator|insulated (?:jacket|hood|parka)/i;
+const NOT_PUFFY = /button|shell|gore|\b[23]l\b|fleece|flannel|shirt|\brain/i;
+// A shirt's "short" is its sleeves, not a pair of shorts.
+const alsoCalled = (p) => p.kind === "tops" ? p.words.replace(/\b(short|long)\b/g, /\bsleeve/.test(p.words) ? "$1sleeve" : "") : p.words;
+const wears = (p) => WEAR.includes(p.kind) || p.kind === "accessories" || p.kind === "packs";
+const oneWord = (s) => s.replace(/\b(t|tee)[ -]shirt/gi, "tshirt").replace(/\bgore[ -]tex/gi, "goretex").replace(/\bflip[ -]flop/gi, "flipflop")
+  .replace(/\b(short|long)[ -]sleeved?\b/gi, "$1sleeve").replace(/\brain ?coat/gi, "rain coat").replace(/\barc[ '’]?teryx/gi, "arcteryx")
+  .replace(/\bbase ?layer|\blong johns?\b|\b(?:long|thermal) underwear\b/gi, "baselayer").replace(/\btennis shoes?\b/gi, "sneakers");
+const nameWords = (p) => p.nw ??= " " + [words(oneWord(p.name)), p.name.split(/\s+/).map(squash).join(" "), words(p.brand), p.bkey, "=" + p.bkey,
+  p.bkey.replace(/^the/, ""), words(p.shoe)].join(" ").replace(/\b(?:short|long) sleeved?\b/g, "") + " ";
+const hay = (p) => p.hay ??= nameWords(p) + [alsoCalled(p), SEX_WORDS[p.sex], p.age === "Baby" ? "baby toddler infant" : "", KIND_WORDS[p.kind] || "",
+  p.sex === "kids" ? (/\bgirl/i.test(p.name) ? "girls" : /\bboy/i.test(p.name) ? "boys" : "boys girls") : "",
   /running|casual/i.test(p.shoe) ? "sneakers" : "", p.kind === "snow" ? SNOW_WORDS.filter(([, rx]) => rx.test(p.name)).map(([w]) => w).join(" ") : "",
+  ...(wears(p) ? MADE_FOR.filter(([rx]) => rx.test(p.nw + p.words + " ")).map(([, w]) => w) : []),
+  p.kind === "tops" && PUFFY.test(p.name) && !NOT_PUFFY.test(p.name) ? "puffer" : "", / bra /.test(p.nw) ? "sports" : "",
   SWIM.test(p.name) && !NOT_SWIM.test(p.name) ? "swim trunks boardshorts swimsuit" : "", p.pack ? "backpacks packs" : "",
   p.tech.map(x => words(x) + " " + squash(x)).join(" "), p.specs.map(squash).join(" "),
-  ...new Set(p.offers.flatMap(o => [words(o.color), words(SHOPS[o.shop].name), words(o.cond), o.year]))].join(" ") + " ";
+  ...new Set(p.offers.flatMap(o => [words(o.color), SHOPS[o.shop].key, SHOPS[o.shop].own, words(o.cond), o.year]))].join(" ") + " ";
 // "size 10 boots", "mens large jacket": a size typed in the search box works like a picked one.
 const SAID_SIZES = {xxs: "XXS", xs: "XS", s: "S", small: "S", m: "M", medium: "M", l: "L", large: "L", xl: "XL", xlarge: "XL", xxl: "XXL", "2xl": "XXL", xxxl: "XXXL", "3xl": "XXXL"};
 let query = [], typed = "", typedAs = "";  // typed: "L"; typedAs: " large"
-// Each word must start a word of the product: "cap" finds caps, not escape. "Gloves" also finds glove, "hoodie" also hoody.
+// Each word must start a word of the product: "boot" finds bootie, not reboot. "Gloves" also finds glove, "hoodie" also hoody.
+// These must be the whole word: "cap" isn't for Capri pants, nor "ski" for skirts.
+const WHOLE = new Set(["cap", "ski", "tee", "bra", "top", "pack", "short", "evo"]);
+const SAYS_NOTHING = new Set(["for", "and", "the", "with", "a", "in", "of", "gear", "clothes", "clothing", "apparel", "deal", "deals", "sale", "cheap", "best"]);
 function setQuery(text) {
   typed = typedAs = "";
-  text = deaccent(oneWord(text)).replace(/\bsize (\d{1,2}(?:\.5)?|[a-z0-9]+)\b|\b(xxs|xs|small|medium|large|x-?large|xl|2xl|xxl|3xl|xxxl)\b/g, (all, said, word) => {
+  text = deaccent(oneWord(text));
+  if (/ski boot/.test(text)) text = text.replace(/(?<!size )\b(?:2\d|3[0-3])(?:\.5)?\b/, "size $&");  // "ski boots 27.5"
+  text = text.replace(/\bsize (\d{1,2}(?:\.5)?|[a-z0-9]+)\b|\b(xxs|xs|small|medium|large|x-?large|xl|2xl|xxl|3xl|xxxl)\b/g, (all, said, word) => {
     const size = /^\d+(\.5)?$/.test(said || "") ? said : SAID_SIZES[(said || word).replace("-", "")];
     if (!size) return all;
     typed = size; typedAs = " " + words(said || word); return " ";
   });
-  query = words(text).split(" ").filter(Boolean).map(w => {
+  text = words(text);
+  // "ski barn" and "half moon": everything at that shop.
+  const named = SHOPS.filter(s => ` ${text} `.includes(` ${words(s.name)} `) || text.includes(" ") && words(s.name).startsWith(text + " "));
+  const all = text.split(" ").filter(Boolean), telling = all.filter(w => !SAYS_NOTHING.has(w));
+  query = (telling.length ? telling : all).map(w => {
+    if (w === "on" && !/\b(slip|pull|step|snap|clip) on\b/.test(text)) return [" =on "];  // the brand
     const forms = new Set([w]);
     if (w.length > 3 && w.endsWith("s") && !SNOW_WORDS.some(([s]) => s === w)) { forms.add(w.slice(0, -1)); if (w.endsWith("es")) forms.add(w.slice(0, -2)); }
     for (const group of ALIKE) if (group.some(g => forms.has(g))) group.forEach(g => forms.add(g));
-    return [...forms].map(f => " " + f);
+    return [...[...forms].flatMap(f => WHOLE.has(f) ? [` ${f} `, ` ${f}s `] : " " + f),
+            ...named.filter(s => words(s.name).split(" ").includes(w)).map(s => ` ${s.key} `)];
   });
 }
 const picked = (key) => typed ? [typed] : st[key];  // key: "size" or "shoe"
+// What each product can be found by is worked out a little at a time after opening, so the first letter typed is quick on a phone.
+setTimeout(function warmUp(n = 0) {
+  for (const end = performance.now() + 6; n < PRODUCTS.length && performance.now() < end; n++) hay(PRODUCTS[n]);
+  if (n < PRODUCTS.length) setTimeout(warmUp, 25, n);
+}, 1500);
 
 /* ---------- filtering ---------- */
 const TESTS = {
@@ -533,8 +562,11 @@ function shoeSize(p, i) {  // the US size, or 0
   return (womens ? s.W : s.M) || (p.sex === "unisex" && (s.W || s.M)) || 0;
 }
 // Whether a shoe comes in one of the picked US sizes. European and British sizes differ from brand to brand, so half a size
-// either way counts.
-const shoeFits = (p, i) => { const s = shoeSize(p, i); return !!s && picked("shoe").some(x => Math.abs(x - s) <= (SIZES[i].shoe.eu || SIZES[i].shoe.uk ? .5 : 0)); };
+// either way counts. Ski boots 28 and 28.5 are the same shell, so either will do. A size of 20 or more was typed as a boot size.
+const shoeFits = (p, i) => {
+  const s = shoeSize(p, i), {eu, uk, mondo} = SIZES[i].shoe;
+  return !!s && picked("shoe").some(x => mondo ? Math.floor(mondo) === Math.floor(x >= 20 ? +x : +x + mondo - s) : Math.abs(x - s) <= (eu || uk ? .5 : 0));
+};
 // The picked sizes an offer has in stock; null when size doesn't matter for it (packs, skis).
 function sizesHit(p, o) {
   if (p.kind === "footwear") return !picked("shoe").length ? null : p.sex === "kids" && !st.gender.includes("kids") ? [] : o.sizes.filter(i => shoeFits(p, i));

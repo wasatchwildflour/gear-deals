@@ -217,6 +217,23 @@ class Names(Case):
             with self.subTest(name):
                 self.assertEqual(compare.split_colour(name, set())[0], want)
 
+    def test_what_its_made_for(self):
+        jacket = lambda title, tags="", body="", kind="tops", ptype="": gear.uses_of(kind, title, ptype, tags, body)
+        self.assertEqual(jacket("Men's Ski Jacket"), ["ski"])
+        self.assertEqual(jacket("Meadow 3-Layer Shell Jacket", body="<li>Removable powder skirt</li>"), ["ski"])
+        self.assertEqual(jacket("Sabre Jacket", tags="activity:alpine ski, Snow Outerwear"), ["ski"])
+        self.assertEqual(jacket("Synchilla Fleece Jacket", tags="snow, hiking"), ["hiking"])  # ski shops tag everything
+        self.assertEqual(jacket("Sabre Insulated Jacket", body="For resort riding on a pow day."), ["ski"])
+        self.assertEqual(jacket("Beta 3L Jacket", body="For hiking and travel in rain or snow."), [])
+        self.assertEqual([jacket(t, kind="pants") for t in ("Smythe Bib", "Freedom Insulated Pant", "Storm Rain Bib Pant", "Bib Shorts")], [["ski"], ["ski"], [], []])
+        self.assertEqual(jacket("Torrentshell Rain Jacket", tags="snow"), [])
+        self.assertEqual(jacket("Après-Ski Sweater", tags="upcycled, Eileen Fisher"), [])
+        self.assertEqual(jacket("Strider Shorts", tags="Activity_Running, runs small", kind="pants"), ["running"])
+        self.assertEqual(jacket("Dirt Craft Shorts", kind="pants", ptype="Bike Shorts"), ["bike"])
+        self.assertEqual(jacket("Speedgoat 6", tags="running", kind="footwear"), [])  # shoes have types of their own
+        self.assertEqual(dw.shop_words(["Ski Barn", "The Clymb", "Bill & Paul's"], [{"n": "Ski Jacket", "w": "ski"}] * 9),
+                         {"Ski Barn": "barn", "The Clymb": "clymb", "Bill & Paul's": "bill pauls"})
+
     def test_brands(self):
         self.all(BRANDS.of, [
             ("Arc’teryx", "Atom Hoody", ("Arc'teryx", "arcteryx"))])
