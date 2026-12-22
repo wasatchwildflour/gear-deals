@@ -1,81 +1,61 @@
 # Gear Deals
 
-A daily list of ski and outdoor gear on sale, gathered from store websites.
+A daily page of ski and outdoor gear on sale. It reads about 155 shops, works out which listings are the same product,
+and shows each product once, at its lowest price, with every other shop's price one tap away.
 
 GitHub runs the scan every morning (8:07 AM Mountain, with two later backup runs that only scan if the morning one
-didn't happen) and publishes the page with GitHub Pages. To scan right away, open the **Actions** tab, choose
-**Scan deals**, and click **Run workflow**.
+didn't happen) and publishes the page with GitHub Pages. To scan right away, use the page's **Scan now** button, or open
+the **Actions** tab, choose **Scan deals**, and click **Run workflow**.
+
+## The files
+- `deal_watcher.py`: the run itself, the price history and the page's data.
+- `shops.py`: reads the shops' catalogs, their homepage offers (free shipping, promo codes), and stock.
+- `gear.py`: what a product is: maker, type, gender, sizes, materials, condition.
+- `compare.py`: which listings are the same product, and what it usually costs.
+- `page_template.html`: the page. `config.json`: the settings. `logos/`: brand logos; for a new brand, add its website to `fetch_logos.py`
+  and run it.
+- `tests.py`: checks of all the rules, on names and prices shops really use. Run `python tests.py` before publishing a change.
+- `relay/`: the small Cloudflare Worker behind the Scan button.
 
 ## What gets scanned
-- **Arc'teryx Outlet** and **arcteryx.com**, men's and women's, with stock checked size by size.
-- **evo**: all Arc'teryx, plus everything in evo's sale section.
-- **Other stores** (`catalog_stores` in `config.json`): Shopify stores whose public catalogs are read, such as Sports Basement,
-  Ski Essentials, Strafe, Flylow, Burton, Gear Exchange, Ascent Outdoors, Neptune Mountaineering, Alpenglow Sports, Skirack,
-  Jans, Mountain Chalet, Gear West, Paragon Sports, Gearhead Outfitters, Proozy, Outdoor Play, Stio, Black Diamond,
-  Cotopaxi, Topo Designs, Blauer Board Shop, Bivouac, Ski & Tennis Station, Gorsuch, Utah Ski Gear, Darkside Snowboards,
-  Second Ascent and Ski Country Sports.
-  From these stores only the brands in `brand_tiers` are kept, plus shoes from the brands in `footwear_brands`,
-  plus the types in `also_keep`: ski helmets and cashmere sweaters from every brand, Smith goggles and Gregory backpacks.
-- **Surf and fly shops** (Patagonia, including its swim trunks): Real Watersports, Cleanline Surf, Jack's Surfboards,
-  Wetsuit Wearhouse, Sun Diego, Fly Fish Food, Lost Coast Outfitters, Vail Valley Anglers, Front Range Anglers,
-  Westbank Anglers, Fly and Field, Ashland Fly Shop and Madison River Outfitters. Same rules as the other stores.
-- **Shoe retailers read like the other stores** (only `footwear_brands` shoes, so their fashion brands stay out):
-  Shoebacca and Lucky Feet.
-- **Helmet and goggle makers:** Smith, Anon, Pret and Bern. Only their ski helmets (and Smith's goggles) are kept;
-  `"brand"` names the maker when the store's vendor field says something else ("Anonoptics", "Bern Helmets").
-- **Shoe stores** (`"footwear_only": true`): Lowa, Altra, La Sportiva, Xero Shoes, Oboz, Lems, KEEN, Astral, Muck Boot,
-  Luna Sandals, Runners Plus, Portland Running Company, Gazelle Sports, Pacers Running, Playmakers, Potomac River
-  Running, Tradehome and XTRATUF.
-  Only their shoes are kept, from every brand.
-- **New Balance 9060 shops:** Kith, Shoe Palace, DTLR, Feature, Lapstone & Hammer, Sneaker Politics, Villa, Daddies
-  Board Shop, Renarts, Sole Classics and Undefeated. Only their New Balance collection is read (`"path"`), only names
-  matching `"only": "9060"` are kept, and kids' sizes are skipped, so their other sneakers don't flood the page.
-- **Cashmere shops:** Gobi Cashmere, White + Warren, Naadam, Naked Cashmere, N.Peal, Kinross, Guest in Residence,
-  Autumn Cashmere, State Cashmere, Minnie Rose, InCashmere, Everlane, Jenni Kayne, Nili Lotan, Khaite, FRAME, Velvet,
-  Alex Mill, Marine Layer, Mott & Bow, Club Monaco, ATM, J.Press and Hampden. Read like the other stores, so only their
-  cashmere sweaters are kept (men's and women's; kids' are skipped). `"gender"` labels a shop that sells to women or
-  men only and doesn't say so on its products (White + Warren, Jenni Kayne, J.Press).
-Shopify only lets a catalog be read 25,000 products deep. For bigger stores (Proozy, Gear Exchange, Shoebacca) the scanner also
-reads the store's brand collections for the brands it keeps, and its ski helmet, ski goggle and cashmere collections. If a store can't be read, the page shows its deals from the last scan,
-marked "Not rechecked", for up to 3 days. Rental listings are skipped.
+- **Arc'teryx, Arc'teryx Outlet and evo** have readers of their own. Every other shop is in `catalog_stores` in
+  `config.json`. Most run on Shopify, which publishes its catalog; a few run on Lightspeed or WooCommerce (`"platform"`).
+- **What's kept:** the brands in `brand_tiers`, shoes from the brands in `footwear_brands`, and the types in `also_keep`:
+  ski helmets and cashmere sweaters from every brand, Smith goggles, Gregory backpacks and Kahtoola spikes. Shoe shops
+  (`"footwear_only": true`) keep the shoes of every brand.
+- **New Balance 9060s** come from ten sneaker shops of which only the 9060s are read (`"path"` and `"only"`), adults' sizes only.
+- **Left out:** rentals, lessons, gift cards, spare parts, and the brands in `exclude_brands`.
+- Shops that block automated reading are left out on purpose; the scanner doesn't try to get around it. So are shops
+  priced in Canadian dollars, pounds or euros.
+- If a shop can't be read, the page keeps its deals from the last scan, marked "Not rechecked", for up to 3 days.
 
-Stores that block automated checks are left out on purpose; the scanner doesn't try to get around bot protection.
-Stores priced in Canadian dollars, pounds or euros are skipped so prices stay in US dollars.
+## Finding the best price
+- **Same product, one card.** Listings are matched by the maker's barcodes and style numbers, then by name with the brand,
+  colours, seasons and filler words taken out. Men's, women's and children's versions, and used gear, stay apart.
+- **Usual price.** What most shops charge at full price, with the maker's own shop counting double.
+- **Made-up discounts.** When a shop's "was" price is well above what other shops agree on, the discount is worked out from
+  the usual price instead, and the card says so. The same when a shop marks down an already lowered price.
+- **Unmarked sales.** A shop that sells at least 20% under what other shops agree on is on the page even if it doesn't call
+  it a sale. So is a shop that beats every sale price found.
+- **Sales hidden from the catalog.** Burton, Ski Essentials and Alpenglow Sports only show sale prices on the product's own
+  page. `"sale_tags"` marks those products, and their pages are read too.
+- **Price history.** The page says when a price is new, dropped, or the lowest seen so far.
+- **The same size counts.** Price, original price and discount always come from the same size, and sizes with another price
+  say so.
 
 ## The page
-- **Filters:** search, Men/Women/Unisex/Kids, Brand, Type, Size, Shoe type, Shoe size and Material take any number of ticks
-  (none ticked means any). Min off and Sort pick one value. New & price drops is a single checkbox.
-  Size applies to clothing; Shoe size and Shoe type apply to shoes; gear with no sizes always shows.
-- **Search** also finds swim shorts by "swim", "trunks" or "boardshorts" (Patagonia's Baggies, Wavefarer, Hydropeak).
-- **Types:** jackets & tops, cashmere sweaters, pants & bibs, gloves, footwear, hats & accessories, packs & bags,
-  ski & snowboard gear, ski helmets, ski goggles, camping & climbing, and other. Types and materials are read from product
-  names, store categories and descriptions. Men's/women's comes from the name, then the store's tags, its category and
-  the product's web address.
-- **Cashmere sweaters:** sweaters, cardigans, hoodies, polos and vests that are at least half cashmere. Where the shop
-  states the mix ("70% cotton, 30% cashmere", including in its tags), that decides; otherwise the name has to say
-  cashmere without naming another fibre ("Cotton Cashmere" is usually 5-15%), or the shop has to call it pure cashmere.
-  Scarves, hats, socks, pants, dresses, coats, tanks and lounge sets aren't sweaters; "baby cashmere" is a fibre, not a
-  baby's sweater. Searching "cashmere sweater" also finds a "Cashmere Crew".
-- **Ski helmets:** shops file ski, bike and climbing helmets together, so a helmet's use is read from its name, then the
-  shop's category, then the safety standards in its description (EN 1077 / ASTM F2040 = ski, EN 1078 / CPSC = bike,
-  EN 12492 / UIAA = climbing, EN 1385 = water), then its tags and description. Climbing helmets go under camping &
-  climbing; bike, surf, kayak and other helmets under other. A helmet-and-goggle package counts as a ski helmet.
-- **Ski goggles:** goggles named by the product or the shop's category, without lenses, cases, cloths, straps, or
-  bike, moto and swim goggles. Searching "ski helmet" or "goggles" also finds ones whose names don't say so ("Squad MAG").
-- **Gregory backpacks:** daypacks, hydration packs, and backpacking and travel packs. Gregory often names a pack by the
-  model alone ("Maya 20"), so its products that no rule types are counted as packs. Its duffels, totes, waist packs,
-  Alpaca camp storage, luggage, rain covers, reservoirs and spare parts aren't backpacks; a "Carry-On" is one when the
-  shop files it under packs (the Border travel packs, not the wheeled Cache). Searching "backpack" also finds packs
-  whose names don't say so ("Baltoro 65").
-- **FREE SHIPPING** tags an item when it alone reaches the shop's free-shipping total, read from the shop's homepage
-  banner each scan ("Free shipping on orders over $99"), or when the shop tags the product itself (DTLR, Shoe Palace).
-  Members-only, code-only, bulk-only and holiday offers don't count. `"free_shipping_over": {"Shop": 99}` in
-  config.json overrides a shop (`null` = no free shipping). The shop list shows each shop's minimum.
-- **Cards** show the brand logo, Men's/Women's/Kids', material tags and sizes in stock.
-  **CHECK PRICE** marks 75%+ off at a reseller, which is usually a wrong "original price" from the store
-  (a brand's own store isn't flagged).
-- **Scan now:** anyone can start a fresh scan from the button at the top (at most one an hour). It counts down for as
-  long as the last full scan took, then turns into **Refresh** once the new prices are published. On the home screen, pulling down reloads.
+- **Search** understands sizes and who it's for ("mens size 10 hiking boots", "smith goggles", "9060"), and finds things by
+  what they are even if the name doesn't say ("swim trunks" finds Baggies, "backpack" finds a Baltoro 65).
+- **Filters:** men/women/unisex/kids, type, discount, price, brand, clothing size, shoe size and type, material, shop, "New &
+  price drops", "Free shipping" and "Hide used & demo gear". Links keep the filters, so a filtered page can be shared.
+  **40%+ off** shows by default; the page holds everything from 20%.
+- **A card** shows the lowest price, the shop, sizes in stock there and the tags: free shipping, new, price drop, final
+  sale, used, **CHECK PRICE** (75%+ off at a reseller, often a wrong original price).
+- **Compare** opens every shop's price for the product, by size and colour, with shipping and promo codes.
+- **FREE SHIPPING** means this item alone reaches the shop's free-shipping total, as its homepage states it, or the shop tags
+  the product itself. Offers for members, with codes, or for bulk orders don't count.
+- **Scan now:** anyone can start a fresh scan (at most one an hour). It counts down for as long as the last full scan took,
+  then turns into **Refresh**. On the home screen, pulling down reloads.
 
 ## Scan button relay (`relay/`)
 The page can't hold a GitHub key, so the button talks to a small Cloudflare Worker (`relay/worker.js`) that holds one.
@@ -85,18 +65,23 @@ The page can't hold a GitHub key, so the button talks to a small Cloudflare Work
    `npx wrangler secret put GITHUB_TOKEN` and paste the token. In the dashboard the token is a **Secret** named
    `GITHUB_TOKEN` under the worker's Settings → Variables and Secrets.
 3. Put the worker's address in `config.json` as `scan_api`. With it empty, the button just reloads the page.
-- **Prices change quickly.** Always check the store's page before buying.
 
 ## Settings (`config.json`)
-- `min_discount_percent`: what counts as a great deal (40); `collect_from_percent`: the lowest discount kept (20).
-- `brand_tiers`: brands that `watch_only` stores collect. `footwear_brands`: shoe brands those stores also collect.
-- `also_keep`: types those stores also collect whatever the brand tier: `{"kind": "helmets"}` and
-  `{"kind": "cashmere"}` (every brand), `{"kind": "goggles", "brands": ["Smith"]}` and
-  `{"kind": "backpacks", "brands": ["Gregory"]}` (only the brands listed; "Smith" also matches "Smith Optics").
-  "backpacks" are the packs worn on the back, out of packs & bags.
-- `exclude_brands`: brands left out everywhere (now Jones, which also drops Jones New York).
-- `catalog_stores`: Shopify stores to read. `footwear_only` keeps only shoes; `default_shoe_type` is used when a shoe's
-  type can't be worked out from its name; `gender` ("women" or "men") labels products that don't say.
+- `min_discount_percent`: the discount shown by default (40). `collect_from_percent`: the lowest discount kept (20).
+- `brand_tiers`: the brands to follow; a higher tier counts for more in "Best deals". `footwear_brands`: brands whose shoes are kept too.
+- `also_keep`: types kept whatever the brand: `{"kind": "helmets"}`, `{"kind": "cashmere"}`, or only from some brands:
+  `{"kind": "goggles", "brands": ["Smith"]}`, `{"kind": "backpacks", "brands": ["Gregory"]}`.
+- `exclude_brands`: brands left out everywhere.
+- `free_shipping_over`: overrides a shop's free-shipping total, for example `{"Shop": 99}`, or `{"Shop": null}` for none.
+- `request_delay_seconds`: the pause between two requests to the same shop.
+- `catalog_stores`, one line per shop. Besides `store` and `base_url`:
+  - `platform`: `lightspeed` or `woocommerce`; Shopify when left out.
+  - `footwear_only`: keep only shoes, from every brand. `default_shoe_type`: when a shoe's name doesn't tell.
+  - `brand`: the maker, for a brand's own shop that writes something else on its products.
+  - `gender`: for a shop that only sells to `women` or `men` and doesn't say so.
+  - `path` and `only`: read one collection, and keep just the names that match.
+  - `sale_tags`: tags of products whose sale price is only on their own page.
+  - `sections`: collections to read as well when a catalog is over Shopify's limit of 25,000 products.
 
 ## Run it yourself
 Python 3.10+ with no extra packages:
@@ -105,5 +90,4 @@ Python 3.10+ with no extra packages:
 python deal_watcher.py
 ```
 
-It writes `deals.html` (and `version.json`, which the published page checks for newer scans).
-`python fetch_logos.py` saves logos for brands added to its list into `logos/` (`--force` fetches them all again).
+It writes `deals.html`, which works on its own. The price history is in `data/`.

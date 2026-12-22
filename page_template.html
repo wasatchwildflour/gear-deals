@@ -4,118 +4,223 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gear Deals · Outdoor gear on sale</title>
-<meta name="description" content="Ski, snow and outdoor gear on sale from dozens of shops, updated every morning.">
+<meta name="description" content="Ski and outdoor gear on sale, with the same item's price compared across __SHOPS__ shops. Updated every morning.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gear Deals">
+<meta property="og:description" content="__DEALS__ ski and outdoor deals at 40%+ off, with prices compared across __SHOPS__ shops. Updated every morning.">
+<meta property="og:url" content="https://wasatchwildflour.github.io/gear-deals/">
+<meta property="og:image" content="https://wasatchwildflour.github.io/gear-deals/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Gear Deals">
-<meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121416" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%232f8a6b'/%3E%3Cpath transform='rotate%28-30 20 20%29' d='M14 9.5h15a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H14a2 2 0 0 1-1.5-.7l-6-8.2a2.2 2.2 0 0 1 0-2.6l6-8.2a2 2 0 0 1 1.5-.7z' fill='%23fff'/%3E%3Ccircle cx='11.6' cy='24.3' r='1.9' fill='%232f8a6b'/%3E%3Cpath d='M15.5 26l7-11 7 11z' fill='%232f8a6b'/%3E%3Cpath d='M20.15 18.7l2.35-3.7 2.35 3.7-1.2 1.1-1.15-1.1-1.15 1.1z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%232f8a6b'/%3E%3Cpath transform='rotate%28-30 20 20%29' d='M14 9.5h15a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H14a2 2 0 0 1-1.5-.7l-6-8.5a2.2 2.2 0 0 1 0-2.6l6-8.5a2 2 0 0 1 1.5-.7z' fill='%23fff'/%3E%3Ccircle cx='11.6' cy='24.3' r='1.9' fill='%232f8a6b'/%3E%3Cpath d='M15.5 26l7-11 7 11z' fill='%232f8a6b'/%3E%3Cpath d='M20.15 18.7l2.35-3.7 2.35 3.7-1.2 1.1-1.15-1.1-1.15 1.1z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root {
-  --bg: #f4f3ef; --card: #ffffff; --ink: #1b1d1f; --muted: #686d73; --line: #e2e0da; --soft: #efede8;
-  --accent: #1f5c4a; --accent-ink: #ffffff; --accent-soft: #e2f0ea; --deal: #c0322a; --new: #1d5fd1;
-  --warn-bg: #fff4d6; --warn-ink: #6b4e00; --chip: #eeece7; --chip-mine: #d9efe6; --chip-mine-ink: #164637;
-  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.05);
+  --bg: #f6f5f1; --card: #ffffff; --ink: #1a1c1e; --muted: #5b6066; --line: #dedbd3; --soft: #ebe9e2;
+  --accent: #1f5c4a; --accent-ink: #ffffff; --accent-soft: #dfeee8; --deal: #b3261e; --badge: #bf2f27; --link: #1f5c4a;
+  --warn-bg: #fff2cc; --warn-ink: #5f4500; --good: #17663f; --good-bg: #dcf1e5;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 3px 12px rgba(0,0,0,.05); --big-shadow: 0 18px 60px rgba(0,0,0,.3);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #121416; --card: #1c1f21; --ink: #ecebe8; --muted: #9aa0a6; --line: #2d3134; --soft: #24282b;
-    --accent: #5cc0a0; --accent-ink: #0d1f19; --accent-soft: #19332b; --deal: #ff7b70; --new: #8ab4ff;
-    --warn-bg: #3a3014; --warn-ink: #f3d98b; --chip: #2a2e31; --chip-mine: #1d4236; --chip-mine-ink: #bdf0dc;
-    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25); color-scheme: dark;
+  :root {
+    --bg: #121416; --card: #1b1e20; --ink: #edece9; --muted: #a5abb1; --line: #32373a; --soft: #272b2e;
+    --accent: #5cc0a0; --accent-ink: #0b1c17; --accent-soft: #1a362d; --deal: #ff9087; --badge: #c23a31; --link: #7fd3b8;
+    --warn-bg: #3a3014; --warn-ink: #f6dd96; --good: #8fe0b4; --good-bg: #17382a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 3px 12px rgba(0,0,0,.25); --big-shadow: 0 18px 60px rgba(0,0,0,.6); color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
-  --bg: #121416; --card: #1c1f21; --ink: #ecebe8; --muted: #9aa0a6; --line: #2d3134; --soft: #24282b;
-  --accent: #5cc0a0; --accent-ink: #0d1f19; --accent-soft: #19332b; --deal: #ff7b70; --new: #8ab4ff;
-  --warn-bg: #3a3014; --warn-ink: #f3d98b; --chip: #2a2e31; --chip-mine: #1d4236; --chip-mine-ink: #bdf0dc;
-  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25); color-scheme: dark;
-}
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink);
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
-.wrap { max-width: 1280px; margin: 0 auto; padding: 22px 16px 60px; }
-button, select, input { font: inherit; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 70px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased; }
+body.locked { overflow: hidden; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+.wrap { max-width: 1360px; margin: 0 auto; padding: 16px 20px 60px; }
+.linkish { border: 0; background: none; padding: 0; color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 7px 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; }
+.btn:hover { border-color: var(--muted); }
+.btn.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn svg { width: 16px; height: 16px; flex: none; }
 
 /* Header */
 .titlebar { display: flex; align-items: center; gap: 12px; }
-.titlebar > div:nth-child(2) { flex: 1; min-width: 0; }
-.scan { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--soft);
-  color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 650; padding: 8px 12px; border-radius: 10px; cursor: pointer;
-  font-variant-numeric: tabular-nums; }
-.scan:disabled { cursor: default; opacity: .9; }
-.scan svg { width: 16px; height: 16px; flex: none; }
-.scan.busy svg { animation: spin 1.2s linear infinite; }
-.scan.ready { background: var(--accent); border-color: var(--accent); color: #fff; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.scannote { margin: 10px 0 0; font-size: 13px; color: var(--muted); text-align: right; }
-@media (max-width: 520px) { .scan { padding: 8px 10px; font-size: 13px; } .scannote { text-align: left; } }
-.mark { width: 48px; height: 48px; flex: none; }
+.mark { width: 42px; height: 42px; flex: none; }
 .mark svg { width: 100%; height: 100%; display: block; }
-h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; line-height: 1.1; }
-.tagline { color: var(--muted); font-size: 14.5px; margin-top: 3px; max-width: 70ch; }
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0 0; }
-.stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); }
-.stat .k { font-size: 12px; color: var(--muted); }
-.stat .v { font-size: 22px; font-weight: 750; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-.stat .v small { font-size: 12.5px; font-weight: 500; color: var(--muted); margin-left: 4px; }
-.stat .v.deal { color: var(--deal); }
-.sources { margin-top: 10px; font-size: 13px; color: var(--muted); }
-.sources summary { cursor: pointer; width: fit-content; list-style: none; }
-.sources summary::-webkit-details-marker { display: none; }
-.sources summary::after { content: " · Show shops"; color: var(--accent); font-weight: 600; }
-.sources[open] summary::after { content: " · Hide shops"; }
-.sources summary b { color: var(--ink); font-weight: 600; }
-.srclist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.src { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
-.src.bad { color: var(--deal); border-color: var(--deal); }
-.warn { background: var(--warn-bg); color: var(--warn-ink); padding: 10px 14px; border-radius: 10px; margin: 14px 0 0; font-size: 14px; }
+.titles { flex: 1; min-width: 0; }
+h1 { font-size: 24px; letter-spacing: -0.02em; line-height: 1.15; }
+.status { color: var(--muted); font-size: 14px; }
+.status .linkish { padding: 8px 4px; margin: -8px -4px; }  /* easier to tap */
+.scan { flex: none; font-variant-numeric: tabular-nums; }
+.scan:disabled { cursor: default; opacity: .9; }
+.scan.busy svg { animation: spin 1.2s linear infinite; }
+.scan.ready { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.scannote { margin-top: 8px; font-size: 13.5px; color: var(--muted); text-align: right; }
+.warn { background: var(--warn-bg); color: var(--warn-ink); padding: 10px 14px; border-radius: 10px; margin-top: 12px; font-size: 14px; }
 
-/* Filters */
-.filters { position: sticky; top: 0; z-index: 5; margin: 18px 0 6px; padding: 12px 14px; background: var(--card);
-  border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
-.frow { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
-.filters label, .filters .fl { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-/* Checkbox dropdowns: tick any number of options; none ticked means any. */
-.ms { position: relative; }
-.msbtn { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; padding: 6px 9px; border-radius: 9px; border: 1px solid var(--line);
-  background: var(--bg); color: var(--ink); cursor: pointer; max-width: 230px; text-align: left; }
-.msbtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.msbtn.set { border-color: var(--accent); }
-.msbtn b { font-size: 11.5px; font-weight: 800; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 0 6px; flex: none; }
-.msbtn svg { width: 14px; height: 14px; flex: none; color: var(--muted); margin-left: auto; }
-.mspop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 270px; max-width: 340px; background: var(--card);
-  border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 6px; }
-.msopts { max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
-.msgroup { font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 8px 8px 2px; text-transform: uppercase; letter-spacing: .04em; }
-.filters .msopt { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; color: var(--ink); font-size: 14px; }
-.filters .msopt:hover { background: var(--chip); }
-.msopt small { color: var(--muted); margin-left: auto; padding-left: 10px; font-size: 12px; white-space: nowrap; }
-.msfoot { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); margin-top: 4px; padding: 6px 4px 2px; }
-.msfoot button { border: 0; background: none; color: var(--accent); font-weight: 650; cursor: pointer; font-size: 13.5px; padding: 4px; }
-.msfoot button:disabled { color: var(--muted); cursor: default; }
-select, .search input { font-size: 14px; padding: 6px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
-select:focus, .search input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.search { position: relative; flex: 1 1 220px; max-width: 340px; }
-.search input { width: 100%; padding-left: 32px; }
-.search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--muted); }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--bg); }
-.seg button { font-size: 13.5px; border: 0; background: transparent; color: var(--ink); padding: 6px 12px; cursor: pointer; }
+/* Search, who it's for, type */
+.tools { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px; padding: 10px 0; margin-top: 6px; background: var(--bg); }
+.search { position: relative; flex: 1 1 260px; max-width: 520px; }
+.search input { width: 100%; height: 44px; padding: 6px 12px 6px 38px; border-radius: 11px; border: 1px solid var(--line); background: var(--card); font-size: 16px; }
+.search input::placeholder { color: var(--muted); opacity: 1; }
+.search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--muted); pointer-events: none; }
+.seg { display: flex; height: 44px; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; background: var(--card); }
+.seg button { flex: 1; border: 0; background: transparent; padding: 0 15px; font-size: 14.5px; }
 .seg button + button { border-left: 1px solid var(--line); }
-.seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.seg button.on::before { content: "✓ "; }
-input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
-.reset { margin-left: auto; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 9px;
-  padding: 6px 12px; cursor: pointer; font-size: 13px; }
-.reset:hover { color: var(--ink); border-color: var(--muted); }
-[hidden] { display: none !important; }
-.ftoggle, .fdone { display: none; }
-.fcount { display: inline-grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
-  background: var(--accent); color: var(--accent-ink); font-size: 11.5px; font-weight: 800; margin-left: 2px; }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); font-weight: 650; }
+.seg button:focus-visible { outline-offset: -3px; }
+.ftoggle { height: 44px; }
+.ftoggle b { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 12px; line-height: 20px; text-align: center; }
+.kinds { display: flex; flex-wrap: wrap; gap: 7px; padding: 4px 0 2px; }
+.kinds button, .achip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 13px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); font-size: 14px; white-space: nowrap; }
+.kinds button:hover { border-color: var(--muted); }
+.kinds button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 650; }
+
+/* Filters: a column beside the deals, or a full screen on phones */
+.layout { display: grid; grid-template-columns: 244px minmax(0, 1fr); gap: 26px; margin-top: 16px; align-items: start; }
+.side, .opts, .dbody { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.side { position: sticky; top: 74px; max-height: calc(100vh - 86px); overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 12px 2px; }
+.fg { border-bottom: 1px solid var(--line); }
+.fg > summary { display: flex; align-items: center; gap: 8px; padding: 12px 0; font-weight: 650; font-size: 14.5px; cursor: pointer; list-style: none; }
+.fg > summary::-webkit-details-marker { display: none; }
+.fg > summary::after { content: ""; width: 7px; height: 7px; margin: -3px 4px 0 auto; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); flex: none; }
+.fg[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.fg .picked { color: var(--link); font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.fg.plain { padding: 2px 0 12px; }
+.fpair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fpair label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+select { height: 40px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 14.5px; min-width: 0; }
+.check { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 14.5px; cursor: pointer; }
+.check small { color: var(--muted); font-size: 12.5px; margin-left: auto; padding-left: 8px; white-space: nowrap; }
+input[type=checkbox] { accent-color: var(--accent); width: 17px; height: 17px; margin: 0; flex: none; }
+.opts { max-height: 290px; overflow-y: auto; overscroll-behavior: contain; padding: 0 2px 12px; }
+.find { width: 100%; height: 38px; padding: 0 11px; margin: 0 0 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 14.5px; }
+.ogroup { font-size: 12.5px; color: var(--muted); padding: 6px 0 4px; flex-basis: 100%; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; max-height: none; }
+.pill { position: relative; }
+.pill input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pill span { display: block; min-width: 40px; padding: 6px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); font-size: 14px; text-align: center; }
+.pill:hover span { border-color: var(--muted); }
+.pill input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 650; }
+.pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Results */
+.rhead { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.rhead h2 { font-size: 19px; letter-spacing: -0.01em; margin-right: auto; }
+.rhead label { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.active { display: flex; flex-wrap: wrap; gap: 7px; }
+.active:not(:empty) { padding-top: 8px; }
+.achip { min-height: 32px; padding: 3px 10px 3px 12px; font-size: 13.5px; background: var(--accent-soft); border-color: transparent; }
+.achip::after { content: "×"; font-size: 17px; line-height: 1; margin-top: -1px; }
+.achip.all { background: none; color: var(--link); font-weight: 600; padding: 3px 6px; text-decoration: underline; text-underline-offset: 2px; }
+.achip.all::after { content: none; }
+.hint { color: var(--muted); font-size: 14px; padding-top: 8px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(218px, 1fr)); gap: 14px; margin-top: 12px; }
+.card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; min-width: 0; }
+@media (hover: hover) { .card { transition: transform .12s, border-color .12s; } .card:hover { transform: translateY(-2px); border-color: var(--muted); } }
+.img { position: relative; aspect-ratio: 1; background: #fff; overflow: hidden; }
+.img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.img.noimg::before { content: "No photo"; position: absolute; inset: 0; display: grid; place-items: center; color: #6b6b6b; font-size: 13px; }
+.pct { position: absolute; top: 9px; left: 9px; background: var(--badge); color: #fff; font-weight: 800; font-size: 14px; padding: 3px 8px; border-radius: 8px; }
+.flags { position: absolute; top: 9px; right: 9px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.flag { font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #1d5fd1; color: #fff; }
+.flag.drop { background: #7436b5; } .flag.low { background: #17663f; } .flag.check { background: #8a5a00; } .flag.dull { background: #5b6066; }
+.body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+.brandrow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.brand { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 2px 9px 2px 2px; border-radius: 999px; color: #fff;
+  background: var(--b, #555); min-width: 0; }
+.brand > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand .mono { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; flex: none; background: rgba(255,255,255,.22); font-size: 9.5px; font-weight: 800; }
+.brand .logo { width: 22px; height: 22px; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; flex: none; }
+.sex { margin-left: auto; flex: none; font-size: 12px; color: var(--muted); font-weight: 600; }
+.name { font-weight: 650; font-size: 14.5px; line-height: 1.3; color: inherit; text-decoration: none; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.name::after { content: ""; position: absolute; inset: 0; }  /* the whole card opens the shop */
+.name:focus-visible { outline: none; }
+.card:has(.name:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.meta { color: var(--muted); font-size: 13px; }
+.price { display: flex; gap: 7px; align-items: baseline; flex-wrap: wrap; }
+.now { font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
+.was { color: var(--muted); text-decoration: line-through; font-size: 13.5px; }
+.at { font-size: 13.5px; }
+.at small { color: var(--muted); font-size: inherit; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 650; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); line-height: 18px; }
+.tag img { width: 16px; height: 16px; object-fit: contain; margin-left: -4px; border-radius: 3px; background: #fff; }
+.tag.ship { background: var(--good-bg); border-color: transparent; color: var(--good); }
+.tag.gtx { background: #111; color: #fff; border-color: #444; }
+.sizes { display: flex; flex-wrap: wrap; gap: 4px; }
+.size { font-size: 12px; padding: 1px 6px; border-radius: 5px; background: var(--soft); }
+.size.mine { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.size.more { background: none; color: var(--muted); padding: 1px 2px; }
+.cmp { position: relative; z-index: 1; margin-top: auto; width: 100%; min-height: 36px; padding: 5px 8px; font-size: 13.5px; background: var(--accent-soft); border-color: transparent; }
+.body > :nth-last-child(2) { margin-bottom: 4px; }
+.empty { color: var(--muted); padding: 26px 20px; background: var(--card); border: 1px dashed var(--line); border-radius: 14px; grid-column: 1 / -1; display: grid; gap: 12px; justify-items: start; }
+.more-btn { display: flex; margin: 20px auto 0; padding: 10px 24px; }
+footer { margin-top: 44px; color: var(--muted); font-size: 13.5px; line-height: 1.6; border-top: 1px solid var(--line); padding-top: 14px; max-width: 90ch; display: grid; gap: 8px; }
 .totop { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 6;
-  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink);
-  box-shadow: var(--shadow); display: grid; place-items: center; cursor: pointer; }
+  width: 46px; height: 46px; border-radius: 50%; padding: 0; box-shadow: var(--shadow); }
 .totop svg { width: 20px; height: 20px; }
+
+/* Dialogs: one product's prices at every shop, the list of shops, and the filters on phones */
+dialog { border: 0; padding: 0; color: var(--ink); background: var(--bg); width: min(760px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); border-radius: 18px;
+  box-shadow: var(--big-shadow); overflow: hidden; }
+dialog[open] { display: flex; flex-direction: column; }
+dialog::backdrop { background: rgba(10,12,14,.55); }
+.dhead { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--line); background: var(--card); }
+.dhead h2 { flex: 1; font-size: 17px; min-width: 0; }
+.x { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--soft); font-size: 22px; line-height: 1; padding: 0 0 2px; flex: none; }
+.dbody { overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px 22px; flex: 1; min-height: 0; }
+.dfoot { display: flex; gap: 10px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--card); }
+.dfoot .main { flex: 1; }
+.ptop { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 18px; }
+.ptop .img { border-radius: 12px; border: 1px solid var(--line); align-self: start; }
+.ptop h2 { font-size: 21px; line-height: 1.25; letter-spacing: -0.01em; margin: 6px 0 2px; }
+.ptop .now { font-size: 26px; }
+.off { color: var(--deal); font-weight: 750; }
+.facts { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; display: grid; gap: 3px; }
+.facts li { padding-left: 17px; position: relative; }
+.facts li::before { content: "✓"; position: absolute; left: 0; color: var(--good); font-weight: 800; }
+.facts li.care::before { content: "!"; left: 4px; color: var(--deal); }
+.pickrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 18px; }
+.pickrow > span { font-size: 14px; font-weight: 650; margin-right: 4px; }
+.pickrow button { min-width: 40px; padding: 5px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); font-size: 13.5px; }
+.pickrow button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 650; }
+.offer { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-top: 12px; overflow: hidden; }
+.offer.best { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.ohead { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; padding: 12px 14px 0; }
+.ohead h3 { font-size: 16px; margin-right: auto; }
+.lowest { font-size: 12px; font-weight: 700; background: var(--accent); color: var(--accent-ink); border-radius: 6px; padding: 2px 7px; align-self: center; }
+.fine { font-size: 13.5px; color: var(--muted); padding: 2px 14px 0; }
+.fine .good { color: var(--good); font-weight: 650; }
+.lines { list-style: none; margin: 8px 0 0; padding: 0; }
+.lines a { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+.lines a:hover { background: var(--accent-soft); }
+.lines a:focus-visible { outline-offset: -2px; }
+.lines .img { width: 52px; border-radius: 8px; border: 1px solid var(--line); }
+.lines .img.noimg::before { content: ""; }
+.lines b { font-weight: 650; font-size: 14.5px; }
+.lines .sizes { margin-top: 3px; }
+.go { color: var(--link); font-weight: 650; font-size: 14px; white-space: nowrap; text-align: right; }
+.go span { display: block; color: var(--ink); font-weight: 750; font-size: 15px; }
+.showall { width: 100%; border: 0; border-top: 1px solid var(--line); background: none; padding: 10px; font-weight: 600; font-size: 14px; color: var(--link); }
+.shoplist { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.shoplist td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.shoplist td:nth-child(2) { white-space: nowrap; text-align: right; padding-right: 0; }
+.shoplist small { display: block; color: var(--muted); font-size: 13px; }
+.fslot { padding-top: 6px; }
+.fslot .opts { max-height: 46dvh; }
 
 /* Pull to refresh (only when opened from the home screen, where the browser's own is missing) */
 .ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) - 48px); z-index: 20; width: 40px; height: 40px; margin-left: -20px;
@@ -125,609 +230,771 @@ input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
 .ptr svg { width: 20px; height: 20px; transition: transform .15s ease; }
 .ptr.ready { color: var(--accent); }
 .ptr.ready svg { transform: rotate(180deg); }
-.ptr.loading svg { animation: ptrspin .8s linear infinite; }
-@keyframes ptrspin { to { transform: rotate(360deg); } }
+.ptr.loading svg { animation: spin .8s linear infinite; }
 
-/* Sections */
-h2 { font-size: 18px; margin: 26px 0 12px; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-h2 .count, h3 .count { color: var(--muted); font-weight: 400; font-size: 14px; }
-h3 { font-size: 15.5px; margin: 18px 0 10px; }
-.watchbox { background: var(--accent-soft); border-radius: 16px; padding: 4px 16px 16px; margin-top: 18px; }
-.watchbox > h2 { margin-top: 14px; }
-.watchbox .hint { font-size: 13px; color: var(--muted); margin: -6px 0 6px; }
-
-/* Cards */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 14px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
-  display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: transform .12s, box-shadow .12s, border-color .12s; }
-.card:hover { transform: translateY(-2px); border-color: var(--muted); }
-.img { position: relative; aspect-ratio: 4 / 5; background: #fff; }
-.img { overflow: hidden; max-width: 100%; }
-.img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
-.img.noimg::after { content: "No photo"; position: absolute; inset: 0; display: grid; place-items: center; color: #999; font-size: 13px; }
-.pct { position: absolute; top: 10px; left: 10px; background: var(--deal); color: #fff; font-weight: 800;
-  font-size: 14px; padding: 4px 9px; border-radius: 8px; letter-spacing: -0.01em; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
-.flags { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
-.flag { font-size: 10.5px; font-weight: 800; letter-spacing: .03em; padding: 3px 7px; border-radius: 6px; background: var(--new); color: #fff; }
-.flag.drop { background: #7a3fc0; }
-.flag.stale { background: #777; }
-.flag.check { background: #b7791f; }
-.flag.ship { background: #1f7a4d; }
-.body { padding: 11px 13px 13px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.brandrow { display: flex; align-items: center; gap: 6px; }
-.brand { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
-  padding: 2px 9px 2px 2px; border-radius: 999px; color: #fff; background: var(--b, #555); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.brand .mono { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; flex: none;
-  background: rgba(255,255,255,.22); font-size: 9.5px; font-weight: 800; }
-.brand .logo { width: 22px; height: 22px; border-radius: 50%; background: #fff; object-fit: contain; padding: 2px; flex: none; }
-.sex { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px; margin-left: auto; color: #fff; flex: none; }
-.sex.men { background: #2e5e8e; } .sex.women { background: #8e2e6a; } .sex.unisex { background: #5b6470; } .sex.kids { background: #9a6a12; }
-.name { font-weight: 650; font-size: 14.5px; line-height: 1.3; }
-.meta { color: var(--muted); font-size: 12.5px; }
-.tech { display: flex; flex-wrap: wrap; gap: 4px; }
-.tchip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 650; padding: 1px 7px; border-radius: 6px;
-  border: 1px solid var(--line); color: var(--ink); background: var(--card); line-height: 18px; }
-.tchip img { width: 16px; height: 16px; object-fit: contain; margin-left: -4px; border-radius: 3px; background: #fff; }
-.tchip.gtx { background: #111; color: #fff; border-color: #111; }
-.tchip.ins { border-color: #e0a36b; color: #a35a14; }
-.tchip.safe { border-color: #e7a3a3; color: #b3261e; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tchip.gtx { background: #fff; color: #111; border-color: #fff; }
-  :root:not([data-theme="light"]) .tchip.ins { color: #f0b27a; border-color: #8a5524; }
-  :root:not([data-theme="light"]) .tchip.safe { color: #ff9d94; border-color: #7a2b26; } }
-:root[data-theme="dark"] .tchip.gtx { background: #fff; color: #111; border-color: #fff; }
-:root[data-theme="dark"] .tchip.ins { color: #f0b27a; border-color: #8a5524; }
-:root[data-theme="dark"] .tchip.safe { color: #ff9d94; border-color: #7a2b26; }
-.price { display: flex; gap: 8px; align-items: baseline; margin-top: 2px; flex-wrap: wrap; }
-.now { font-weight: 800; font-size: 18px; letter-spacing: -0.01em; }
-.was { color: var(--muted); text-decoration: line-through; font-size: 13px; }
-.save { color: var(--deal); font-size: 12.5px; font-weight: 700; margin-left: auto; }
-.sizes { display: flex; flex-wrap: wrap; gap: 4px; }
-.chip { font-size: 11.5px; padding: 1px 6px; border-radius: 5px; background: var(--chip); color: var(--muted); }
-.chip.mine { background: var(--chip-mine); color: var(--chip-mine-ink); font-weight: 700; }
-.chip.more { background: transparent; }
-.note { font-size: 12px; color: var(--muted); margin-top: auto; padding-top: 2px; }
-.note.good { color: var(--accent); font-weight: 650; }
-.empty { color: var(--muted); padding: 18px; background: var(--card); border: 1px dashed var(--line); border-radius: 12px; grid-column: 1 / -1; }
-.more-btn { display: block; margin: 18px auto 0; padding: 10px 22px; border-radius: 10px; border: 1px solid var(--line);
-  background: var(--card); color: var(--ink); cursor: pointer; font-weight: 600; box-shadow: var(--shadow); }
-.more-btn:hover { border-color: var(--muted); }
-footer { margin-top: 44px; color: var(--muted); font-size: 12.5px; line-height: 1.6; border-top: 1px solid var(--line); padding-top: 14px; }
-footer code { background: var(--soft); padding: 0 4px; border-radius: 4px; }
-
+@media (min-width: 900px) { .ftoggle { display: none; } .side input[type=checkbox] { width: 16px; height: 16px; } }
+@media (max-width: 899px) {
+  .layout { display: block; margin-top: 8px; }
+  .side { display: none; }
+  .check { padding: 9px 0; font-size: 16px; }
+  select, .find { font-size: 16px; height: 44px; }  /* 16px stops iPhone zooming in */
+  .pill span { min-width: 48px; padding: 9px 11px; font-size: 15px; }
+  .fg > summary { font-size: 16px; padding: 14px 0; }
+  #fdlg { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; margin: 0; }
+}
 @media (max-width: 760px) {
-  h1 { font-size: 23px; } .tagline { font-size: 13px; } .mark { width: 40px; height: 40px; }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-  .stat { padding: 8px 12px; } .stat .v { font-size: 19px; } .stat .v small { display: none; }
-  /* Phone filters: a compact sticky bar; everything else opens as a panel. */
-  .filters { padding: 10px 12px; gap: 8px; border-radius: 12px; margin-top: 14px; }
-  .fbar { flex-wrap: wrap; gap: 8px; }
-  .search { flex: 1 1 100%; max-width: none; }
-  .fbar .seg { flex: 1; }
-  .fbar .seg button { flex: 1; padding: 9px 6px; }
-  .ftoggle { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
-    border-radius: 9px; padding: 8px 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .ftoggle svg { width: 16px; height: 16px; }
-  .filters:not(.open) .fbody { display: none; }
-  .fbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 6px; border-top: 1px solid var(--line);
-    max-height: calc(100vh - 170px); overflow-y: auto; overscroll-behavior: contain; }
-  .fbody > label, .fbody > .fl { flex-direction: column; align-items: stretch; gap: 4px; font-size: 12.5px; min-width: 0; }
-  .fbody > .fl.open { grid-column: 1 / -1; }
-  .msbtn { width: 100%; max-width: none; font-size: 16px; padding: 9px 10px; }
-  .mspop { position: static; max-width: none; box-shadow: none; margin-top: 4px; }
-  .msopts { max-height: 260px; }
-  .fbody > label:has(input[type=checkbox]) { flex-direction: row; align-items: center; grid-column: 1 / -1; font-size: 14px; color: var(--ink); }
-  select, .search input { font-size: 16px; padding: 9px 10px; width: 100%; min-width: 0; }  /* 16px stops iPhone zooming in */
-  .search input { padding-left: 36px; }
-  .reset { margin-left: 0; padding: 10px; }
-  .fdone { display: block; border: 0; border-radius: 9px; padding: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; cursor: pointer; }
-  h2 { margin-top: 20px; }
-  .watchbox { padding: 2px 12px 12px; }
-}
-@media (max-width: 520px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .wrap { padding: 10px 12px 60px; }
+  .mark { width: 38px; height: 38px; }
+  h1 { font-size: 20px; }
+  .status { font-size: 13px; }
+  .scannote { text-align: left; }
+  /* The search row sticks; the row above it scrolls away. */
+  .tools { flex-wrap: wrap; gap: 8px; top: -52px; padding: 8px 0; margin-top: 2px; }
+  .seg { order: -1; flex: 1 1 100%; }
+  .search { max-width: none; flex: 1 1 0; }
+  .kinds { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 2px 12px 4px; scrollbar-width: none; }
+  .kinds::-webkit-scrollbar { display: none; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
   .card { border-radius: 12px; }
-  .body { padding: 9px 10px 11px; gap: 5px; }
-  .name { font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .meta { font-size: 11.5px; }
-  .now { font-size: 16px; } .save { display: none; }
-  .pct { top: 7px; left: 7px; font-size: 12.5px; padding: 3px 7px; }
-  .flags { top: 7px; right: 7px; }
-  .sex { display: none; }
-  .brand { font-size: 10.5px; }
-  .tchip { font-size: 10.5px; }
-  .more-btn { width: 100%; }
+  .body { padding: 8px 9px 9px; }
+  .name { font-size: 14px; }
+  .pct { top: 6px; left: 6px; font-size: 13px; padding: 2px 7px; }
+  .flags { top: 6px; right: 6px; }
+  .flag { font-size: 11px; padding: 2px 6px; }
+  .brand { font-size: 11.5px; }
+  .now { font-size: 18px; }
+  .rhead h2 { font-size: 17px; }
+  dialog { width: 100vw; margin: auto 0 0; max-height: 92dvh; border-radius: 18px 18px 0 0; }
+  .dbody { padding: 14px 14px 24px; }
+  .dhead { padding-left: 14px; }
+  .ptop { grid-template-columns: 104px minmax(0, 1fr); gap: 13px; }
+  .ptop h2 { font-size: 17.5px; }
+  .ptop .now { font-size: 22px; }
 }
+@media (max-width: 340px) { .grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="titlebar">
-      <div class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--accent)"/><path transform="rotate(-30 20 20)" d="M14 9.5h15a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H14a2 2 0 0 1-1.5-.7l-6-8.2a2.2 2.2 0 0 1 0-2.6l6-8.2a2 2 0 0 1 1.5-.7z" fill="#fff"/><circle cx="11.6" cy="24.3" r="1.9" fill="var(--accent)"/><path d="M15.5 26l7-11 7 11z" fill="var(--accent)"/><path d="M20.15 18.7l2.35-3.7 2.35 3.7-1.2 1.1-1.15-1.1-1.15 1.1z" fill="#fff"/></svg></div>
-      <div>
-        <h1>Gear Deals</h1>
-        <div class="tagline" id="tagline">Ski, snow and outdoor gear on sale from dozens of shops, updated every morning.</div>
-      </div>
-      <button class="scan" id="scan" type="button" title="Check every shop for new prices (takes about 15 minutes)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Scan now</span>
-      </button>
+  <header class="titlebar">
+    <div class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f8a6b"/><path transform="rotate(-30 20 20)" d="M14 9.5h15a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H14a2 2 0 0 1-1.5-.7l-6-8.5a2.2 2.2 0 0 1 0-2.6l6-8.5a2 2 0 0 1 1.5-.7z" fill="#fff"/><circle cx="11.6" cy="24.3" r="1.9" fill="#2f8a6b"/><path d="M15.5 26l7-11 7 11z" fill="#2f8a6b"/><path d="M20.15 18.7l2.35-3.7 2.35 3.7-1.2 1.1-1.15-1.1-1.15 1.1z" fill="#fff"/></svg></div>
+    <div class="titles">
+      <h1>Gear Deals</h1>
+      <p class="status"><span id="checked"></span><button class="linkish" id="shopsbtn" type="button"></button></p>
     </div>
-    <div class="scannote" id="scannote" role="status" hidden></div>
-    <div class="stats" id="stats"></div>
-    <details class="sources" id="sources"></details>
-    <div id="warn"></div>
+    <button class="btn scan" id="scan" type="button" title="Check every shop for new prices">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Scan now</span>
+    </button>
   </header>
+  <p class="scannote" id="scannote" role="status" hidden></p>
+  <p class="warn" id="warn" hidden></p>
 
-  <div class="filters" id="filters">
-    <div class="frow fbar">
-      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search gear, brands, colours, shops…" autocomplete="off"></label>
-      <div class="seg" id="gender">
-        <button data-v="men" type="button">Men</button><button data-v="women" type="button">Women</button><button data-v="unisex" type="button">Unisex</button><button data-v="kids" type="button">Kids</button>
+  <div class="tools">
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search gear, brands, shops" aria-label="Search gear, brands and shops" autocomplete="off" enterkeyhint="search"></label>
+    <div class="seg" id="gender" role="group" aria-label="Who it's for">
+      <button data-v="men" type="button">Men</button><button data-v="women" type="button">Women</button><button data-v="unisex" type="button">Unisex</button><button data-v="kids" type="button">Kids</button>
+    </div>
+    <button class="btn ftoggle" id="ftoggle" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filters<b id="fcount" hidden></b></button>
+  </div>
+  <div class="kinds" id="kinds" role="group" aria-label="Type of gear"></div>
+
+  <div class="layout">
+    <aside class="side" id="side" aria-label="Filters"><div id="filters">
+      <div class="fg plain">
+        <div class="fpair">
+          <label>Discount <select id="min"></select></label>
+          <label>Price <select id="max"></select></label>
+        </div>
       </div>
-      <button class="ftoggle" id="ftoggle" type="button" aria-expanded="false" aria-controls="fbody">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-        Filters<span class="fcount" id="fcount" hidden></span></button>
-    </div>
-    <div class="frow fbody" id="fbody">
-      <div class="fl" id="brandwrap">Brand <div class="ms" id="brand"></div></div>
-      <div class="fl" id="kindwrap">Type <div class="ms" id="kind"></div></div>
-      <div class="fl" id="sizewrap">Size <div class="ms" id="size"></div></div>
-      <div class="fl" id="shoewrap">Shoe size <div class="ms" id="shoe"></div></div>
-      <div class="fl" id="stypewrap">Shoe type <div class="ms" id="stype"></div></div>
-      <div class="fl" id="matwrap">Material <div class="ms" id="mat"></div></div>
-      <label>Min off <select id="min"></select></label>
-      <label>Sort
-        <select id="sort">
-          <option value="disc">Biggest discount</option><option value="price">Lowest price</option>
-          <option value="save">Most $ saved</option><option value="new">Newest first</option>
-        </select></label>
-      <label><input type="checkbox" id="newonly"> New &amp; price drops</label>
-      <button class="reset" id="reset" type="button">Reset filters</button>
-      <button class="fdone" id="fdone" type="button">Show deals</button>
-    </div>
+      <div class="fg plain">
+        <label class="check"><input type="checkbox" id="newonly"> New &amp; price drops</label>
+        <label class="check"><input type="checkbox" id="ship"> Free shipping</label>
+        <label class="check"><input type="checkbox" id="nouse"> Hide used &amp; demo gear</label>
+      </div>
+      <details class="fg" data-key="brand"><summary>Brand <span class="picked"></span></summary><input class="find" type="search" placeholder="Find a brand" aria-label="Find a brand"><div class="opts"></div></details>
+      <details class="fg" data-key="size"><summary>Clothing size <span class="picked"></span></summary><div class="opts pills"></div></details>
+      <details class="fg" data-key="shoe"><summary>Shoe size <span class="picked"></span></summary><div class="opts pills"></div></details>
+      <details class="fg" data-key="stype"><summary>Shoe type <span class="picked"></span></summary><div class="opts"></div></details>
+      <details class="fg" data-key="mat"><summary>Material <span class="picked"></span></summary><div class="opts"></div></details>
+      <details class="fg" data-key="shop"><summary>Shop <span class="picked"></span></summary><input class="find" type="search" placeholder="Find a shop" aria-label="Find a shop"><div class="opts"></div></details>
+    </div></aside>
+
+    <main>
+      <div class="rhead"><h2 id="count" role="status"></h2><label>Sort <select id="sort">
+        <option value="best">Best deals</option><option value="disc">Biggest discount</option><option value="price">Lowest price</option>
+        <option value="save">Most $ saved</option><option value="new">Newest</option></select></label></div>
+      <div class="active" id="active"></div>
+      <p class="hint" id="hint" hidden></p>
+      <div class="grid" id="grid"></div>
+      <button class="btn more-btn" id="more" type="button" hidden></button>
+    </main>
   </div>
 
-  <h2>All deals <span class="count" id="count"></span></h2>
-  <div class="grid" id="grid"></div>
-  <button class="more-btn" id="more" type="button" hidden></button>
-  <button class="totop" id="totop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
-
-  <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
-
-  <footer id="foot">
-    Prices and stock come from each shop's website when the page was last updated, and sales can end quickly, so check the shop before you buy.
-    Material tags like Gore-Tex and Insulated, and types like Kids or Footwear, are read from product names and descriptions, so a few items may be off.
-    Gear Deals isn't connected to any of these shops.
+  <footer>
+    <p>Every morning Gear Deals reads each shop's website, matches the same product across shops, and shows the lowest price first. Sales can end quickly, so check the price and your size at the shop before you buy.</p>
+    <p>Product matching, sizes and materials are worked out from what the shops write, so a few will be off. Gear Deals isn't connected to any of these shops.</p>
   </footer>
 </div>
 
+<button class="btn totop" id="totop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
+<div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+
+<dialog id="dlg" aria-labelledby="dlgname"></dialog>
+<dialog id="fdlg" aria-label="Filters">
+  <div class="dhead"><h2>Filters</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dbody fslot" id="fslot"></div>
+  <div class="dfoot"><button class="btn" id="fclear" type="button">Clear all</button><button class="btn main" id="fdone" type="button" data-close></button></div>
+</dialog>
+<noscript><p class="wrap">Gear Deals needs JavaScript turned on to show the deals.</p></noscript>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script type="application/json" id="logos">/*__LOGOS__*/</script>
 <script>
-const DATA = /*__DATA__*/null;
-const LOGOS = /*__LOGOS__*/{};
+"use strict";
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money = (n) => "$" + (+n || 0).toLocaleString("en-US", {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
-const LS = { get(k, d) { try { const v = localStorage.getItem("adw:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+const read = (id) => JSON.parse($(id).textContent);
+const D = read("data"), LOGOS = read("logos");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const money = (n) => "$" + n.toLocaleString("en-US", {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
+const many = (n, one, more = one + "s") => `${n.toLocaleString("en-US")} ${n === 1 ? one : more}`;
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem("adw:" + k)) ?? d; } catch { return d; } },
              set(k, v) { try { localStorage.setItem("adw:" + k, JSON.stringify(v)); } catch {} } };
-const PAGE = 60;
-const APPAREL = ["tops", "cashmere", "pants", "gloves"];
+const deaccent = (s) => (s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ø/gi, "o").toLowerCase();
+const squash = (s) => deaccent(s).replace(/[^a-z0-9]/g, "");  // "Arc'teryx" -> "arcteryx"
+const words = (s) => deaccent(s).replace(/['’`®™]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
-// DATA.share is set in the copy made for sharing (share_build.py): no saved sizes, built-in thumbnails.
-const SHARE = !!DATA.share;
-const THUMBS = {};
-let afterRender = null;
-const PHONE = window.matchMedia("(max-width: 520px)");  // the shared copy uses this to load thumbnails for the cards on screen
-const imgSrc = (i) => SHARE ? (THUMBS[i.id] || "") : i.image;
-// Multi-select filters hold a list of ticked values; an empty list means "any".
-const MULTI = ["gender", "kind", "brand", "size", "stype", "shoe", "mat"];
-const DEFAULTS = { q: "", min: DATA.threshold, sort: "disc", newonly: false,
-                   gender: [], kind: [], brand: [], size: [], stype: [], shoe: [], mat: [] };
-const fresh = () => JSON.parse(JSON.stringify(DEFAULTS));
-const st = Object.assign(fresh(), LS.get("filters2", {}));
-for (const k of MULTI) if (!Array.isArray(st[k])) st[k] = [];
-const any = (k) => !st[k].length;
-let shown = PAGE;
-
-/* ---------- brands ---------- */
-const bkey = (s) => (s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ø/gi, "o").toLowerCase().replace(/[^a-z0-9]/g, "");
-const brandOf = (i) => i.brand_display || i.brand || "";
-const BRAND_COLOURS = {"arcteryx": "#1d1d1b", "norrona": "#b3261e", "mammut": "#c8102e", "patagonia": "#1f3a5f",
-  "strafe": "#3d4b2f", "kjus": "#0b2545", "blackdiamond": "#2b2b2b", "mountainhardwear": "#4a4f55",
-  "outdoorresearch": "#7a3b1d", "thenorthface": "#b22222", "burton": "#3a3a3a", "stio": "#2f5d50", "hellyhansen": "#d0021b",
-  "rab": "#c0392b", "flylow": "#6b4f9e", "trewgear": "#2e6f8e"};
-const PALETTE = ["#2f6f73", "#6b4f9e", "#8e5b2e", "#2e5e8e", "#7a3b5b", "#4f6b2f", "#5b5b7a", "#8e2e4a"];
-function brandColour(b) {
-  const k = bkey(b);
-  for (const [name, c] of Object.entries(BRAND_COLOURS)) if (k.startsWith(name)) return c;
-  let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return PALETTE[h % PALETTE.length];
-}
-function logoFor(b) {
-  const k = bkey(b);
-  if (LOGOS[k]) return LOGOS[k];
-  for (const name of Object.keys(LOGOS)) if (name.length >= 5 && !name.includes("/") && k.startsWith(name)) return LOGOS[name];
-  return "";
-}
-
-/* ---------- sizes ---------- */
-// Clothing size from a store label: "Large (Regular - 32\")" -> L, "XX-Large" -> XXL, "34 Tall" -> 34.
-const LETTERS = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
-function sizeTok(label) {
-  let s = (label || "").toUpperCase().replace(/\(.*?\)/g, " ");
-  s = s.replace(/\b(3XL|XXXL|3X|XXX-?LARGE)\b/g, "XXXL")
-       .replace(/\b(XX-?LARGE|2X-?LARGE|2XL|2X|XXL)\b/g, "XXL")
-       .replace(/\b(EXTRA[\s-]*LARGE|X-?LARGE|XL)\b/g, "XL")
-       .replace(/\b(XX-?SMALL|XXS)\b/g, "XXS")
-       .replace(/\b(EXTRA[\s-]*SMALL|X-?SMALL|XS)\b/g, "XS")
-       .replace(/\bLARGE\b/g, "L").replace(/\bMEDIUM\b/g, "M").replace(/\bSMALL\b/g, "S");
-  const m = s.match(/\b(XXXL|XXL|XL|XXS|XS|S|M|L)\b|^\s*(\d{1,2})(?![\d.]|\s*X\b)/);
-  return m ? (m[1] || String(+m[2])) : "";
-}
-function sizeToks(i) {
-  if (!i._sz) i._sz = new Set((i.all_sizes_in_stock || []).map(sizeTok).filter(Boolean));
-  return i._sz;
-}
-// US shoe sizes from labels like "9.5", "9.5 (Regular)", "11 (US)", "W10/M9". Mondo (23-30) and letter sizes are ignored.
-function shoeSizes(i) {
-  if (i._shoe) return i._shoe;
-  const out = new Set();
-  for (const s of i.all_sizes_in_stock || []) {
-    const mw = s.match(/([MW])\s?(\d{1,2}(?:\.5)?)\s*\/\s*([MW])\s?(\d{1,2}(?:\.5)?)/i);
-    if (mw) { const want = i.gender === "women" ? "W" : "M"; out.add(String(+(mw[1].toUpperCase() === want ? mw[2] : mw[4]))); continue; }
-    const m = s.match(/^\s*(\d{1,2}(?:\.5)?)(?![\d.])/);
-    if (m && +m[1] >= 3 && +m[1] <= 16) out.add(String(+m[1]));
+/* ---------- data (written by page_data in deal_watcher.py) ---------- */
+const NEW = 1, STALE = 2, SHIPS = 4, FINAL = 8, UNMARKED = 16, OVERSTATED = 32, OWN = 64;
+const SHOPS = D.shops.map(s => ({name: s.n, key: squash(s.n), home: s.u, photos: s.i, over: s.s, codes: s.c || []}));
+const LETTERS = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "4XL", "5XL", "1X"];
+const SIZES = D.sizes.map(label => {
+  // Clothing: "M", "S/M", "XL Tall", "M (55-59cm)", and numbers: "32x30", "34 Short", "8".
+  const m = label.match(/^(X{0,3}[SL]|M|[1-5]XL?)(?:\/(X{0,3}[SL]|M))?(?=$|[ (])/), n = label.match(/^(\d{1,2})(?=$|x\d|[ (])/);
+  const wear = m ? [m[1], m[2]].filter(Boolean) : n ? [String(+n[1])] : [];
+  // US shoe sizes: "9.5", "9.5 Wide", "M 9 / W 10.5", "W 8". Ski boots come in Mondo sizes: 27.5 is a men's 9.5, a women's
+  // 10.5. European and British sizes ("EU 42", "UK 8") only convert roughly.
+  const two = label.match(/^M (\d{1,2}(?:\.5)?) \/ W (\d{1,2}(?:\.5)?)/), own = label.match(/^([MW]) (\d{1,2}(?:\.5)?)/),
+        one = label.match(/^(\d{1,2}(?:\.5)?)(?![\d.x/])/), eu = label.match(/^EU (\d{2}(?:\.5)?)( [12]\/3)?/),
+        uk = label.match(/^UK (\d{1,2}(?:\.5)?)/), both = label.match(/^(\d{1,2}(?:\.5)?)\/(\d{1,2}(?:\.5)?)$/);
+  let shoe = {};
+  if (two) shoe = {M: +two[1], W: +two[2]};
+  else if (own) shoe = {[own[1]]: +own[2]};
+  else if (eu) shoe = {eu: +eu[1] + (eu[2] ? .5 : 0)};
+  else if (uk) shoe = {uk: +uk[1]};
+  else if (both && both[2] - both[1] >= 1 && both[2] - both[1] <= 2 && +both[1] <= 16) shoe = {M: +both[1], W: +both[2]};
+  else if (one && +one[1] >= 3 && +one[1] <= 16) shoe = {M: +one[1], W: +one[1]};
+  else if (one && +one[1] >= 21 && +one[1] <= 33) shoe = {mondo: +one[1]};
+  else if (one && +one[1] >= 34 && +one[1] <= 51) shoe = {eu: +one[1]};
+  return {label, wear, shoe};
+});
+const PRODUCTS = D.products.map(p => {
+  const q = {id: p.g, name: p.n, brand: D.brands[p.b][0], tier: D.brands[p.b][1], kind: p.k, sex: p.x, shoe: p.s || "",
+             tech: (p.t || []).map(i => D.tech[i]), specs: p.f || [], pack: !!p.p, words: p.w || "",
+             usual: p.u ? p.u[0] : 0, agree: p.u ? p.u[1] : 0, maker: !!(p.u && p.u[2]), others: p.r || 0, cheaper: p.c, low: p.l, offers: []};
+  q.bkey = squash(q.brand);
+  for (const [shop, link, colors] of p.o) {
+    const url = /^https:/.test(link) ? link : `${SHOPS[shop].home}/products/${link}`;
+    for (const [color, price, was, sizes, variant, img, flags, day, more = {}] of colors)
+      q.offers.push({shop, url: variant ? `${url}?variant=${variant}` : url, color, price, was, sizes, img, flags, day,
+                     cond: more.c || "", year: more.y || "", drop: more.d || 0, claimed: more.w || 0, own: more.z || {}});
   }
-  return (i._shoe = out);
-}
-// Clothing sizes apply to clothing; shoes use "Shoe size"; gear with no sizes (packs, skis) always shows.
-function inSel(i) {
-  if (any("size") || i.kind === "footwear") return true;
-  const has = st.size.some(s => sizeToks(i).has(s));
-  return APPAREL.includes(i.kind) ? has : (!sizeToks(i).size || has);
-}
-const shoeOk = (i) => any("shoe") || i.kind !== "footwear" || st.shoe.some(s => shoeSizes(i).has(s));
+  return q;
+});
+const BY_ID = new Map(PRODUCTS.map(p => [p.id, p]));
 
-/* ---------- materials ---------- */
-const techOf = (i) => i.tech || [];
-const MATERIALS = [
-  ["gtx", "Gore-Tex (any)", i => /gore-tex/.test(i.specs || "") || techOf(i).some(x => /gore/i.test(x))],
-  ["gtxins", "Gore-Tex + insulated", i => MAT.gtx(i) && MAT.ins(i)],
-  ["gtxpro", "GORE-TEX Pro", i => techOf(i).some(x => /gore-tex pro/i.test(x))],
-  ["ins", "Insulated (any)", i => /insulated/.test(i.specs || "") || techOf(i).some(x => /insul|primaloft|coreloft|down|thinsulate|heatseeker|thermagraph/i.test(x))],
-  ["down", "Down", i => techOf(i).some(x => /^down/i.test(x))],
-  ["primaloft", "PrimaLoft", i => techOf(i).some(x => /primaloft/i.test(x))],
-  ["coreloft", "Coreloft", i => techOf(i).some(x => /coreloft/i.test(x))],
-  ["3l", "3-layer shell", i => techOf(i).includes("3L")],
-  ["2l", "2-layer shell", i => techOf(i).includes("2L")],
-  ["otherwp", "Other waterproof (H2No, Pertex…)", i => techOf(i).some(x => /h2no|pertex|ascentshell|futurelight|dryvent|bd\.dry|ventia|dermizax|event/i.test(x))],
-  ["recco", "RECCO", i => techOf(i).some(x => /recco/i.test(x))],
-];
-const MAT = Object.fromEntries(MATERIALS.map(([k, , fn]) => [k, fn]));
-
-/* ---------- filtering ---------- */
-const tierOk = () => true;
-const brandOk = (i) => any("brand") || st.brand.includes(bkey(brandOf(i)));
-const matOk = (i) => any("mat") || st.mat.some(k => MAT[k] && MAT[k](i));
-const genderOk = (i) => any("gender") || st.gender.includes(i.gender);
-const kindOk = (i) => any("kind") || st.kind.includes(i.kind);
-const SWIM = /baggies|board ?shorts?|wavefarer|\btrunks?\b|swim|hydropeak|surf shorts?/i;
-const NOT_SWIM = /jacket|vest|hat|cap\b|hood|tee\b|shirt|pullover|fleece|top\b|bra\b/i;
-// Shops often leave out what a helmet or goggle is for ("Smith Squad Mag"), or that a "Cashmere Crew" is a sweater,
-// so its type's words are searchable too.
-const KIND_WORDS = {helmets: "ski snowboard snow helmet helmets", goggles: "ski snowboard snow goggle goggles",
-                    cashmere: "cashmere sweater sweaters jumper knit knitwear"};
-function qOk(i) {
-  if (!st.q.trim()) return true;
-  // Swim shorts rarely say "swim" or "trunks" (Baggies, Wavefarer), and packs often give only the model ("Baltoro 65"),
-  // so those words are added for searching.
-  if (!i._text) i._text = [i.name, brandOf(i), i.colour, i.source, i.category, techOf(i).join(" "), KIND_WORDS[i.kind] || "",
-                           SWIM.test(i.name) && !NOT_SWIM.test(i.name) ? "swim trunks boardshorts" : "",
-                           i.backpack ? "backpack backpacks" : ""].join(" ").toLowerCase()
-                           .normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ø/g, "o");
-  return st.q.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ø/g, "o")
-           .split(/\s+/).filter(Boolean).every(w => i._text.includes(w));
-}
-// Shoe type only narrows the shoes; clothing and gear still show. (Use Type to show shoes only.)
-const stypeOk = (i) => any("stype") || i.kind !== "footwear" || st.stype.includes(i.shoe_type);
-const baseOk = (i) => tierOk(i) && brandOk(i) && matOk(i) && shoeOk(i) && stypeOk(i) && qOk(i) && genderOk(i) && kindOk(i);
-function passes(i) {
-  if (!baseOk(i) || !inSel(i)) return false;
-  if (i.discount < st.min) return false;
-  if (st.newonly && !i.is_new && !i.price_drop) return false;
-  return true;
-}
-// 75%+ off at a reseller is usually a store pricing error (e.g. a $20 leash "was $120"): flag it and sort it last.
-// A brand's own shop (Black Diamond on blackdiamondequipment.com, Arc'teryx Outlet) knows its real prices, so it isn't flagged.
-const ownShop = (i) => { const s = bkey(i.source), b = bkey(brandOf(i)); return !!s && !!b && (s.startsWith(b) || b.startsWith(s)); };
-const suspect = (i) => i.discount >= 75 && !ownShop(i);
-const sorters = {
-  disc: (a, b) => suspect(a) - suspect(b) || b.discount - a.discount || a.price - b.price,
-  price: (a, b) => a.price - b.price,
-  save: (a, b) => (b.msrp - b.price) - (a.msrp - a.price),
-  new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || "") || b.discount - a.discount,
-};
-
-/* ---------- checkbox dropdowns ---------- */
 const KINDS = [["tops", "Jackets & tops"], ["cashmere", "Cashmere sweaters"], ["pants", "Pants & bibs"], ["gloves", "Gloves & mitts"], ["footwear", "Footwear"],
   ["accessories", "Hats & accessories"], ["packs", "Packs & bags"], ["snow", "Ski & snowboard gear"], ["helmets", "Ski helmets"],
   ["goggles", "Ski goggles"], ["camp", "Camping & climbing"], ["other", "Other"]];
-const SHOE_TYPES = ["Running", "Trail running", "Hiking", "Winter & snow boots", "Rain & work boots", "Ski & snowboard boots",
+const WEAR = ["tops", "cashmere", "pants", "gloves"];
+const SHOE_TYPES = ["Running", "Trail running", "Hiking", "Winter & snow boots", "Rain & work boots", "Ski boots", "Snowboard boots",
   "Climbing & approach", "Sandals & water", "Slippers", "Casual & lifestyle", "Other shoes"];
-const SHOE_SIZES = []; for (let v = 5; v <= 14.5; v += 0.5) SHOE_SIZES.push(String(v));
-const ANY_LABEL = {brand: "All brands", kind: "Everything", size: "Any size", stype: "Any", shoe: "Any", mat: "Any"};
-let openMs = null;  // which dropdown is open
+const has = (rx) => (p) => p.tech.some(x => rx.test(x));
+const MATERIALS = [
+  ["gtx", "Gore-Tex (any)", p => p.specs.includes("gore-tex") || has(/gore/i)(p)],
+  ["gtxins", "Gore-Tex + insulated", p => MAT.gtx(p) && MAT.ins(p)],
+  ["gtxpro", "Gore-Tex Pro", has(/gore-tex pro/i)],
+  ["ins", "Insulated (any)", p => p.specs.includes("insulated") || has(/insul|primaloft|coreloft|down|thinsulate|heatseeker|thermagraph/i)(p)],
+  ["down", "Down", has(/^down/i)],
+  ["primaloft", "PrimaLoft", has(/primaloft/i)],
+  ["coreloft", "Coreloft", has(/coreloft/i)],
+  ["3l", "3-layer shell", p => p.tech.includes("3L")],
+  ["2l", "2-layer shell", p => p.tech.includes("2L")],
+  ["otherwp", "Other waterproof (H2No, Pertex…)", has(/h2no|pertex|ascentshell|futurelight|dryvent|bd\.dry|ventia|dermizax|event/i)],
+  ["recco", "RECCO", has(/recco/i)],
+];
+const MAT = Object.fromEntries(MATERIALS.map(([k, , test]) => [k, test]));
 
-// Options for each dropdown: [{v, label, group?, note?}], built from the deals that fit the other filters.
-function msOptions(key) {
-  const atMin = (i) => i.discount >= st.min;
-  if (key === "kind") return KINDS.map(([v, label]) => ({v, label}));
-  if (key === "brand") {
-    const m = new Map();
-    const add = (name) => { const k = bkey(name); if (k && !m.has(k)) m.set(k, {v: k, label: name, n: 0}); return m.get(k); };
-    for (const brands of Object.values(DATA.brand_tiers || {})) brands.forEach(add);
-    for (const i of DATA.items) if (brandOf(i)) { const e = add(brandOf(i)); if (atMin(i)) e.n++; }
-    return [...m.values()].sort((a, b) => a.label.localeCompare(b.label))
-      .map(e => ({v: e.v, label: e.label, note: e.n ? "" : `none at ${st.min}%+`}));
+/* ---------- what's picked ---------- */
+const PICKS = ["gender", "kind", "brand", "size", "shoe", "stype", "mat", "shop"];  // lists; empty means any
+const DEFAULTS = {q: "", min: D.threshold, max: 0, sort: "best", newonly: false, ship: false, nouse: false,
+                  ...Object.fromEntries(PICKS.map(k => [k, []]))};
+const fresh = () => JSON.parse(JSON.stringify(DEFAULTS));
+const MINS = [20, 30, 40, 50, 60, 70].filter(v => v >= D.floor), MAXES = [25, 50, 75, 100, 150, 200, 300, 500];
+
+// The address holds the filters, so a filtered page can be bookmarked or sent to someone: #gender=women&kind=footwear
+function toHash(product) {
+  const h = [];
+  for (const k in DEFAULTS) {
+    const v = st[k];
+    if (PICKS.includes(k) ? v.length : v !== DEFAULTS[k]) h.push(`${k}=${PICKS.includes(k) ? v.map(encodeURIComponent).join(",") : v === true ? 1 : encodeURIComponent(v)}`);
   }
-  if (key === "size") {
-    const seen = new Set();
-    for (const i of DATA.items) {
-      if (!APPAREL.includes(i.kind) || !atMin(i) || !genderOk(i) || !kindOk(i)) continue;
-      for (const s of sizeToks(i)) {
-        // Men's numbers are waists (26-48); women's are dress/pant sizes (0-24).
-        if (/^\d+$/.test(s) && !(i.gender === "men" ? +s >= 26 && +s <= 48 : i.gender === "women" ? +s <= 24 : true)) continue;
-        seen.add(s);
-      }
-    }
-    const nums = [...seen].filter(s => /^\d+$/.test(s)).sort((a, b) => a - b);
-    const numGroup = st.gender.length === 1 && st.gender[0] === "men" ? "Waist sizes"
-      : st.gender.length === 1 && st.gender[0] === "women" ? "Number sizes" : "Number sizes (men's waist / women's)";
-    return [...LETTERS.filter(s => seen.has(s)).map(s => ({v: s, label: s, group: "Letter sizes"})),
-            ...nums.map(s => ({v: s, label: s, group: numGroup}))];
-  }
-  if (key === "stype") {
-    const have = new Set(DATA.items.filter(i => i.kind === "footwear" && atMin(i) && brandOk(i) && genderOk(i)).map(i => i.shoe_type));
-    return SHOE_TYPES.filter(s => have.has(s)).map(s => ({v: s, label: s}));
-  }
-  if (key === "shoe") return SHOE_SIZES.map(v => ({v, label: `US ${v}`}));
-  if (key === "mat") {
-    const pool = DATA.items.filter(i => atMin(i) && brandOk(i) && kindOk(i));
-    return MATERIALS.filter(([, , fn]) => pool.some(fn)).map(([v, label]) => ({v, label}));
-  }
-  return [];
+  if (product) h.push("p=" + product);
+  return h.join("&");
 }
-const CARET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-function renderMs(key) {
-  const el = $(key);
-  const opts = msOptions(key);
-  // A ticked option that the other filters leave empty stays listed (and ticked) instead of vanishing.
-  const ticked = st[key];
-  for (const v of ticked) if (!opts.some(o => o.v === v)) opts.push({v, label: v, note: "none right now", group: opts.length ? opts[opts.length - 1].group : undefined});
-  const labelOf = (v) => (opts.find(o => o.v === v) || {}).label || v;
-  const text = !ticked.length ? ANY_LABEL[key] : ticked.length === 1 ? labelOf(ticked[0]) : `${labelOf(ticked[0])}, ${labelOf(ticked[1])}${ticked.length > 2 ? "…" : ""}`;
-  const isOpen = openMs === key;
-  const prev = el.querySelector(".msopts");
-  const scroll = prev ? prev.scrollTop : 0;
-  let html = "", group = null;
-  for (const o of opts) {
-    if (o.group && o.group !== group) { group = o.group; html += `<div class="msgroup">${esc(group)}</div>`; }
-    html += `<label class="msopt"><input type="checkbox" value="${esc(o.v)}"${ticked.includes(o.v) ? " checked" : ""}>${esc(o.label)}${o.note ? `<small>${esc(o.note)}</small>` : ""}</label>`;
+function fromHash() {
+  const s = fresh(), out = {product: "", filters: null};
+  for (const part of location.hash.slice(1).split("&")) {
+    const at = part.indexOf("="), k = part.slice(0, at);
+    let v; try { v = part.slice(at + 1).split(",").map(decodeURIComponent); } catch { continue; }
+    if (k === "p") out.product = v[0];
+    if (at < 1 || !(k in DEFAULTS)) continue;
+    s[k] = PICKS.includes(k) ? v.filter(Boolean) : typeof s[k] === "boolean" ? v[0] === "1" : typeof s[k] === "number" ? +v[0] || 0 : v.join(",");
+    out.filters = s;
   }
-  el.innerHTML = `<button class="msbtn${ticked.length ? " set" : ""}" type="button" aria-haspopup="true" aria-expanded="${isOpen}"><span>${esc(text)}</span>${ticked.length > 1 ? `<b>${ticked.length}</b>` : ""}${CARET}</button>
-    <div class="mspop"${isOpen ? "" : " hidden"}><div class="msopts">${html || '<div class="msgroup">Nothing to pick right now</div>'}</div>
-    <div class="msfoot"><button type="button" data-act="clear"${ticked.length ? "" : " disabled"}>Clear</button><button type="button" data-act="done">Done</button></div></div>`;
-  el.parentNode.classList.toggle("open", isOpen);
-  if (isOpen) el.querySelector(".msopts").scrollTop = scroll;
+  return out;
 }
-function setOpen(key) {
-  openMs = key;
-  MULTI.filter(k => k !== "gender").forEach(k => {
-    const el = $(k); if (!el.firstChild) return;
-    el.querySelector(".mspop").hidden = openMs !== k;
-    el.querySelector(".msbtn").setAttribute("aria-expanded", String(openMs === k));
-    el.parentNode.classList.toggle("open", openMs === k);
+function tidy(s) {  // drop anything an old link or an earlier version saved that no longer exists
+  const t = fresh();
+  for (const k in t) if (typeof s?.[k] === typeof t[k] && Array.isArray(s[k]) === Array.isArray(t[k])) t[k] = s[k];
+  if (!MINS.includes(t.min)) t.min = DEFAULTS.min;
+  if (t.max && !MAXES.includes(t.max)) t.max = 0;
+  if (![...$("sort").options].some(o => o.value === t.sort)) t.sort = DEFAULTS.sort;
+  t.stype = t.stype.flatMap(v => v === "Ski & snowboard boots" ? ["Ski boots", "Snowboard boots"] : v);
+  return t;
+}
+const opened = fromHash();
+const old = LS.get("filters2", null);  // the page before December 2026 kept its filters here
+const st = tidy(opened.filters || LS.get("filters3", old && {...old, q: "", sort: "best"}));
+if (!opened.filters && !LS.get("filters3", null)) st.q = "";
+
+/* ---------- search ---------- */
+// Swim shorts rarely say "swim" or "trunks" (Baggies, Wavefarer), helmets rarely say "ski", and so on, so words for what a
+// product is are searchable too. They're plural, so "skis" finds skis rather than everything for skiing.
+const SWIM = /baggies|board ?shorts?|wavefarer|\btrunks?\b|swim|hydropeak|surf shorts?/i;
+const NOT_SWIM = /jacket|vest|hat|cap\b|hood|tee\b|shirt|pullover|fleece|top\b|bra\b/i;
+const KIND_WORDS = {helmets: "ski snowboard snow helmets", goggles: "ski snowboard snow goggles", cashmere: "cashmere sweaters jumpers knits",
+                    footwear: "shoes footwear", gloves: "gloves mittens"};
+const SNOW_WORDS = [["skis", /\bskis?\b(?! (?:pole|binding|skin|strap|wax|bag|boot|brake|crampon|leash|lock|tun|tool))/i],
+                    ["snowboards", /(?:snow|split)boards?\b(?! (?:boot|binding|bag|tool|leash|skin))/i]];
+const SEX_WORDS = {men: "men mens", women: "women womens ladies", kids: "kids youth children junior boys girls", unisex: "unisex men mens women womens ladies"};
+const ALIKE = [["hoodie", "hoody", "hooded"], ["tee", "tshirt"], ["beanie", "toque"], ["mitt", "mitten"], ["pant", "trouser"], ["jacket", "coat"],
+               ["backpack", "daypack", "rucksack"]];
+const oneWord = (s) => s.replace(/\b(t|tee)[ -]shirt/gi, "tshirt").replace(/\bgore[ -]tex/gi, "goretex").replace(/\bflip[ -]flop/gi, "flipflop");
+const nameWords = (p) => p.nw ??= " " + [words(p.name), p.name.split(/\s+/).map(squash).join(" "), words(oneWord(p.name)), words(p.brand), p.bkey,
+  p.bkey.replace(/^the/, ""), words(p.shoe)].join(" ") + " ";
+const hay = (p) => p.hay ??= nameWords(p) + [p.words, SEX_WORDS[p.sex], KIND_WORDS[p.kind] || "",
+  /running|casual/i.test(p.shoe) ? "sneakers" : "", p.kind === "snow" ? SNOW_WORDS.filter(([, rx]) => rx.test(p.name)).map(([w]) => w).join(" ") : "",
+  SWIM.test(p.name) && !NOT_SWIM.test(p.name) ? "swim trunks boardshorts swimsuit" : "", p.pack ? "backpacks packs" : "",
+  p.tech.map(x => words(x) + " " + squash(x)).join(" "), p.specs.map(squash).join(" "),
+  ...new Set(p.offers.flatMap(o => [words(o.color), words(SHOPS[o.shop].name), words(o.cond), o.year]))].join(" ") + " ";
+// "size 10 boots", "mens large jacket": a size typed in the search box works like a picked one.
+const SAID_SIZES = {xxs: "XXS", xs: "XS", s: "S", small: "S", m: "M", medium: "M", l: "L", large: "L", xl: "XL", xlarge: "XL", xxl: "XXL", "2xl": "XXL", xxxl: "XXXL", "3xl": "XXXL"};
+let query = [], typed = "", typedAs = "";  // typed: "L"; typedAs: " large"
+// Each word must start a word of the product: "cap" finds caps, not escape. "Gloves" also finds glove, "hoodie" also hoody.
+function setQuery(text) {
+  typed = typedAs = "";
+  text = deaccent(oneWord(text)).replace(/\bsize (\d{1,2}(?:\.5)?|[a-z0-9]+)\b|\b(xxs|xs|small|medium|large|x-?large|xl|2xl|xxl|3xl|xxxl)\b/g, (all, said, word) => {
+    const size = /^\d+(\.5)?$/.test(said || "") ? said : SAID_SIZES[(said || word).replace("-", "")];
+    if (!size) return all;
+    typed = size; typedAs = " " + words(said || word); return " ";
+  });
+  query = words(text).split(" ").filter(Boolean).map(w => {
+    const forms = new Set([w]);
+    if (w.length > 3 && w.endsWith("s") && !SNOW_WORDS.some(([s]) => s === w)) { forms.add(w.slice(0, -1)); if (w.endsWith("es")) forms.add(w.slice(0, -2)); }
+    for (const group of ALIKE) if (group.some(g => forms.has(g))) group.forEach(g => forms.add(g));
+    return [...forms].map(f => " " + f);
   });
 }
+const picked = (key) => typed ? [typed] : st[key];  // key: "size" or "shoe"
 
-/* ---------- header ---------- */
-function ago(d) {
-  const m = Math.round((Date.now() - d) / 6e4);
-  if (m < 2) return "just now";
-  if (m < 60) return `${m} min ago`;
-  const h = Math.round(m / 60);
-  if (h < 24) return `${h} hr ago`;
-  const days = Math.round(h / 24);
-  return days === 1 ? "1 day ago" : `${days} days ago`;
+/* ---------- filtering ---------- */
+const TESTS = {
+  gender: p => st.gender.includes(p.sex),
+  kind: p => st.kind.includes(p.kind),
+  brand: p => st.brand.includes(p.bkey),
+  stype: p => p.kind !== "footwear" || st.stype.includes(p.shoe),  // only narrows the shoes; use Type to show shoes only
+  mat: p => st.mat.some(k => MAT[k]?.(p)),
+};
+const fits = (p, skip) => {
+  for (const k in TESTS) if (k !== skip && st[k].length && !TESTS[k](p)) return false;
+  return !query.length || query.every(forms => forms.some(f => hay(p).includes(f)));
+};
+function shoeSize(p, i) {  // the US size, or 0
+  const s = SIZES[i].shoe, womens = p.sex === "women" || (p.sex === "unisex" && st.gender.length && !st.gender.includes("men") && st.gender.includes("women"));
+  if (s.eu) return s.eu - (womens ? 31 : 33);
+  if (s.uk) return s.uk + (womens ? 2 : .5);
+  if (s.mondo) return /^(Ski|Snowboard) boots/.test(p.shoe) ? s.mondo - (womens ? 17 : 18) : 0;
+  return (womens ? s.W : s.M) || (p.sex === "unisex" && (s.W || s.M)) || 0;
 }
-function renderHeader(list) {
-  const g = new Date(DATA.generated);
-  const best = list.reduce((m, i) => suspect(i) ? m : Math.max(m, i.discount || 0), 0);
-  const fresh = list.filter(i => i.is_new || i.price_drop).length;
-  $("stats").innerHTML = `
-    <div class="stat"><div class="k">Deals shown</div><div class="v">${list.length.toLocaleString()}</div></div>
-    <div class="stat"><div class="k">Biggest discount</div><div class="v deal">${best ? best + "% off" : "–"}</div></div>
-    <div class="stat"><div class="k">New or cheaper today</div><div class="v">${fresh.toLocaleString()}</div></div>
-    <div class="stat"><div class="k">Prices checked</div><div class="v" title="${esc(g.toLocaleString())}">${esc(ago(g))}<small>${esc(g.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}))}</small></div></div>`;
+// Whether a shoe comes in one of the picked US sizes. European and British sizes differ from brand to brand, so half a size
+// either way counts.
+const shoeFits = (p, i) => { const s = shoeSize(p, i); return !!s && picked("shoe").some(x => Math.abs(x - s) <= (SIZES[i].shoe.eu || SIZES[i].shoe.uk ? .5 : 0)); };
+// The picked sizes an offer has in stock; null when size doesn't matter for it (packs, skis).
+function sizesHit(p, o) {
+  if (p.kind === "footwear") return !picked("shoe").length ? null : p.sex === "kids" && !st.gender.includes("kids") ? [] : o.sizes.filter(i => shoeFits(p, i));
+  const want = picked("size");
+  if (!want.length) return null;
+  const hits = o.sizes.filter(i => SIZES[i].wear.some(w => want.includes(w)));
+  if (hits.length || WEAR.includes(p.kind) || o.sizes.some(i => SIZES[i].wear.length)) return hits;
+  return typed && !(nameWords(p) + " ").includes(typedAs + " ") ? [] : null;  // "base camp duffel large"
 }
-const shipChip = (name) => { const v = (DATA.free_ship_over || {})[name]; return v === undefined ? "" : v ? ` · free shipping $${v}+` : " · free shipping"; };
-function renderSources() {
-  // One chip per shop, with how many deals it has at the great-deal mark (40%+).
-  const shops = new Map();
-  for (const i of DATA.items) {
-    const e = shops.get(i.source) || {n: 0};
-    if (i.discount >= DATA.threshold) e.n++;
-    shops.set(i.source, e);
+const priceOf = (o, sizes) => sizes?.length ? Math.min(...sizes.map(i => o.own[i] ?? o.price)) : o.price;
+const off = (price, was) => Math.round((1 - price / was) * 100);
+// 75%+ off at a reseller is usually a shop's pricing error, unless other shops confirm what it normally costs.
+const doubtful = (p, o, pct) => pct >= 75 && !(o.flags & OWN) && !(p.agree >= 2 && o.was <= p.usual * 1.05);
+
+// A product as the page shows it: its cheapest offer that fits the filters. null when none does.
+function pick(p, min = st.min) {
+  if (!fits(p)) return null;
+  const found = [], sizes = new Set();  // sizes: the shops that have the picked size
+  let good = false, news = !st.newonly, low = null;  // low: the lowest price anywhere, also at a shop the filters leave out
+  for (const o of p.offers) {
+    const hits = sizesHit(p, o);
+    if (hits && !hits.length) continue;
+    const price = priceOf(o, hits);
+    sizes.add(o.shop);
+    if (!low || price < low.price) low = {o, price};
+    if (st.shop.length && !st.shop.includes(SHOPS[o.shop].key) || st.ship && !(o.flags & SHIPS) || st.nouse && o.cond) continue;
+    if (st.max && price > st.max) continue;
+    found.push({o, price, hits});
+    good ||= off(price, o.was) >= min;
+    news ||= !!(o.flags & NEW || o.drop);
   }
-  const bad = DATA.sources.filter(s => !s.ok);
-  const list = [...shops.entries()].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0]));
-  const chips = list.map(([name, e]) => `<span class="src">${esc(name)} · ${e.n ? `${e.n.toLocaleString()} at ${DATA.threshold}%+` : "smaller sales"}${shipChip(name)}</span>`).join("")
-    + bad.map(s => `<span class="src bad">${esc(s.name)} · couldn't be checked, showing earlier prices</span>`).join("");
-  $("tagline").textContent = `Ski, snow and outdoor gear on sale from ${shops.size} shops, updated every morning.`;
-  $("sources").innerHTML = `<summary><b>${shops.size} shops checked</b>${bad.length ? ` · <span style="color:var(--deal)">${bad.length} couldn't be reached</span>` : ""} · ${DATA.threshold}%+ off counts as a great deal</summary><div class="srclist">${chips}</div>`;
-  // Scans run every morning, so only warn once a scan has been missed.
-  const hrs = (Date.now() - new Date(DATA.generated).getTime()) / 36e5;
-  if (hrs > 30) $("warn").innerHTML = `<div class="warn">These prices are from ${Math.round(hrs) >= 48 ? Math.round(hrs / 24) + " days" : Math.round(hrs) + " hours"} ago, so some deals may be gone.</div>`;
+  if (!good || !news) return null;
+  const best = found.reduce((a, b) => (b.price - a.price || !!(a.o.flags & SHIPS) - !!(b.o.flags & SHIPS) || a.o.sizes.length - b.o.sizes.length) < 0 ? b : a);
+  const pct = off(best.price, best.o.was);
+  const less = low.price < best.price * .995 ? [low.price, SHOPS[low.o.shop].name] : p.cheaper;  // [a lower price, where]
+  return {p, o: best.o, price: best.price, pct, less, bad: doubtful(p, best.o, pct), have: sizes.size + p.others, shops: new Set(p.offers.map(o => o.shop)).size};
+}
+// How many of the sizes most people wear an offer has: M, L, 32, a women's 8 shoe. -1 when it doesn't come in sizes.
+const usualSize = (p, i) => {
+  const {wear, shoe} = SIZES[i], womens = p.sex === "women";
+  if (p.kind === "footwear") { const s = shoeSize(p, i); return womens ? s >= 6.5 && s <= 9.5 : s >= 8.5 && s <= 12; }
+  return wear.some(w => /\d/.test(w) ? womens ? +w >= 2 && +w <= 10 || +w >= 26 && +w <= 31 : +w >= 30 && +w <= 36 : womens ? /^[SML]$/.test(w) : /^(M|L|XL)$/.test(w));
+};
+function usualSizes(p, o) {
+  if (!WEAR.includes(p.kind) && p.kind !== "footwear" || p.sex === "kids" || o.sizes.every(i => SIZES[i].label === "One size")) return -1;
+  return o.sizes.filter(i => usualSize(p, i)).length;
+}
+function score(r) {
+  const {p, o, price, pct} = r, n = usualSizes(p, o);
+  // Past 70% off it's mostly odd leftovers, so more discount counts for less from there.
+  let v = Math.min(pct, 70) / 100 + Math.max(0, pct - 70) / 300 + ({S: .08, A: .04}[p.tier] || 0) + Math.min(.08, (o.was - price) / 4000);
+  if (p.agree >= 2 || o.flags & OWN) v += .04;  // the original price is real
+  if (n >= 0) v += [-.22, -.07, 0, .04][Math.min(n, 3)];
+  if (o.flags & NEW || o.drop) v += .03;
+  if (p.kind === "other") v -= .06;
+  if (o.cond) v -= .25;
+  if (o.flags & STALE) v -= .1;
+  if (query.length) v += .4 * query.filter(forms => forms.some(f => nameWords(p).includes(f))).length / query.length;  // the name says it
+  return r.bad ? v - 1 : v;
+}
+const SORTS = {
+  best: (a, b) => b.score - a.score,
+  disc: (a, b) => a.bad - b.bad || b.pct - a.pct || a.price - b.price,
+  price: (a, b) => a.price - b.price,
+  save: (a, b) => a.bad - b.bad || (b.o.was - b.price) - (a.o.was - a.price),
+  new: (a, b) => Math.max(...b.p.offers.map(o => o.day)) - Math.max(...a.p.offers.map(o => o.day)) || b.pct - a.pct,
+};
+function results() {
+  const list = PRODUCTS.map(p => pick(p)).filter(Boolean);
+  if (st.sort === "best") {
+    for (const r of list) r.score = score(r);
+    list.sort(SORTS.best);
+    // Mix it up: each further deal from the same brand and type counts a little less.
+    const seen = new Map();
+    for (const r of list) { const k = r.p.bkey + r.p.kind, n = seen.get(k) || 0; seen.set(k, n + 1); r.score -= Math.min(.25, n * .008); }
+  }
+  return list.sort(SORTS[st.sort]);
+}
+
+/* ---------- brands ---------- */
+const BRAND_COLORS = {arcteryx: "#1d1d1b", norrona: "#b3261e", mammut: "#b80c26", patagonia: "#1f3a5f", strafe: "#3d4b2f", kjus: "#0b2545",
+  blackdiamond: "#2b2b2b", mountainhardwear: "#4a4f55", outdoorresearch: "#7a3b1d", thenorthface: "#b22222", burton: "#3a3a3a", stio: "#2f5d50",
+  hellyhansen: "#c20119", rab: "#b5362a", flylow: "#6b4f9e", trewgear: "#2e6f8e"};
+const PALETTE = ["#2f6f73", "#6b4f9e", "#8e5b2e", "#2e5e8e", "#7a3b5b", "#4f6b2f", "#5b5b7a", "#8e2e4a"];
+const lookup = (table, k) => table[k] ?? table[Object.keys(table).find(n => n.length >= 5 && !n.includes("/") && k.startsWith(n))];
+function brandPill(p) {
+  if (!p.brand) return "";
+  let h = 0; for (const c of p.bkey) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const logo = lookup(LOGOS, p.bkey), initials = words(p.brand).split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  return `<span class="brand" style="--b:${lookup(BRAND_COLORS, p.bkey) || PALETTE[h % PALETTE.length]}">${logo ? `<img class="logo" src="${logo}" alt="">` : `<span class="mono" aria-hidden="true">${esc(initials)}</span>`}<span>${esc(p.brand)}</span></span>`;
+}
+const SEX = {men: "Men's", women: "Women's", kids: "Kids'", unisex: "Unisex"};
+const sexOf = (p) => p.sex === "unisex" && ["packs", "snow", "camp", "helmets", "goggles", "other"].includes(p.kind) ? "" : SEX[p.sex];
+function techTag(x) {
+  const logo = LOGOS["tech/" + (/gore|windstopper/i.test(x) ? "goretex" : /primaloft/i.test(x) ? "primaloft" : /polartec/i.test(x) ? "polartec" : /recco/i.test(x) ? "recco" : "")];
+  return `<span class="tag${/gore|windstopper/i.test(x) ? " gtx" : ""}">${logo ? `<img src="${logo}" alt="">` : ""}${esc(x)}</span>`;
 }
 
 /* ---------- cards ---------- */
-function brandRow(i) {
-  const b = brandOf(i);
-  if (!b) return "";
-  const mono = b.replace(/[^A-Za-zÀ-ÿ0-9 ]/g, "").split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
-  const logo = logoFor(b);
-  const icon = logo ? `<img class="logo" src="${logo}" alt="">` : `<span class="mono">${esc(mono)}</span>`;
-  const sex = {men: "Men's", women: "Women's", unisex: "Unisex", kids: "Kids'"}[i.gender] || "";
-  return `<div class="brandrow"><span class="brand" style="--b:${brandColour(b)}">${icon}${esc(b)}</span>${sex ? `<span class="sex ${esc(i.gender)}">${sex}</span>` : ""}</div>`;
+// Shopify serves any width of a photo, so cards load small ones.
+function photo(o, sizes, widths) {
+  const src = /^https:/.test(o.img) ? o.img : o.img && SHOPS[o.shop].photos ? SHOPS[o.shop].photos + o.img : "";
+  if (!src) return `<div class="img noimg"></div>`;
+  const at = (w) => /cdn\.shopify\.com|\/cdn\/shop\//.test(src) ? `${src.split("?")[0]}?width=${w}` : src;
+  const set = at(1) === src ? "" : ` srcset="${widths.map(w => `${esc(at(w))} ${w}w`).join(", ")}" sizes="${sizes}"`;
+  return `<div class="img"><img loading="lazy" decoding="async" src="${esc(at(widths[0]))}"${set} alt="" onerror="this.parentNode.classList.add('noimg');this.remove()"></div>`;
 }
-function techChip(x) {
-  let cls = "", icon = "";
-  if (/gore|windstopper/i.test(x)) { cls = "gtx"; icon = LOGOS["tech/goretex"]; }
-  else if (/primaloft/i.test(x)) { cls = "ins"; icon = LOGOS["tech/primaloft"]; }
-  else if (/polartec/i.test(x)) { icon = LOGOS["tech/polartec"]; }
-  else if (/recco/i.test(x)) { cls = "safe"; icon = LOGOS["tech/recco"]; }
-  else if (/insul|coreloft|down|thinsulate|heatseeker|thermagraph|alpha/i.test(x)) cls = "ins";
-  return `<span class="tchip ${cls}">${icon ? `<img src="${icon}" alt="">` : ""}${esc(x)}</span>`;
-}
-// Free shipping: the shop tags the product, or this item alone reaches the shop's free-shipping total.
-function shipNote(i) {
-  const over = (DATA.free_ship_over || {})[i.source];
-  return over ? `${i.source} ships free on orders of $${over}+` : over === 0 ? `${i.source} ships every order free` : `${i.source} ships this item free`;
-}
-function card(i) {
-  const flags = [i.is_new ? '<span class="flag">NEW</span>' : "",
-                 i.price_drop ? `<span class="flag drop" title="Was ${esc(money(i.previous_price || 0))} last scan">PRICE DROP</span>` : "",
-                 i.stale ? '<span class="flag stale">NOT RECHECKED</span>' : "",
-                 i.free_ship ? `<span class="flag ship" title="${esc(shipNote(i))}">FREE SHIPPING</span>` : "",
-                 suspect(i) ? '<span class="flag check" title="The store&#39;s original price looks too high. Check the real discount on the product page.">CHECK PRICE</span>' : ""].join("");
-  const picked = new Set(st.size);
-  const hl = s => picked.has(sizeTok(s));
-  const all = (i.all_sizes_in_stock || i.sizes || []).filter((s, k, a) => a.indexOf(s) === k);
-  const MAXC = PHONE.matches ? 6 : 10;
-  const chips = all.slice(0, MAXC).map(s => `<span class="chip ${hl(s) ? "mine" : ""}">${esc(s)}</span>`).join("")
-    + (all.length > MAXC ? `<span class="chip more">+${all.length - MAXC}</span>` : "");
-  let note = "";
-  const hits = APPAREL.includes(i.kind) ? st.size.filter(s => sizeToks(i).has(s)) : [];
-  if (hits.length) note = `<div class="note good">${hits.length === 1 ? "Size" : "Sizes"} ${esc(hits.join(", "))} in stock</div>`;
-  return `<a class="card" href="${esc(i.url)}" target="_blank" rel="noopener">
-    <div class="img${SHARE && i.tc === undefined ? " noimg" : ""}"><img loading="lazy" data-tid="${esc(i.id)}" ${imgSrc(i) ? `src="${esc(imgSrc(i))}"` : ""} alt="" onerror="this.parentNode.classList.add('noimg');this.remove()">${i.discount ? `<span class="pct">−${i.discount}%</span>` : ""}<div class="flags">${flags}</div></div>
+const web = (url) => /^https:\/\//.test(url) ? esc(url) : "#";
+const chipsFor = (p, o, max, mine) => {
+  const list = o.sizes.filter(i => SIZES[i].label !== "One size");
+  // Picked sizes come first when they would be cut off.
+  if (mine?.length && list.length > max) list.sort((a, b) => mine.includes(b) - mine.includes(a) || a - b);
+  return list.slice(0, max).map(i => `<span class="size${mine?.includes(i) ? " mine" : ""}">${esc(SIZES[i].label)}${o.own[i] ? ` <small>${money(o.own[i])}</small>` : ""}</span>`).join("")
+    + (list.length > max ? `<span class="size more">+${list.length - max}</span>` : "");
+};
+const PHONE = matchMedia("(max-width: 760px)");
+function card(r) {
+  const {p, o, price, pct} = r, shop = SHOPS[o.shop], colors = new Set(p.offers.map(x => x.color)).size;
+  const flags = [r.bad && `<span class="flag check">Check price</span>`,
+    o.cond && `<span class="flag dull">${esc(o.cond)}</span>`,
+    o.flags & STALE && `<span class="flag dull">Not rechecked</span>`,
+    o.flags & NEW && `<span class="flag">New</span>`,
+    o.drop && `<span class="flag drop">Price drop</span>`,
+    p.low && p.low[0] >= price * .995 && `<span class="flag low">Lowest yet</span>`].filter(Boolean).slice(0, 2).join("");
+  const sizes = chipsFor(p, o, PHONE.matches ? 5 : 8, sizesHit(p, o));
+  const tags = [o.flags & SHIPS && `<span class="tag ship">Free shipping</span>`, o.flags & FINAL && `<span class="tag">Final sale</span>`,
+    ...p.tech.slice(0, 3).map(techTag)].filter(Boolean).join("");
+  const about = [p.shoe && p.shoe !== "Other shoes" ? p.shoe : "", colors > 1 ? `${colors} colors` : o.color].filter(Boolean).join(" · ");
+  const label = r.shops > 1 ? `Compare ${r.shops} shops` : colors > 1 ? `See all ${colors} colors` : p.offers.length > 1 ? "See all options" : r.bad ? "Why check the price?" : "";
+  return `<article class="card">
+    ${photo(o, "(max-width: 760px) 46vw, 240px", [320, 480, 720])}
+    <span class="pct">−${pct}%</span><div class="flags">${flags}</div>
     <div class="body">
-      ${brandRow(i)}
-      <div class="name">${esc(i.name)}</div>
-      <div class="meta">${i.shoe_type && i.shoe_type !== "Other shoes" ? `${esc(i.shoe_type)} · ` : ""}${esc(i.colour)}${i.colour ? " · " : ""}${esc(i.source)}</div>
-      ${techOf(i).length ? `<div class="tech">${techOf(i).map(techChip).join("")}</div>` : ""}
-      <div class="price"><span class="now">${money(i.price)}</span>${i.msrp > i.price ? `<span class="was">${money(i.msrp)}</span><span class="save">save ${money(i.msrp - i.price)}</span>` : ""}</div>
-      ${all.length ? `<div class="sizes">${chips}</div>` : ""}
-      ${note}
-    </div></a>`;
+      <div class="brandrow">${brandPill(p)}<span class="sex">${sexOf(p)}</span></div>
+      <a class="name" href="${web(o.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>
+      ${about ? `<div class="meta">${esc(about)}</div>` : ""}
+      <div class="price"><span class="now">${money(price)}</span><s class="was" aria-label="was ${money(o.was)}">${money(o.was)}</s></div>
+      <div class="at">${esc(shop.name)}${r.less ? ` <small>· ${money(r.less[0])} at ${esc(r.less[1])}</small>` : r.have > 1 ? ` <small>· lowest of ${r.have}</small>` : ""}</div>
+      ${sizes ? `<div class="sizes">${sizes}</div>` : ""}
+      ${tags ? `<div class="tags">${tags}</div>` : ""}
+      ${label ? `<button class="btn cmp" type="button" data-p="${esc(p.id)}">${label}</button>` : ""}
+    </div></article>`;
 }
-
-
-/* ---------- main render ---------- */
-function syncControls() {
-  document.querySelectorAll("#gender button").forEach(b => {
-    const on = st.gender.includes(b.dataset.v);
-    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+const day = (iso) => new Date(iso + "T12:00").toLocaleDateString("en-US", {month: "short", day: "numeric"});
+// A shop's promo code goes with a product only when it may apply: not one for full-price clothes, or for cams on a jacket.
+function codesFor(p, shop) {
+  const name = words(p.name).split(" ").filter(w => w.length > 3);
+  return shop.codes.filter(([, text]) => {
+    const t = " " + words(text) + " ";
+    return !/ (full|regular) ?priced? | new arrivals /.test(t) &&
+      (/ (orders?|everything|sitewide|site|entire|all|sale|shipping|purchase|clothing|apparel|shoes|footwear|gear) /.test(t) || name.some(w => t.includes(w)));
   });
-  $("q").value = st.q; $("min").value = st.min; $("sort").value = st.sort; $("newonly").checked = st.newonly;
-  // Show only the size controls that fit the chosen types.
-  $("shoewrap").hidden = !(any("kind") || st.kind.includes("footwear"));
-  $("stypewrap").hidden = $("shoewrap").hidden;
-  $("sizewrap").hidden = !(any("kind") || st.kind.some(k => APPAREL.includes(k)));
 }
-function activeFilters() {
-  return MULTI.filter(k => k !== "gender" && st[k].length).length + (st.min !== DEFAULTS.min) + (st.newonly ? 1 : 0);
+function shipLine(shop, o) {
+  if (o.flags & SHIPS) return shop.over ? `Ships free (orders of $${shop.over}+)` : "Ships free";
+  return shop.over > o.price ? `Free shipping on orders of $${shop.over}+` : "";  // enough, but not marked: the shop leaves it out
 }
-function render(resetPage = true) {
-  if (resetPage) shown = PAGE;
-  for (const k of ["kind", "brand", "size", "stype", "shoe", "mat"]) renderMs(k);
-  syncControls();
-  LS.set("filters2", st);
-  const list = DATA.items.filter(passes).sort(sorters[st.sort]);
-  renderHeader(list);
-  $("count").textContent = `${list.length.toLocaleString()} matching`;
-  let empty = "No deals match these filters.";
-  if (!list.length) {
-    const saved = st.min; st.min = 0;
-    const near = DATA.items.filter(i => passes(i) && i.discount > 0).sort(sorters.disc);
-    st.min = saved;
-    const who = st.brand.length === 1 ? esc((msOptions("brand").find(o => o.v === st.brand[0]) || {}).label || "This brand") : "";
-    empty = near.length
-      ? `${who ? `${who} has nothing` : "Nothing"} at ${st.min}%+ off with these filters. The best right now is ${near[0].discount}% off (${esc(near[0].name)}, ${esc(near[0].source)}). Lower "Min off" to see ${near.length} discounted item(s).`
-      : `No deals match these filters right now. Try "Reset filters", or check back after the next scan.`;
+
+/* ---------- one product at every shop ---------- */
+let view = null;  // {p, size: index in SIZES or null, all: shops showing every color}
+function productHtml() {
+  const {p, size} = view, byShop = new Map(), all = [...new Set(p.offers.flatMap(o => o.sizes))].filter(i => SIZES[i].label !== "One size").sort((a, b) => a - b);
+  for (const o of p.offers) {
+    if (size !== null && !o.sizes.includes(size)) continue;
+    if (!byShop.has(o.shop)) byShop.set(o.shop, []);
+    byShop.get(o.shop).push({o, price: size === null ? o.price : priceOf(o, [size])});
   }
-  $("grid").innerHTML = list.length ? list.slice(0, shown).map(card).join("") : `<div class="empty">${empty}</div>`;
-  const left = list.length - shown;
-  $("more").hidden = left <= 0;
-  $("more").textContent = `Show ${Math.min(left, PAGE)} more (${left.toLocaleString()} left)`;
-  const n = activeFilters();
-  $("fcount").hidden = !n; $("fcount").textContent = n;
-  $("fdone").textContent = `Show ${list.length.toLocaleString()} deal${list.length === 1 ? "" : "s"}`;
-  if (afterRender) afterRender();
+  const rows = [...byShop].map(([shop, list]) => ({shop: SHOPS[shop], list: list.sort((a, b) => a.price - b.price)}))
+    .sort((a, b) => a.list[0].price - b.list[0].price || !!(b.list[0].o.flags & SHIPS) - !!(a.list[0].o.flags & SHIPS));
+  const top = rows[0].list[0], o = top.o, pct = off(top.price, o.was), label = size === null ? "" : ` in ${esc(SIZES[size].label)}`;
+  const facts = [];
+  if (p.cheaper) facts.push(`<li class="care">${esc(p.cheaper[1])} sells it for ${money(p.cheaper[0])}, without a sale</li>`);
+  else if (rows.length + p.others > 1) facts.push(`<li>Lowest price${label} of ${rows.length + p.others} shops that have it</li>`);
+  if (p.usual) facts.push(`<li>Normally ${money(p.usual)}${p.agree > 1 ? ` at ${p.agree} shops${p.maker ? `, ${esc(p.brand)}'s own included` : ""}` : p.maker ? ` at ${esc(p.brand)}'s own shop` : ""}</li>`);
+  if (p.low) facts.push(p.low[0] >= Math.min(...p.offers.map(x => x.price)) * .995 ? `<li>The lowest price since ${day(p.low[2])}, when Gear Deals first saw it</li>`
+    : `<li class="care">It has been as low as ${money(p.low[0])}${p.low[1] ? ` (${day(p.low[1])})` : ""}</li>`);
+  if (doubtful(p, o, pct)) facts.push(`<li class="care">${esc(rows[0].shop.name)}'s original price looks too high, so the real discount may be smaller</li>`);
+  const line = ({o, price}) => `<li><a href="${web(o.url)}" target="_blank" rel="noopener">${photo(o, "52px", [120, 180])}
+      <span><b>${esc([o.color || p.name, o.year, o.cond].filter(Boolean).join(" · "))}</b><span class="sizes">${chipsFor(p, o, 14, size === null ? [] : [size])}</span></span>
+      <span class="go"><span>${money(price)}</span>View</span></a></li>`;
+  return `<div class="dhead"><h2>${new Set(p.offers.map(o => o.shop)).size > 1 ? "Compare prices" : "All options"}</h2><button class="btn" type="button" data-act="share">Copy link</button><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dbody"><div class="ptop">${photo(o, "180px", [320, 480])}<div>
+      <div class="brandrow">${brandPill(p)}<span class="sex">${sexOf(p)}</span></div>
+      <h2 id="dlgname">${esc(p.name)}</h2>
+      <div class="price"><span class="now">${money(top.price)}</span><s class="was" aria-label="was ${money(o.was)}">${money(o.was)}</s><span class="off">${pct}% off</span></div>
+      <ul class="facts">${facts.join("")}</ul></div></div>
+    ${all.length > 1 ? `<div class="pickrow" role="group" aria-label="Your size"><span>Your size</span><button type="button" data-size="" aria-pressed="${size === null}">Any</button>${all.map(i => `<button type="button" data-size="${i}" aria-pressed="${size === i}">${esc(SIZES[i].label)}</button>`).join("")}</div>` : ""}
+    ${rows.map(({shop, list}, n) => {
+      const best = list[0], few = view.all.has(shop.key) ? list : list.slice(0, 4), notes = [];
+      const ship = shipLine(shop, best.o);
+      if (ship) notes.push(best.o.flags & SHIPS ? `<span class="good">${esc(ship)}</span>` : esc(ship));
+      if (best.o.flags & FINAL) notes.push("Final sale: can't be returned");
+      if (best.o.flags & UNMARKED) notes.push("Not marked as a sale at the shop");
+      if (best.o.flags & STALE) notes.push("Couldn't be rechecked in the last scan");
+      if (best.o.claimed) notes.push(`The shop says it was ${money(best.o.claimed)}; other shops' normal price is ${money(best.o.was)}`);
+      if (best.o.drop) notes.push(`Down from ${money(best.o.drop)} a few days ago`);
+      return `<section class="offer${n ? "" : " best"}"><div class="ohead"><h3>${esc(shop.name)}</h3>${n || rows.length < 2 ? "" : `<span class="lowest">Lowest price</span>`}<span><b>${money(best.price)}</b> <span class="off">${off(best.price, best.o.was)}% off</span></span></div>
+        ${notes.length ? `<p class="fine">${notes.join(" · ")}</p>` : ""}${codesFor(p, shop).map(([code, text]) => `<p class="fine">Code <b>${esc(code)}</b>: “${esc(text)}”</p>`).join("")}
+        <ul class="lines">${few.map(line).join("")}</ul>${few.length < list.length ? `<button class="showall" type="button" data-all="${esc(shop.key)}">Show ${list.length - few.length} more</button>` : ""}</section>`;
+    }).join("")}
+    ${p.others ? `<p class="fine" style="padding:12px 2px 0">${many(p.others, "other shop has", "other shops have")} it at full price.</p>` : ""}</div>`;
 }
-function setPanel(open) {
-  $("filters").classList.toggle("open", open);
-  $("ftoggle").setAttribute("aria-expanded", String(open));
+function drawProduct(focus) {
+  const body = $("dlg").querySelector(".dbody"), y = body ? body.scrollTop : 0;
+  $("dlg").innerHTML = productHtml();
+  if (focus) { $("dlg").querySelector(".dbody").scrollTop = y; $("dlg").querySelector(focus)?.focus(); }
 }
-const T0 = DATA.threshold;
+function showProduct(id) {
+  const p = BY_ID.get(id);
+  if (!p) return false;
+  const mine = [...new Set(p.offers.flatMap(o => sizesHit(p, o) || []))];
+  view = {p, size: mine.length === 1 ? mine[0] : null, all: new Set()};
+  drawProduct();
+  openDialog($("dlg"), "#" + toHash(id));
+  return true;
+}
+$("dlg").addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.size !== undefined) { view.size = b.dataset.size === "" ? null : +b.dataset.size; drawProduct(`[data-size="${b.dataset.size}"]`); }
+  else if (b.dataset.all) { view.all.add(b.dataset.all); drawProduct(".offer .showall"); }
+  else if (b.dataset.shop) { closeDialog(); clearAll({shop: [b.dataset.shop]}); $("count").scrollIntoView({block: "center"}); }  // all of its deals
+  else if (b.dataset.act === "share") {
+    const url = `${location.origin}${location.pathname}#p=${view.p.id}`;
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({title: `${view.p.brand} ${view.p.name}`, url});
+      await navigator.clipboard.writeText(url); b.textContent = "Copied";
+    } catch (err) { if (err.name !== "AbortError") prompt("Copy this link:", url); }
+  }
+});
 
-function init() {
-  if (SHARE) $("foot").innerHTML = `Prices and stock come from each store's website at scan time and can change quickly. Always confirm on the product page before buying.
-    Material tags are read from product names and descriptions, so items with short descriptions may be missing them. Photos are small previews: open a deal to see the store's own pictures.`;
-  renderSources();
-  const floor = DATA.collect_from ?? DATA.threshold;
-  const mins = [floor, 20, 30, 40, 50, 60, 70].filter((v, k, a) => v >= floor && a.indexOf(v) === k).sort((a, b) => a - b);
-  $("min").innerHTML = mins.map(v => `<option value="${v}">${v}%+</option>`).join("");
-  if (!mins.includes(st.min)) st.min = DATA.threshold;
+/* ---------- the shops ---------- */
+function showShops() {
+  const deals = new Map();
+  for (const p of PRODUCTS) for (const s of new Set(p.offers.filter(o => off(o.price, o.was) >= D.threshold).map(o => o.shop))) deals.set(s, (deals.get(s) || 0) + 1);
+  const rows = SHOPS.map((s, i) => ({s, n: deals.get(i) || 0})).sort((a, b) => b.n - a.n || a.s.name.localeCompare(b.s.name));
+  const list = (names) => names.map(esc).join(", ");
+  $("dlg").innerHTML = `<div class="dhead"><h2 id="dlgname">${many(SHOPS.length + D.quiet_shops.length, "shop")}</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dbody"><table class="shoplist">${rows.map(({s, n}) => `<tr><td><button class="linkish" type="button" data-shop="${esc(s.key)}">${esc(s.name)}</button>
+      <small>${[s.over === 0 ? "Free shipping" : s.over ? `Free shipping on orders of $${s.over}+` : "", ...s.codes.map(([c, t]) => `Code ${esc(c)}: “${esc(t)}”`)].filter(Boolean).join("<br>")}</small></td>
+      <td>${n ? `${n.toLocaleString("en-US")} at ${D.threshold}%+ off` : "smaller sales"}</td></tr>`).join("")}</table>
+    ${D.problems.length ? `<p class="fine" style="padding:14px 0 0"><b>Couldn't be checked in the last scan:</b> ${list(D.problems)}. Their earlier prices stay up for a few days.</p>` : ""}
+    ${D.quiet_shops.length ? `<p class="fine" style="padding:14px 0 0"><b>Checked, with nothing on sale right now:</b> ${list(D.quiet_shops)}.</p>` : ""}</div>`;
+  openDialog($("dlg"));
+}
 
-  document.querySelectorAll("#gender button").forEach(b => b.onclick = () => {
-    const v = b.dataset.v;
-    st.gender = st.gender.includes(v) ? st.gender.filter(x => x !== v) : [...st.gender, v];
+/* ---------- dialogs ---------- */
+// An open dialog is a step in the browser's history, so a phone's Back button closes it instead of leaving the page.
+let layer = null, leaving = false;  // leaving: the step back that goes with closing a dialog is under way
+function openDialog(dlg, hash) {
+  if (leaving) return addEventListener("popstate", () => openDialog(dlg, hash), {once: true});  // let the last one finish closing
+  history.pushState({layer: 1}, "", hash || location.href);
+  layer = dlg; dlg.showModal(); document.body.classList.add("locked");
+  const body = dlg.querySelector(".dbody"); if (body) body.scrollTop = 0;
+}
+function closeDialog() {
+  const dlg = layer;
+  if (!dlg) return;
+  layer = null;
+  if (dlg.open) dlg.close();
+  document.body.classList.remove("locked");
+  if (history.state?.layer) { leaving = true; history.back(); } else writeHash();
+}
+document.querySelectorAll("dialog").forEach(dlg => {
+  dlg.addEventListener("close", () => { if (!dlg.open && layer === dlg) closeDialog(); });  // the Esc key
+  dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) closeDialog(); });
+});
+addEventListener("popstate", () => {
+  const inDialog = !!history.state?.layer;
+  if (layer && !inDialog) closeDialog();  // the Back button
+  else if (leaving) { leaving = false; writeHash(); }
+  else if (!layer && inDialog) history.back();  // the Forward button, to a dialog that was closed
+});
+addEventListener("hashchange", () => {  // a link to other deals was opened in this tab
+  const h = fromHash();
+  if (location.hash.slice(1) === toHash(h.product)) return;
+  if (h.filters) { Object.assign(st, tidy(h.filters)); render(); }
+  if (h.product && !layer) showProduct(h.product);
+});
+function writeHash() {
+  if (layer) return;
+  const h = toHash();
+  try { history.replaceState(history.state, "", h ? "#" + h : location.pathname + location.search); } catch {}  // Safari limits how often
+}
+
+/* ---------- filters ---------- */
+const atMin = (p) => p.offers.some(o => off(o.price, o.was) >= st.min);
+function options(key) {
+  if (key === "brand") {
+    const m = new Map(D.all_brands.map(b => [squash(b), {v: squash(b), label: b}]));
+    for (const p of PRODUCTS) if (p.brand) { const e = m.get(p.bkey) || m.set(p.bkey, {v: p.bkey, label: p.brand}).get(p.bkey); e.has ||= atMin(p); }
+    return [...m.values()].sort((a, b) => a.label.localeCompare(b.label)).map(e => ({...e, note: e.has ? "" : `none at ${st.min}%+`}));
+  }
+  if (key === "shop") {
+    const have = new Set(PRODUCTS.filter(p => fits(p)).flatMap(p => p.offers.filter(o => off(o.price, o.was) >= st.min).map(o => o.shop)));
+    return SHOPS.map((s, i) => ({v: s.key, label: s.name, note: have.has(i) ? "" : "no matches"})).sort((a, b) => a.label.localeCompare(b.label));
+  }
+  const pool = PRODUCTS.filter(p => fits(p, key) && atMin(p));
+  if (key === "size") {
+    const seen = new Set();
+    for (const p of pool) if (WEAR.includes(p.kind)) for (const o of p.offers) for (const i of o.sizes) for (const w of SIZES[i].wear)
+      // Men's numbers are waists (26-48); women's are dress and pants sizes (0-24).
+      if (!/\d/.test(w) || (p.sex === "men" ? +w >= 26 && +w <= 48 : p.sex === "women" && +w <= 34)) seen.add(w);
+    const nums = [...seen].filter(w => /\d/.test(w)).sort((a, b) => a - b);
+    return [...LETTERS.filter(w => seen.has(w)).map(w => ({v: w, label: w})), ...nums.map(w => ({v: w, label: w, group: "Number sizes"}))];
+  }
+  if (key === "shoe") {
+    const seen = new Set();
+    for (const p of pool) if (p.kind === "footwear" && p.sex !== "kids") for (const o of p.offers) for (const i of o.sizes) { const s = shoeSize(p, i); if (!SIZES[i].shoe.eu && !SIZES[i].shoe.uk && s >= 4 && s <= 16 && s * 2 % 1 === 0) seen.add(s); }
+    return [...seen].sort((a, b) => a - b).map(s => ({v: String(s), label: String(s)}));
+  }
+  if (key === "stype") { const have = new Set(pool.filter(p => p.kind === "footwear").map(p => p.shoe)); return SHOE_TYPES.filter(s => have.has(s)).map(s => ({v: s, label: s})); }
+  return MATERIALS.filter(([, , test]) => pool.some(test)).map(([v, label]) => ({v, label}));
+}
+const labels = {};  // key -> value -> its label, for the chips above the deals
+function fill(group) {
+  const key = group.dataset.key, box = group.querySelector(".opts"), chosen = st[key], pills = box.classList.contains("pills");
+  group.hidden = (key === "size" && st.kind.length && !st.kind.some(k => WEAR.includes(k))) || (["shoe", "stype"].includes(key) && st.kind.length && !st.kind.includes("footwear"));
+  if (group.hidden) return;
+  const opts = options(key);
+  for (const v of chosen) if (!opts.some(o => o.v === v)) opts.push({v, label: labels[key]?.[v] || v, note: "none right now"});  // stays listed, so it can be unticked
+  labels[key] = Object.fromEntries(opts.map(o => [o.v, o.label]));
+  const sig = JSON.stringify(opts);
+  if (box.dataset.sig !== sig) {
+    let head = "";
+    box.innerHTML = opts.map(o => {
+      const title = o.group && o.group !== head ? `<div class="ogroup">${esc(head = o.group)}</div>` : "";
+      return title + (pills ? `<label class="pill"><input type="checkbox" value="${esc(o.v)}"><span>${esc(o.label)}</span></label>`
+        : `<label class="check"><input type="checkbox" value="${esc(o.v)}">${esc(o.label)}${o.note ? `<small>${esc(o.note)}</small>` : ""}</label>`);
+    }).join("") || `<p class="hint" style="padding:0">Nothing to pick right now</p>`;
+    box.dataset.sig = sig;
+  }
+  for (const i of box.querySelectorAll("input")) i.checked = chosen.includes(i.value);
+  group.querySelector(".picked").textContent = chosen.map(v => labels[key][v]).join(", ");
+  narrow(group);
+}
+function narrow(group) {  // the "Find a brand" box
+  const text = squash(group.querySelector(".find")?.value);
+  for (const l of group.querySelectorAll(".check")) l.hidden = !!text && !squash(l.textContent).includes(text);
+}
+function toggle(key, v) { st[key] = st[key].includes(v) ? st[key].filter(x => x !== v) : [...st[key], v]; }
+function activeChips() {
+  const out = [];
+  if (st.min !== DEFAULTS.min) out.push(["min", "", `${st.min}%+ off`]);
+  if (st.max) out.push(["max", "", `Under ${money(st.max)}`]);
+  if (st.newonly) out.push(["newonly", "", "New & price drops"]);
+  if (st.ship) out.push(["ship", "", "Free shipping"]);
+  if (st.nouse) out.push(["nouse", "", "No used or demo"]);
+  for (const k of ["brand", "size", "shoe", "stype", "mat", "shop"]) for (const v of st[k])
+    out.push([k, v, `${{size: "Size ", shoe: "Shoe size "}[k] || ""}${labels[k]?.[v] || MATERIALS.find(m => m[0] === v)?.[1] || v}`]);
+  return out;
+}
+
+/* ---------- the page ---------- */
+const PAGE = 60;
+let shown = PAGE, list = [];
+function render() {
+  shown = PAGE;
+  setQuery(st.q);
+  list = results();
+  document.querySelectorAll(".fg[data-key]").forEach(fill);
+  document.querySelectorAll("#gender button").forEach(b => b.setAttribute("aria-pressed", st.gender.includes(b.dataset.v)));
+  document.querySelectorAll("#kinds button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v ? st.kind.includes(b.dataset.v) : !st.kind.length));
+  if ($("q") !== document.activeElement) $("q").value = st.q;
+  for (const k of ["min", "max", "sort"]) $(k).value = st[k];
+  for (const k of ["newonly", "ship", "nouse"]) $(k).checked = st[k];
+  const chips = activeChips(), any = chips.length + !!st.q + st.kind.length + st.gender.length;
+  $("active").innerHTML = chips.map(([k, v, text]) => `<button class="achip" type="button" data-k="${k}" data-v="${esc(v)}" aria-label="Remove ${esc(text)}">${esc(text)}</button>`).join("")
+    + (any > 1 ? `<button class="achip all" type="button" data-k="all">Clear all</button>` : "");
+  $("fcount").hidden = !chips.length; $("fcount").textContent = chips.length;
+  $("count").textContent = many(list.length, "deal");
+  $("fdone").textContent = `Show ${many(list.length, "deal")}`;
+  // Picking Men or Women leaves out what fits both, so say when there is some.
+  const both = (st.gender.includes("men") || st.gender.includes("women")) && !st.gender.includes("unisex");
+  if (both) { st.gender.push("unisex"); const n = PRODUCTS.filter(p => p.sex === "unisex" && pick(p)).length; st.gender.pop();
+    $("hint").innerHTML = `${many(n, "more deal is", "more deals are")} unisex. <button class="linkish" type="button" data-k="unisex">Show ${n === 1 ? "it" : "them"} too</button>`; $("hint").hidden = !n; }
+  else $("hint").hidden = true;
+  $("grid").innerHTML = list.length ? list.slice(0, shown).map(card).join("") : emptyNote(any);
+  moreButton();
+  LS.set("filters3", {...st, q: ""});
+  writeHash();
+}
+function moreButton() {  // the next page of deals, or the smaller discounts after the last one
+  const left = list.length - shown, b = $("more");
+  const smaller = left <= 0 && list.length && st.min > D.floor ? PRODUCTS.filter(p => pick(p, D.floor)).length - list.length : 0;
+  b.hidden = left <= 0 && smaller <= 0;
+  b.dataset.act = left > 0 ? "more" : "smaller";
+  b.textContent = left > 0 ? `Show ${Math.min(left, PAGE)} more (${left.toLocaleString("en-US")} left)` : `Show ${many(smaller, "smaller discount")} (${D.floor}%+)`;
+}
+function emptyNote(any) {
+  const near = PRODUCTS.map(p => pick(p, 0)).filter(Boolean).sort(SORTS.disc), smaller = near.length && st.min > D.floor;
+  return `<div class="empty"><p>${smaller ? `Nothing here is ${st.min}%+ off right now. The best is ${near[0].pct}% off: ${esc(near[0].p.brand)} ${esc(near[0].p.name)}, ${money(near[0].price)} at ${esc(SHOPS[near[0].o.shop].name)}.` : "No deals match these filters right now."}</p>
+    ${smaller ? `<button class="btn main" type="button" data-k="floor">Show ${many(near.length, "smaller discount")}</button>` : any ? `<button class="btn main" type="button" data-k="all">Clear all filters</button>` : ""}</div>`;
+}
+function ago(iso) {
+  const m = Math.round((Date.now() - new Date(iso)) / 6e4), h = Math.round(m / 60), d = Math.round(h / 24);
+  return m < 2 ? "just now" : m < 60 ? `${m} min ago` : h < 24 ? `${h} hr ago` : d === 1 ? "yesterday" : `${d} days ago`;
+}
+function header() {
+  const hours = (Date.now() - new Date(D.generated)) / 36e5;
+  $("checked").textContent = `Prices checked ${ago(D.generated)} at `;
+  $("checked").title = new Date(D.generated).toLocaleString();
+  $("shopsbtn").textContent = many(SHOPS.length + D.quiet_shops.length, "shop");
+  // Scans run every morning, so only warn once one has been missed.
+  $("warn").hidden = hours <= 30;
+  $("warn").textContent = `These prices are from ${hours < 48 ? Math.round(hours) + " hours" : Math.round(hours / 24) + " days"} ago, so some deals may be gone.`;
+}
+function clearAll(keep) { Object.assign(st, fresh(), {sort: st.sort}, keep); $("q").value = ""; document.querySelectorAll(".find").forEach(f => f.value = ""); render(); }
+
+(function start() {
+  $("min").innerHTML = MINS.map(v => `<option value="${v}">${v}%+ off</option>`).join("");
+  $("max").innerHTML = `<option value="0">Any price</option>` + MAXES.map(v => `<option value="${v}">Under $${v}</option>`).join("");
+  $("kinds").innerHTML = [["", "Everything"], ...KINDS].map(([v, label]) => `<button type="button" data-v="${v}">${esc(label)}</button>`).join("");
+  // On phones the filters open full screen; on wider screens they sit beside the deals.
+  const wide = matchMedia("(min-width: 900px)");
+  const place = () => { (wide.matches ? $("side") : $("fslot")).append($("filters")); if (wide.matches && layer === $("fdlg")) closeDialog();
+    if (wide.matches) document.querySelectorAll('.fg[data-key="brand"], .fg[data-key="size"]').forEach(g => g.open = true); };
+  wide.addEventListener("change", place); place();
+
+  $("gender").onclick = e => { const v = e.target.dataset.v; if (v) { toggle("gender", v); render(); } };
+  $("kinds").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.v) toggle("kind", b.dataset.v); else st.kind = []; render(); };
+  let wait; $("q").oninput = () => { clearTimeout(wait); wait = setTimeout(() => { st.q = $("q").value; render(); }, 200); };
+  $("q").onkeydown = e => { if (e.key === "Enter") { $("q").blur(); $("count").scrollIntoView({block: "center"}); } };
+  $("filters").addEventListener("change", e => {
+    const el = e.target, key = el.closest(".fg")?.dataset.key;
+    if (key && el.type === "checkbox") toggle(key, el.value);
+    else if (el.id in st) st[el.id] = el.type === "checkbox" ? el.checked : +el.value;
+    else return;
     render();
   });
-  // Checkbox dropdowns: one set of listeners for all of them.
-  document.querySelectorAll(".ms").forEach(el => {
-    const key = el.id;
-    el.addEventListener("click", e => {
-      if (e.target.closest(".msbtn")) { setOpen(openMs === key ? null : key); return; }
-      const act = e.target.closest("[data-act]")?.dataset.act;
-      if (act === "clear") { st[key] = []; render(); }
-      if (act === "done") { setOpen(null); el.querySelector(".msbtn").focus(); }
-    });
-    el.addEventListener("change", e => {
-      if (e.target.type !== "checkbox") return;
-      const v = e.target.value;
-      st[key] = e.target.checked ? [...st[key], v] : st[key].filter(x => x !== v);
-      render();
-      $(key).querySelector(`input[value="${CSS.escape(v)}"]`)?.focus();
-    });
+  $("filters").addEventListener("input", e => { if (e.target.classList.contains("find")) narrow(e.target.closest(".fg")); });
+  $("sort").onchange = () => { st.sort = $("sort").value; render(); };
+  document.querySelector("main").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const {k, v, p, act} = b.dataset;
+    if (p) showProduct(p);
+    else if (act === "more") { const n = shown; shown += PAGE; $("grid").insertAdjacentHTML("beforeend", list.slice(n, shown).map(card).join("")); moreButton(); $("grid").children[n]?.querySelector(".name").focus({preventScroll: true}); }
+    else if (act === "smaller" || k === "floor") { st.min = D.floor; render(); }
+    else if (k === "all") clearAll();
+    else if (k === "unisex") { st.gender.push("unisex"); render(); }
+    else if (k) { if (PICKS.includes(k)) toggle(k, v); else st[k] = DEFAULTS[k]; render(); }
   });
-  document.addEventListener("click", e => { if (openMs && !e.target.closest(".ms")) setOpen(null); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && openMs) { const k = openMs; setOpen(null); $(k).querySelector(".msbtn").focus(); } });
-  let qt; $("q").oninput = e => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value; render(); }, 180); };
-  const bind = (id, key, cast = (v) => v) => $(id).onchange = e => { st[key] = cast(e.target.value); render(); };
-  bind("min", "min", Number); bind("sort", "sort");
-  $("newonly").onchange = e => { st.newonly = e.target.checked; render(); };
-  $("reset").onclick = () => { Object.assign(st, fresh()); openMs = null; render(); };
-  $("more").onclick = () => { shown += PAGE; render(false); };
-  $("ftoggle").onclick = () => setPanel(!$("filters").classList.contains("open"));
-  $("fdone").onclick = () => { setPanel(false); $("count").scrollIntoView({block: "start", behavior: "smooth"}); };
-  $("totop").onclick = () => window.scrollTo({top: 0, behavior: "smooth"});
-  addEventListener("scroll", () => { $("totop").hidden = scrollY < 900; }, {passive: true});
+  $("ftoggle").onclick = () => openDialog($("fdlg"));
+  $("fclear").onclick = () => clearAll();
+  $("fdlg").addEventListener("close", () => { if (scrollY > $("count").offsetTop) $("count").scrollIntoView({block: "center"}); });
+  $("shopsbtn").onclick = showShops;
+  $("totop").onclick = () => scrollTo({top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  addEventListener("scroll", () => { $("totop").hidden = scrollY < 1200; }, {passive: true});
+  header(); setInterval(header, 60e3);
+  history.scrollRestoration = "manual";  // closing a dialog steps back in history, which would jump to an old position
+  history.replaceState(null, "");
   render();
-}
-init();
+  if (opened.product && !showProduct(opened.product)) { $("hint").textContent = "That deal has ended. Here's what's on sale now."; $("hint").hidden = false; }
+})();
 
 // Home-screen web apps on iPhone have no pull-to-refresh, so add one there.
 (function pullToRefresh() {
-  const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
-  if (!standalone) return;
-  const el = document.getElementById("ptr"), PULL = 80;
+  if (navigator.standalone !== true && !matchMedia("(display-mode: standalone)").matches) return;
+  const el = $("ptr"), PULL = 80;
   let y0 = null, dy = 0, busy = false;
   const show = (d) => { el.style.transform = `translateY(${Math.min(d, PULL + 30) + 8}px)`; el.style.opacity = Math.min(1, d / PULL); };
   const hide = () => { el.classList.remove("ready", "dragging"); el.style.transform = ""; el.style.opacity = ""; };
   addEventListener("touchstart", (e) => {
-    if (busy || e.touches.length !== 1 || scrollY > 0 || e.target.closest(".mspop, .filters.open")) { y0 = null; return; }
+    if (busy || e.touches.length !== 1 || scrollY > 0 || e.target.closest("dialog, .kinds")) { y0 = null; return; }
     y0 = e.touches[0].clientY; dy = 0;
   }, {passive: true});
   addEventListener("touchmove", (e) => {
@@ -748,9 +1015,9 @@ init();
 // While it runs the button counts down for as long as the last full scan took (the relay reports it), then offers
 // Refresh once the new prices are published. Without a relay set up (config "scan_api"), the button just reloads the page.
 (function scanButton() {
-  if (/[?&]r=\d/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);  // tidy the URL
+  if (/[?&]r=\d/.test(location.search)) history.replaceState(history.state, "", location.pathname + location.hash);  // tidy the URL
   const btn = $("scan"), label = btn.querySelector("span"), note = $("scannote");
-  const API = (DATA.scan_api || "").replace(/\/+$/, "");
+  const API = (D.scan_api || "").replace(/\/+$/, "");
   let scanMs = 15 * 60e3;  // until the relay says how long the last full scan took
   let state = "idle", started = 0, tick = null, poll = null;
   // Adding shops makes scans longer, so the countdown follows the last real scan instead of a fixed time.
@@ -773,7 +1040,7 @@ init();
     btn.disabled = s === "scanning" || s === "starting";
     btn.classList.toggle("busy", s === "scanning" || s === "starting");
     btn.classList.toggle("ready", s === "ready");
-    note.textContent = msg || "";
+    if (note.textContent !== (msg || "")) note.textContent = msg || "";
     note.hidden = !msg;
   }
   const stop = () => { clearInterval(tick); clearInterval(poll); };
@@ -784,7 +1051,7 @@ init();
     return {status: r.status, body: await r.json().catch(() => ({}))};
   }
   // A finished scan that started after this page's scan means newer prices are published.
-  const newer = (s) => !!s.last_started && Date.parse(s.last_started) > Date.parse(DATA.generated);
+  const newer = (s) => !!s.last_started && Date.parse(s.last_started) > Date.parse(D.generated);
   const ready = () => { stop(); show("ready", "Refresh", "New prices are ready."); };
 
   function scanning(startIso) {
@@ -796,7 +1063,7 @@ init();
         const m = Math.floor(left / 60e3), sec = Math.floor((left % 60e3) / 1000);
         show("scanning", `${m}:${String(sec).padStart(2, "0")}`,
              "Checking every shop for new prices. You can close this page; the scan keeps going.");
-      } else if (state === "scanning") {
+      } else if (state !== "late") {
         show("late", "Refresh", "Almost there. The last few shops are still being checked, so give it a minute or two.");
       }
     };

@@ -21,6 +21,17 @@ DOMAINS = {
     "danner": "danner.com", "muck": "muckbootcompany.com", "lunasandals": "lunasandals.com", "tecnica": "tecnicasports.com",
     "inov8": "inov-8.com", "oofos": "oofos.com", "olukai": "olukai.com", "ugg": "ugg.com",
     "cotopaxi": "cotopaxi.com", "topodesigns": "topodesigns.com",
+    "vivobarefoot": "vivobarefoot.com", "adidasterrex": "adidas.com", "kamik": "kamik.com", "baffin": "baffin.com",
+    "taos": "taosfootwear.com", "vasque": "vasque.com", "kizik": "kizik.com", "birkenstock": "birkenstock.com",
+    "vionic": "vionicshoes.com", "diadora": "diadora.com", "craft": "craftsports.us", "chrome": "chromeindustries.com",
+    # Helmets, goggles and packs
+    "smith": "smithoptics.com", "giro": "giro.com", "anon": "anonoptics.com", "atomic": "atomic.com", "poc": "pocsports.com",
+    "bern": "bernhelmets.com", "oakley": "oakley.com", "sandbox": "sandboxland.com", "sweetprotection": "sweetprotection.com",
+    "pret": "prethelmets.com", "k2": "k2snow.com", "gregory": "gregorypacks.com",
+    # Cashmere
+    "gobicashmere": "gobicashmere.com", "fortecashmere": "fortecashmere.com", "autumncashmere": "autumncashmere.com",
+    "whitewarren": "whiteandwarren.com", "jennikayne": "jennikayne.com", "naadam": "naadam.co", "everlane": "everlane.com",
+    "nililotan": "nililotan.com", "minnierose": "minnierose.com", "frame": "frame-store.com", "nakedcashmere": "nakedcashmere.com",
 }
 # Material / technology logos, saved to logos/tech/ and shown on the material tags.
 TECH = {"goretex": "gore-tex.com", "primaloft": "primaloft.com", "recco": "recco.com", "polartec": "polartec.com"}

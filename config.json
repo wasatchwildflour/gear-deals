@@ -1,846 +1,180 @@
 {
   "min_discount_percent": 40,
   "collect_from_percent": 20,
-  "default_brand_tier": "S",
   "scan_api": "https://gear-deals-scan.wasatchwildflour.workers.dev",
-  "brand_tiers": {
-    "S": [
-      "Arc'teryx",
-      "Norrøna",
-      "Mammut",
-      "Patagonia",
-      "Strafe",
-      "Kjus"
-    ],
-    "A": [
-      "Black Diamond",
-      "Mountain Hardwear",
-      "Outdoor Research",
-      "Flylow",
-      "Trew Gear",
-      "Stio",
-      "Helly Hansen",
-      "The North Face",
-      "Rab",
-      "Ortovox",
-      "Dynafit",
-      "Haglöfs",
-      "Peak Performance",
-      "Burton",
-      "Marmot",
-      "Cotopaxi",
-      "Topo Designs"
-    ]
-  },
-  "also_keep": [
-    {
-      "kind": "helmets"
-    },
-    {
-      "kind": "goggles",
-      "brands": [
-        "Smith"
-      ]
-    },
-    {
-      "kind": "cashmere"
-    },
-    {
-      "kind": "backpacks",
-      "brands": [
-        "Gregory"
-      ]
-    }
-  ],
-  "sizes": {
-    "men": {
-      "pants": [],
-      "pants_preferred": [],
-      "tops": [],
-      "gloves": []
-    },
-    "women": {
-      "pants": [],
-      "pants_preferred": [],
-      "tops": [],
-      "gloves": []
-    }
-  },
-  "watchlist": [],
   "request_delay_seconds": 1.0,
-  "catalog_stores": [
-    {
-      "store": "Sports Basement",
-      "base_url": "https://www.sportsbasement.com",
-      "watch_only": true
-    },
-    {
-      "store": "Ski Essentials",
-      "base_url": "https://skiessentials.com",
-      "watch_only": true
-    },
-    {
-      "store": "Burton",
-      "base_url": "https://www.burton.com",
-      "watch_only": true
-    },
-    {
-      "store": "Glacier Ski Shop",
-      "base_url": "https://www.glacierskishop.com",
-      "watch_only": true
-    },
-    {
-      "store": "Gear Exchange",
-      "base_url": "https://www.gearx.com",
-      "watch_only": true
-    },
-    {
-      "store": "Campmor",
-      "base_url": "https://campmor.com",
-      "watch_only": true
-    },
-    {
-      "store": "EMS",
-      "base_url": "https://www.ems.com",
-      "watch_only": true
-    },
-    {
-      "store": "Outdoor Research",
-      "base_url": "https://www.outdoorresearch.com",
-      "watch_only": true
-    },
-    {
-      "store": "Trew Gear",
-      "base_url": "https://www.trewgear.com",
-      "watch_only": true
-    },
-    {
-      "store": "Strafe",
-      "base_url": "https://www.strafeouterwear.com",
-      "watch_only": true
-    },
-    {
-      "store": "Ascent Outdoors",
-      "base_url": "https://www.ascentoutdoors.com",
-      "watch_only": true
-    },
-    {
-      "store": "Neptune Mountaineering",
-      "base_url": "https://www.neptunemountaineering.com",
-      "watch_only": true
-    },
-    {
-      "store": "Everlane",
-      "base_url": "https://www.everlane.com",
-      "watch_only": true
-    },
-    {
-      "store": "J.Press",
-      "base_url": "https://www.jpressonline.com",
-      "watch_only": true,
-      "gender": "men"
-    },
-    {
-      "store": "Hampden",
-      "base_url": "https://www.hampdenclothing.com",
-      "watch_only": true,
-      "gender": "women"
-    },
-    {
-      "store": "Tahoe Mountain Sports",
-      "base_url": "https://www.tahoemountainsports.com",
-      "watch_only": true
-    },
-    {
-      "store": "Mountain High Outfitters",
-      "base_url": "https://www.mountainhighoutfitters.com",
-      "watch_only": true
-    },
-    {
-      "store": "Next Adventure",
-      "base_url": "https://www.nextadventure.net",
-      "watch_only": true
-    },
-    {
-      "store": "Alpine Start",
-      "base_url": "https://alpinestart.com",
-      "watch_only": true
-    },
-    {
-      "store": "Alpenglow Sports",
-      "base_url": "https://www.alpenglowsports.com",
-      "watch_only": true
-    },
-    {
-      "store": "Gravity Coalition",
-      "base_url": "https://www.gravitycoalition.com",
-      "watch_only": true
-    },
-    {
-      "store": "Paragon Sports",
-      "base_url": "https://www.paragonsports.com",
-      "watch_only": true
-    },
-    {
-      "store": "Stio",
-      "base_url": "https://www.stio.com",
-      "watch_only": true
-    },
-    {
-      "store": "Black Diamond",
-      "base_url": "https://www.blackdiamondequipment.com",
-      "watch_only": true
-    },
-    {
-      "store": "Aspen Ski and Board",
-      "base_url": "https://www.aspenskiandboard.com",
-      "watch_only": true
-    },
-    {
-      "store": "Gearhead Outfitters",
-      "base_url": "https://www.gearheadoutfitters.com",
-      "watch_only": true
-    },
-    {
-      "store": "Cripple Creek Backcountry",
-      "base_url": "https://www.cripplecreekbc.com",
-      "watch_only": true
-    },
-    {
-      "store": "Skirack",
-      "base_url": "https://www.skirack.com",
-      "watch_only": true
-    },
-    {
-      "store": "Ski Barn",
-      "base_url": "https://www.skibarn.com",
-      "watch_only": true
-    },
-    {
-      "store": "Jans",
-      "base_url": "https://www.jans.com",
-      "watch_only": true
-    },
-    {
-      "store": "Mountain Man Outdoors",
-      "base_url": "https://www.mountainmanoutdoors.com",
-      "watch_only": true
-    },
-    {
-      "store": "Proozy",
-      "base_url": "https://www.proozy.com",
-      "watch_only": true
-    },
-    {
-      "store": "Outdoor Play",
-      "base_url": "https://www.outdoorplay.com",
-      "watch_only": true
-    },
-    {
-      "store": "Shoebacca",
-      "base_url": "https://www.shoebacca.com",
-      "watch_only": true
-    },
-    {
-      "store": "Real Watersports",
-      "base_url": "https://www.realwatersports.com",
-      "watch_only": true
-    },
-    {
-      "store": "Cleanline Surf",
-      "base_url": "https://www.cleanlinesurf.com",
-      "watch_only": true
-    },
-    {
-      "store": "Second Ascent",
-      "base_url": "https://www.secondascent.com",
-      "watch_only": true
-    },
-    {
-      "store": "Blauer Board Shop",
-      "base_url": "https://www.blauerboardshop.com",
-      "watch_only": true
-    },
-    {
-      "store": "Sun Diego",
-      "base_url": "https://www.sundiego.com",
-      "watch_only": true
-    },
-    {
-      "store": "Fly Fish Food",
-      "base_url": "https://www.flyfishfood.com",
-      "watch_only": true
-    },
-    {
-      "store": "Ski Country Sports",
-      "base_url": "https://www.skicountrysports.com",
-      "watch_only": true
-    },
-    {
-      "store": "Jack's Surfboards",
-      "base_url": "https://www.jackssurfboards.com",
-      "watch_only": true
-    },
-    {
-      "store": "Bivouac",
-      "base_url": "https://www.bivouacannarbor.com",
-      "watch_only": true
-    },
-    {
-      "store": "Wetsuit Wearhouse",
-      "base_url": "https://www.wetsuitwearhouse.com",
-      "watch_only": true
-    },
-    {
-      "store": "Andy Thornal",
-      "base_url": "https://www.andythornal.com",
-      "watch_only": true
-    },
-    {
-      "store": "Half-Moon Outfitters",
-      "base_url": "https://www.halfmoonoutfitters.com",
-      "watch_only": true
-    },
-    {
-      "store": "Lost Coast Outfitters",
-      "base_url": "https://www.lostcoastoutfitters.com",
-      "watch_only": true
-    },
-    {
-      "store": "Appalachian Outdoors",
-      "base_url": "https://www.appoutdoors.com",
-      "watch_only": true
-    },
-    {
-      "store": "Front Range Anglers",
-      "base_url": "https://www.frontrangeanglers.com",
-      "watch_only": true
-    },
-    {
-      "store": "Pro Ski Service",
-      "base_url": "https://www.proskiservice.com",
-      "watch_only": true
-    },
-    {
-      "store": "Lip Trix",
-      "base_url": "https://www.liptrix.com",
-      "watch_only": true
-    },
-    {
-      "store": "Ski & Tennis Station",
-      "base_url": "https://www.skiandtennisstation.com",
-      "watch_only": true
-    },
-    {
-      "store": "River Sports Outfitters",
-      "base_url": "https://www.riversportsoutfitters.com",
-      "watch_only": true
-    },
-    {
-      "store": "Alpine Shop",
-      "base_url": "https://www.alpineshopvt.com",
-      "watch_only": true
-    },
-    {
-      "store": "Gorsuch",
-      "base_url": "https://www.gorsuch.com",
-      "watch_only": true
-    },
-    {
-      "store": "Great Outdoor Provision",
-      "base_url": "https://www.greatoutdoorprovision.com",
-      "watch_only": true
-    },
-    {
-      "store": "The Mountain Air",
-      "base_url": "https://www.themountainair.com",
-      "watch_only": true
-    },
-    {
-      "store": "Darkside Snowboards",
-      "base_url": "https://www.darksidesnowboards.com",
-      "watch_only": true
-    },
-    {
-      "store": "Utah Ski Gear",
-      "base_url": "https://www.utahskigear.com",
-      "watch_only": true
-    },
-    {
-      "store": "Vail Valley Anglers",
-      "base_url": "https://www.vailvalleyanglers.com",
-      "watch_only": true
-    },
-    {
-      "store": "Eastside Sports",
-      "base_url": "https://www.eastsidesports.com",
-      "watch_only": true
-    },
-    {
-      "store": "Westbank Anglers",
-      "base_url": "https://www.westbankanglers.com",
-      "watch_only": true
-    },
-    {
-      "store": "Satellite Boardshop",
-      "base_url": "https://www.satelliteboardshop.com",
-      "watch_only": true
-    },
-    {
-      "store": "Fly and Field",
-      "base_url": "https://www.flyandfield.com",
-      "watch_only": true
-    },
-    {
-      "store": "Ashland Fly Shop",
-      "base_url": "https://www.ashlandflyshop.com",
-      "watch_only": true
-    },
-    {
-      "store": "Madison River Outfitters",
-      "base_url": "https://www.madisonriveroutfitters.com",
-      "watch_only": true
-    },
-    {
-      "store": "Outdoors Inc",
-      "base_url": "https://www.outdoorsinc.com",
-      "watch_only": true
-    },
-    {
-      "store": "Lucky Feet",
-      "base_url": "https://www.luckyfeetshoes.com",
-      "watch_only": true
-    },
-    {
-      "store": "Smith",
-      "base_url": "https://www.smithoptics.com",
-      "watch_only": true,
-      "brand": "Smith"
-    },
-    {
-      "store": "Anon",
-      "base_url": "https://www.anonoptics.com",
-      "watch_only": true,
-      "brand": "Anon"
-    },
-    {
-      "store": "Pret",
-      "base_url": "https://www.prethelmets.com",
-      "watch_only": true,
-      "brand": "Pret"
-    },
-    {
-      "store": "Bern",
-      "base_url": "https://www.bernunlimited.com",
-      "watch_only": true,
-      "brand": "Bern"
-    },
-    {
-      "store": "Lowa",
-      "base_url": "https://www.lowaboots.com",
-      "watch_only": true,
-      "footwear_only": true
-    },
-    {
-      "store": "Altra",
-      "base_url": "https://www.altrarunning.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "default_shoe_type": "Running"
-    },
-    {
-      "store": "Xero Shoes",
-      "base_url": "https://xeroshoes.com",
-      "watch_only": true,
-      "footwear_only": true
-    },
-    {
-      "store": "Oboz",
-      "base_url": "https://www.obozfootwear.com",
-      "watch_only": true,
-      "footwear_only": true
-    },
-    {
-      "store": "Lems",
-      "base_url": "https://lemsshoes.com",
-      "watch_only": true,
-      "footwear_only": true
-    },
-    {
-      "store": "KEEN",
-      "base_url": "https://www.keenfootwear.com",
-      "watch_only": true,
-      "footwear_only": true
-    },
-    {
-      "store": "Runners Plus",
-      "base_url": "https://www.runnersplus.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "default_shoe_type": "Running"
-    },
-    {
-      "store": "Portland Running Company",
-      "base_url": "https://www.portlandrunningcompany.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "default_shoe_type": "Running"
-    },
-    {
-      "store": "XTRATUF",
-      "base_url": "https://www.xtratuf.com",
-      "watch_only": true,
-      "footwear_only": true
-    },
-    {
-      "store": "Appalachian Outfitters",
-      "base_url": "https://www.appalachianoutfitters.com",
-      "watch_only": true
-    },
-    {
-      "store": "Gear West",
-      "base_url": "https://www.gearwest.com",
-      "watch_only": true
-    },
-    {
-      "store": "High Country Outfitters",
-      "base_url": "https://www.highcountryoutfitters.com",
-      "watch_only": true
-    },
-    {
-      "store": "Mountain Chalet",
-      "base_url": "https://www.mtnchalet.com",
-      "watch_only": true
-    },
-    {
-      "store": "Idaho Mountain Touring",
-      "base_url": "https://www.idahomountaintouring.com",
-      "watch_only": true
-    },
-    {
-      "store": "Flylow",
-      "base_url": "https://flylowgear.com",
-      "watch_only": true
-    },
-    {
-      "store": "Cotopaxi",
-      "base_url": "https://www.cotopaxi.com",
-      "watch_only": true
-    },
-    {
-      "store": "Topo Designs",
-      "base_url": "https://topodesigns.com",
-      "watch_only": true
-    },
-    {
-      "store": "La Sportiva",
-      "base_url": "https://www.sportiva.com",
-      "watch_only": true,
-      "footwear_only": true
-    },
-    {
-      "store": "Astral",
-      "base_url": "https://www.astraldesigns.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "default_shoe_type": "Sandals & water"
-    },
-    {
-      "store": "Gazelle Sports",
-      "base_url": "https://www.gazellesports.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "default_shoe_type": "Running"
-    },
-    {
-      "store": "Pacers Running",
-      "base_url": "https://www.runpacers.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "default_shoe_type": "Running"
-    },
-    {
-      "store": "Playmakers",
-      "base_url": "https://www.playmakers.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "default_shoe_type": "Running"
-    },
-    {
-      "store": "Potomac River Running",
-      "base_url": "https://www.potomacriverrunning.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "default_shoe_type": "Running"
-    },
-    {
-      "store": "Tradehome Shoes",
-      "base_url": "https://www.tradehome.com",
-      "watch_only": true,
-      "footwear_only": true
-    },
-    {
-      "store": "Muck Boot",
-      "base_url": "https://www.muckbootcompany.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "default_shoe_type": "Rain & work boots"
-    },
-    {
-      "store": "Luna Sandals",
-      "base_url": "https://www.lunasandals.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "default_shoe_type": "Sandals & water"
-    },
-    {
-      "store": "Kith",
-      "base_url": "https://kith.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "path": "/collections/new-balance/products.json",
-      "only": "9060"
-    },
-    {
-      "store": "Shoe Palace",
-      "base_url": "https://www.shoepalace.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "path": "/collections/new-balance/products.json",
-      "only": "9060"
-    },
-    {
-      "store": "DTLR",
-      "base_url": "https://www.dtlr.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "path": "/collections/new-balance/products.json",
-      "only": "9060"
-    },
-    {
-      "store": "Feature",
-      "base_url": "https://featuresneakerboutique.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "path": "/collections/new-balance/products.json",
-      "only": "9060"
-    },
-    {
-      "store": "Lapstone & Hammer",
-      "base_url": "https://lapstoneandhammer.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "path": "/collections/new-balance/products.json",
-      "only": "9060"
-    },
-    {
-      "store": "Sneaker Politics",
-      "base_url": "https://sneakerpolitics.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "path": "/collections/new-balance/products.json",
-      "only": "9060"
-    },
-    {
-      "store": "Villa",
-      "base_url": "https://www.ruvilla.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "path": "/collections/new-balance/products.json",
-      "only": "9060"
-    },
-    {
-      "store": "Daddies Board Shop",
-      "base_url": "https://www.daddiesboardshop.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "path": "/collections/new-balance/products.json",
-      "only": "9060"
-    },
-    {
-      "store": "Renarts",
-      "base_url": "https://www.renarts.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "path": "/collections/new-balance/products.json",
-      "only": "9060"
-    },
-    {
-      "store": "Sole Classics",
-      "base_url": "https://www.soleclassics.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "path": "/collections/new-balance/products.json",
-      "only": "9060"
-    },
-    {
-      "store": "Undefeated",
-      "base_url": "https://undefeated.com",
-      "watch_only": true,
-      "footwear_only": true,
-      "path": "/collections/new-balance/products.json",
-      "only": "9060"
-    },
-    {
-      "store": "FRAME",
-      "base_url": "https://frame-store.com",
-      "watch_only": true,
-      "brand": "FRAME"
-    },
-    {
-      "store": "Mott & Bow",
-      "base_url": "https://www.mottandbow.com",
-      "watch_only": true
-    },
-    {
-      "store": "Marine Layer",
-      "base_url": "https://www.marinelayer.com",
-      "watch_only": true,
-      "brand": "Marine Layer"
-    },
-    {
-      "store": "Velvet",
-      "base_url": "https://www.velvet-tees.com",
-      "watch_only": true
-    },
-    {
-      "store": "Jenni Kayne",
-      "base_url": "https://www.jennikayne.com",
-      "watch_only": true,
-      "gender": "women"
-    },
-    {
-      "store": "Nili Lotan",
-      "base_url": "https://www.nililotan.com",
-      "watch_only": true,
-      "gender": "women"
-    },
-    {
-      "store": "Khaite",
-      "base_url": "https://www.khaite.com",
-      "watch_only": true,
-      "gender": "women"
-    },
-    {
-      "store": "Alex Mill",
-      "base_url": "https://www.alexmill.com",
-      "watch_only": true
-    },
-    {
-      "store": "Gobi Cashmere",
-      "base_url": "https://us.gobicashmere.com",
-      "watch_only": true
-    },
-    {
-      "store": "N.Peal",
-      "base_url": "https://us.npeal.com",
-      "watch_only": true,
-      "brand": "N.Peal"
-    },
-    {
-      "store": "White + Warren",
-      "base_url": "https://www.whiteandwarren.com",
-      "watch_only": true,
-      "gender": "women"
-    },
-    {
-      "store": "Naked Cashmere",
-      "base_url": "https://www.nakedcashmere.com",
-      "watch_only": true,
-      "brand": "Naked Cashmere"
-    },
-    {
-      "store": "Kinross",
-      "base_url": "https://www.kinrosscashmere.com",
-      "watch_only": true
-    },
-    {
-      "store": "Guest in Residence",
-      "base_url": "https://www.guestinresidence.com",
-      "watch_only": true
-    },
-    {
-      "store": "Club Monaco",
-      "base_url": "https://www.clubmonaco.com",
-      "watch_only": true
-    },
-    {
-      "store": "Naadam",
-      "base_url": "https://naadam.co",
-      "watch_only": true
-    },
-    {
-      "store": "Minnie Rose",
-      "base_url": "https://www.minnierose.com",
-      "watch_only": true,
-      "gender": "women"
-    },
-    {
-      "store": "Autumn Cashmere",
-      "base_url": "https://www.autumncashmere.com",
-      "watch_only": true
-    },
-    {
-      "store": "ATM",
-      "base_url": "https://www.atmcollection.com",
-      "watch_only": true
-    },
-    {
-      "store": "InCashmere",
-      "base_url": "https://www.incashmere.com",
-      "watch_only": true,
-      "gender": "women"
-    },
-    {
-      "store": "State Cashmere",
-      "base_url": "https://www.statecashmere.com",
-      "watch_only": true
-    }
-  ],
+  "brand_tiers": {
+    "S": ["Arc'teryx", "Norrøna", "Mammut", "Patagonia", "Strafe", "Kjus"],
+    "A": ["Black Diamond", "Mountain Hardwear", "Outdoor Research", "Flylow", "Trew Gear", "Stio", "Helly Hansen",
+          "The North Face", "Rab", "Ortovox", "Dynafit", "Haglöfs", "Peak Performance", "Burton", "Marmot", "Cotopaxi",
+          "Topo Designs"]
+  },
   "footwear_brands": [
-    "Salomon",
-    "Lowa",
-    "La Sportiva",
-    "Scarpa",
-    "HOKA",
-    "Altra",
-    "Brooks",
-    "On",
-    "Merrell",
-    "KEEN",
-    "Oboz",
-    "Danner",
-    "Sorel",
-    "Kamik",
-    "Baffin",
-    "Vasque",
-    "Topo Athletic",
-    "Norda",
-    "Saucony",
-    "ASICS",
-    "New Balance",
-    "Xero Shoes",
-    "Lems",
-    "Teva",
-    "Chaco",
-    "Olukai",
-    "XTRATUF",
-    "Bogs",
-    "Blundstone",
-    "Kahtoola",
-    "Icebug",
-    "Inov-8",
-    "Tecnica",
-    "Mammut",
-    "Arc'teryx",
-    "The North Face",
-    "Adidas Terrex",
-    "Columbia",
-    "Ahnu",
-    "Vivobarefoot",
-    "Astral"
+    "Salomon", "Lowa", "La Sportiva", "Scarpa", "HOKA", "Altra", "Brooks", "On", "Merrell", "KEEN", "Oboz", "Danner",
+    "Sorel", "Kamik", "Baffin", "Vasque", "Topo Athletic", "Norda", "Saucony", "ASICS", "New Balance", "Xero Shoes",
+    "Lems", "Teva", "Chaco", "Olukai", "XTRATUF", "Bogs", "Blundstone", "Kahtoola", "Icebug", "Inov-8", "Tecnica",
+    "Mammut", "Arc'teryx", "The North Face", "Adidas Terrex", "Columbia", "Ahnu", "Vivobarefoot", "Astral"
   ],
-  "exclude_brands": [
-    "Jones"
+  "also_keep": [
+    {"kind": "helmets"},
+    {"kind": "goggles", "brands": ["Smith"]},
+    {"kind": "cashmere"},
+    {"kind": "backpacks", "brands": ["Gregory"]},
+    {"kind": "camp", "brands": ["Kahtoola"]}
+  ],
+  "exclude_brands": ["Jones"],
+  "catalog_stores": [
+    {"store": "Sports Basement", "base_url": "https://www.sportsbasement.com"},
+    {"store": "Ski Essentials", "base_url": "https://skiessentials.com", "sale_tags": "^cat-outlet$|price drop|percent-off|\\d% off"},
+    {"store": "Burton", "base_url": "https://www.burton.com", "sale_tags": "^outlet$|^markdown_\\d"},
+    {"store": "Glacier Ski Shop", "base_url": "https://www.glacierskishop.com"},
+    {"store": "Gear Exchange", "base_url": "https://www.gearx.com"},
+    {"store": "Campmor", "base_url": "https://campmor.com"},
+    {"store": "EMS", "base_url": "https://www.ems.com"},
+    {"store": "Outdoor Research", "base_url": "https://www.outdoorresearch.com"},
+    {"store": "Trew Gear", "base_url": "https://www.trewgear.com"},
+    {"store": "Strafe", "base_url": "https://www.strafeouterwear.com"},
+    {"store": "Ascent Outdoors", "base_url": "https://www.ascentoutdoors.com"},
+    {"store": "Neptune Mountaineering", "base_url": "https://www.neptunemountaineering.com"},
+    {"store": "Everlane", "base_url": "https://www.everlane.com"},
+    {"store": "J.Press", "base_url": "https://www.jpressonline.com", "gender": "men"},
+    {"store": "Hampden", "base_url": "https://www.hampdenclothing.com", "gender": "women"},
+    {"store": "Tahoe Mountain Sports", "base_url": "https://www.tahoemountainsports.com"},
+    {"store": "Mountain High Outfitters", "base_url": "https://www.mountainhighoutfitters.com"},
+    {"store": "Next Adventure", "base_url": "https://www.nextadventure.net"},
+    {"store": "Alpine Start", "base_url": "https://alpinestart.com"},
+    {"store": "Alpenglow Sports", "base_url": "https://www.alpenglowsports.com", "sale_tags": "label-sale|-sale$|^sale-"},
+    {"store": "Gravity Coalition", "base_url": "https://www.gravitycoalition.com"},
+    {"store": "Paragon Sports", "base_url": "https://www.paragonsports.com"},
+    {"store": "Stio", "base_url": "https://www.stio.com"},
+    {"store": "Black Diamond", "base_url": "https://www.blackdiamondequipment.com"},
+    {"store": "Aspen Ski and Board", "base_url": "https://www.aspenskiandboard.com"},
+    {"store": "Gearhead Outfitters", "base_url": "https://www.gearheadoutfitters.com"},
+    {"store": "Cripple Creek Backcountry", "base_url": "https://www.cripplecreekbc.com"},
+    {"store": "Skirack", "base_url": "https://www.skirack.com"},
+    {"store": "Ski Barn", "base_url": "https://www.skibarn.com"},
+    {"store": "Jans", "base_url": "https://www.jans.com"},
+    {"store": "Mountain Man Outdoors", "base_url": "https://www.mountainmanoutdoors.com"},
+    {"store": "Proozy", "base_url": "https://www.proozy.com"},
+    {"store": "Outdoor Play", "base_url": "https://www.outdoorplay.com"},
+    {"store": "Shoebacca", "base_url": "https://www.shoebacca.com"},
+    {"store": "Real Watersports", "base_url": "https://www.realwatersports.com"},
+    {"store": "Cleanline Surf", "base_url": "https://www.cleanlinesurf.com"},
+    {"store": "Blauer Board Shop", "base_url": "https://www.blauerboardshop.com"},
+    {"store": "Sun Diego", "base_url": "https://www.sundiego.com"},
+    {"store": "Fly Fish Food", "base_url": "https://www.flyfishfood.com"},
+    {"store": "Ski Country Sports", "base_url": "https://www.skicountrysports.com"},
+    {"store": "Jack's Surfboards", "base_url": "https://www.jackssurfboards.com"},
+    {"store": "Bivouac", "base_url": "https://www.bivouacannarbor.com"},
+    {"store": "Wetsuit Wearhouse", "base_url": "https://www.wetsuitwearhouse.com"},
+    {"store": "Andy Thornal", "base_url": "https://www.andythornal.com"},
+    {"store": "Half-Moon Outfitters", "base_url": "https://www.halfmoonoutfitters.com"},
+    {"store": "Lost Coast Outfitters", "base_url": "https://www.lostcoastoutfitters.com"},
+    {"store": "Appalachian Outdoors", "base_url": "https://www.appoutdoors.com"},
+    {"store": "Front Range Anglers", "base_url": "https://www.frontrangeanglers.com"},
+    {"store": "Pro Ski Service", "base_url": "https://www.proskiservice.com"},
+    {"store": "Lip Trix", "base_url": "https://www.liptrix.com"},
+    {"store": "Ski & Tennis Station", "base_url": "https://www.skiandtennisstation.com"},
+    {"store": "River Sports Outfitters", "base_url": "https://www.riversportsoutfitters.com"},
+    {"store": "Alpine Shop", "base_url": "https://www.alpineshopvt.com"},
+    {"store": "Gorsuch", "base_url": "https://www.gorsuch.com"},
+    {"store": "Great Outdoor Provision", "base_url": "https://www.greatoutdoorprovision.com"},
+    {"store": "The Mountain Air", "base_url": "https://www.themountainair.com"},
+    {"store": "Darkside Snowboards", "base_url": "https://www.darksidesnowboards.com"},
+    {"store": "Utah Ski Gear", "base_url": "https://www.utahskigear.com"},
+    {"store": "Vail Valley Anglers", "base_url": "https://www.vailvalleyanglers.com"},
+    {"store": "Eastside Sports", "base_url": "https://www.eastsidesports.com"},
+    {"store": "Westbank Anglers", "base_url": "https://www.westbankanglers.com"},
+    {"store": "Satellite Boardshop", "base_url": "https://www.satelliteboardshop.com"},
+    {"store": "Fly and Field", "base_url": "https://www.flyandfield.com"},
+    {"store": "Ashland Fly Shop", "base_url": "https://www.ashlandflyshop.com"},
+    {"store": "Madison River Outfitters", "base_url": "https://www.madisonriveroutfitters.com"},
+    {"store": "Outdoors Inc", "base_url": "https://www.outdoorsinc.com"},
+    {"store": "Lucky Feet", "base_url": "https://www.luckyfeetshoes.com"},
+    {"store": "Smith", "base_url": "https://www.smithoptics.com", "brand": "Smith"},
+    {"store": "Anon", "base_url": "https://www.anonoptics.com", "brand": "Anon"},
+    {"store": "Pret", "base_url": "https://www.prethelmets.com", "brand": "Pret"},
+    {"store": "Bern", "base_url": "https://www.bernunlimited.com", "brand": "Bern"},
+    {"store": "Lowa", "base_url": "https://www.lowaboots.com", "footwear_only": true},
+    {"store": "Altra", "base_url": "https://www.altrarunning.com", "footwear_only": true, "default_shoe_type": "Running"},
+    {"store": "Xero Shoes", "base_url": "https://xeroshoes.com", "footwear_only": true},
+    {"store": "Oboz", "base_url": "https://www.obozfootwear.com", "footwear_only": true},
+    {"store": "Lems", "base_url": "https://lemsshoes.com", "footwear_only": true},
+    {"store": "KEEN", "base_url": "https://www.keenfootwear.com", "footwear_only": true},
+    {"store": "Runners Plus", "base_url": "https://www.runnersplus.com", "footwear_only": true, "default_shoe_type": "Running"},
+    {"store": "Portland Running Company", "base_url": "https://www.portlandrunningcompany.com", "footwear_only": true, "default_shoe_type": "Running"},
+    {"store": "XTRATUF", "base_url": "https://www.xtratuf.com", "footwear_only": true},
+    {"store": "Appalachian Outfitters", "base_url": "https://www.appalachianoutfitters.com"},
+    {"store": "Gear West", "base_url": "https://www.gearwest.com"},
+    {"store": "High Country Outfitters", "base_url": "https://www.highcountryoutfitters.com"},
+    {"store": "Mountain Chalet", "base_url": "https://www.mtnchalet.com"},
+    {"store": "Idaho Mountain Touring", "base_url": "https://www.idahomountaintouring.com"},
+    {"store": "Flylow", "base_url": "https://flylowgear.com"},
+    {"store": "Cotopaxi", "base_url": "https://www.cotopaxi.com"},
+    {"store": "Topo Designs", "base_url": "https://topodesigns.com"},
+    {"store": "La Sportiva", "base_url": "https://www.sportiva.com", "footwear_only": true},
+    {"store": "Astral", "base_url": "https://www.astraldesigns.com", "footwear_only": true, "default_shoe_type": "Sandals & water"},
+    {"store": "Gazelle Sports", "base_url": "https://www.gazellesports.com", "footwear_only": true, "default_shoe_type": "Running"},
+    {"store": "Pacers Running", "base_url": "https://www.runpacers.com", "footwear_only": true, "default_shoe_type": "Running"},
+    {"store": "Playmakers", "base_url": "https://www.playmakers.com", "footwear_only": true, "default_shoe_type": "Running"},
+    {"store": "Potomac River Running", "base_url": "https://www.potomacriverrunning.com", "footwear_only": true, "default_shoe_type": "Running"},
+    {"store": "Tradehome Shoes", "base_url": "https://www.tradehome.com", "footwear_only": true},
+    {"store": "Muck Boot", "base_url": "https://www.muckbootcompany.com", "footwear_only": true, "default_shoe_type": "Rain & work boots"},
+    {"store": "Luna Sandals", "base_url": "https://www.lunasandals.com", "footwear_only": true, "default_shoe_type": "Sandals & water"},
+    {"store": "Kith", "base_url": "https://kith.com", "footwear_only": true, "path": "/collections/new-balance/products.json", "only": "9060"},
+    {"store": "Shoe Palace", "base_url": "https://www.shoepalace.com", "footwear_only": true, "path": "/collections/new-balance/products.json", "only": "9060"},
+    {"store": "DTLR", "base_url": "https://www.dtlr.com", "footwear_only": true, "path": "/collections/new-balance/products.json", "only": "9060"},
+    {"store": "Feature", "base_url": "https://featuresneakerboutique.com", "footwear_only": true, "path": "/collections/new-balance/products.json", "only": "9060"},
+    {"store": "Lapstone & Hammer", "base_url": "https://lapstoneandhammer.com", "footwear_only": true, "path": "/collections/new-balance/products.json", "only": "9060"},
+    {"store": "Sneaker Politics", "base_url": "https://sneakerpolitics.com", "footwear_only": true, "path": "/collections/new-balance/products.json", "only": "9060"},
+    {"store": "Daddies Board Shop", "base_url": "https://www.daddiesboardshop.com", "footwear_only": true, "path": "/collections/new-balance/products.json", "only": "9060"},
+    {"store": "Renarts", "base_url": "https://www.renarts.com", "footwear_only": true, "path": "/collections/new-balance/products.json", "only": "9060"},
+    {"store": "Sole Classics", "base_url": "https://www.soleclassics.com", "footwear_only": true, "path": "/collections/new-balance/products.json", "only": "9060"},
+    {"store": "Undefeated", "base_url": "https://undefeated.com", "footwear_only": true, "path": "/collections/new-balance/products.json", "only": "9060"},
+    {"store": "FRAME", "base_url": "https://frame-store.com", "brand": "FRAME"},
+    {"store": "Mott & Bow", "base_url": "https://www.mottandbow.com"},
+    {"store": "Marine Layer", "base_url": "https://www.marinelayer.com", "brand": "Marine Layer"},
+    {"store": "Velvet", "base_url": "https://www.velvet-tees.com"},
+    {"store": "Jenni Kayne", "base_url": "https://www.jennikayne.com", "gender": "women"},
+    {"store": "Nili Lotan", "base_url": "https://www.nililotan.com", "gender": "women"},
+    {"store": "Khaite", "base_url": "https://www.khaite.com", "gender": "women"},
+    {"store": "Alex Mill", "base_url": "https://www.alexmill.com"},
+    {"store": "Gobi Cashmere", "base_url": "https://us.gobicashmere.com"},
+    {"store": "N.Peal", "base_url": "https://us.npeal.com", "brand": "N.Peal"},
+    {"store": "White + Warren", "base_url": "https://www.whiteandwarren.com", "gender": "women"},
+    {"store": "Naked Cashmere", "base_url": "https://www.nakedcashmere.com", "brand": "Naked Cashmere"},
+    {"store": "Kinross", "base_url": "https://www.kinrosscashmere.com"},
+    {"store": "Guest in Residence", "base_url": "https://www.guestinresidence.com"},
+    {"store": "Club Monaco", "base_url": "https://www.clubmonaco.com"},
+    {"store": "Naadam", "base_url": "https://naadam.co"},
+    {"store": "Minnie Rose", "base_url": "https://www.minnierose.com", "gender": "women"},
+    {"store": "Autumn Cashmere", "base_url": "https://www.autumncashmere.com"},
+    {"store": "ATM", "base_url": "https://www.atmcollection.com"},
+    {"store": "InCashmere", "base_url": "https://www.incashmere.com", "gender": "women"},
+    {"store": "State Cashmere", "base_url": "https://www.statecashmere.com"},
+    {"store": "Mountain Sports", "base_url": "https://www.mountainsports.com"},
+    {"store": "Ski Pro", "base_url": "https://skipro.com"},
+    {"store": "OMC Gear", "base_url": "https://www.omcgear.com", "sections": "^(clearance|apparel$|footwear$|snowsports$|climbing$|packs$)"},
+    {"store": "The Gear Room", "base_url": "https://thegearroom.com"},
+    {"store": "Bill & Paul's", "base_url": "https://billandpauls.com"},
+    {"store": "CKS", "base_url": "https://coloradokayak.com"},
+    {"store": "JAX", "base_url": "https://jaxgoods.com"},
+    {"store": "The Clymb", "base_url": "https://www.theclymb.com", "sections": "^(men|footwear)$"},
+    {"store": "Starting Gate", "base_url": "https://www.startingate.net"},
+    {"store": "Pioneer Midwest", "base_url": "https://www.pioneermidwest.com"},
+    {"store": "Arlberg Ski & Surf", "base_url": "https://www.arlbergski.com"},
+    {"store": "Feathered Friends", "base_url": "https://featheredfriends.com"},
+    {"store": "Boulder Nordic", "base_url": "https://bouldernordic.com"},
+    {"store": "Switchback Sports", "base_url": "https://www.switchbacksports.com"},
+    {"store": "The Ski Monster", "base_url": "https://www.theskimonster.com"},
+    {"store": "Mill City Running", "base_url": "https://www.millcityrunning.com", "footwear_only": true, "default_shoe_type": "Running"},
+    {"store": "Bent Gate", "base_url": "https://www.bentgate.com", "platform": "lightspeed"},
+    {"store": "Alpine Hut", "base_url": "https://www.alpinehut.com", "platform": "lightspeed"},
+    {"store": "Royal Gorge Anglers", "base_url": "https://www.royalgorgeanglers.com", "platform": "lightspeed"},
+    {"store": "Wasatch Touring", "base_url": "https://www.wasatchtouring.com", "platform": "lightspeed"},
+    {"store": "Alaska Mountaineering", "base_url": "https://www.alaskamountaineering.com", "platform": "lightspeed"},
+    {"store": "McU Sports", "base_url": "https://www.mcusports.com", "platform": "woocommerce"},
+    {"store": "The Mountain Shop", "base_url": "https://www.mountainshop.net", "platform": "woocommerce"},
+    {"store": "Salty Peaks", "base_url": "https://www.saltypeaks.com", "platform": "woocommerce"}
   ]
 }
