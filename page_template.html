@@ -387,8 +387,11 @@ const SIZES = D.sizes.map(label => {
   else if (one && +one[1] >= 3 && +one[1] <= 16) shoe = {M: +one[1], W: +one[1]};
   else if (one && +one[1] >= 21 && +one[1] <= 33) shoe = {mondo: +one[1]};
   else if (one && +one[1] >= 34 && +one[1] <= 51) shoe = {eu: +one[1]};
-  return {label, wear, shoe};
+  return {label, wear, shoe, plain: label.replace(/ \([^")]*\)$/, "")};
 });
+// Shops add notes to the same size: "S" and "S (51-55cm)". An inseam is no such note: 30 (10.5") isn't 30 (12.5").
+const SAME = new Map();
+SIZES.forEach((s, i) => { if (!SAME.has(s.plain)) SAME.set(s.plain, i); s.like = SAME.get(s.plain); });
 const PRODUCTS = D.products.map(p => {
   const q = {id: p.g, name: p.n, brand: D.brands[p.b][0], tier: D.brands[p.b][1], kind: p.k, sex: p.x, age: p.a || "", shoe: p.s || "",
              tech: (p.t || []).map(i => D.tech[i]), specs: p.f || [], pack: !!p.p, words: p.w || "",
@@ -549,9 +552,10 @@ const doubtful = (p, o, pct) => pct >= 75 && !(o.flags & OWN) && !(p.agree >= 2 
 function pick(p, min = st.min) {
   if (!fits(p)) return null;
   const found = [], sizes = new Set();  // sizes: the shops that have the picked size
-  let good = false, news = !st.newonly, low = null;  // low: the lowest price anywhere, also at a shop the filters leave out
+  let good = false, news = !st.newonly, low = null, bySize = false;  // low: the lowest price anywhere, also at a shop the filters leave out
   for (const o of p.offers) {
     const hits = sizesHit(p, o);
+    if (hits) bySize = true;
     if (hits && !hits.length) continue;
     const price = priceOf(o, hits);
     sizes.add(o.shop);
@@ -566,7 +570,7 @@ function pick(p, min = st.min) {
   const best = found.reduce((a, b) => (b.price - a.price || !!(a.o.flags & SHIPS) - !!(b.o.flags & SHIPS) || a.o.sizes.length - b.o.sizes.length) < 0 ? b : a);
   const pct = off(best.price, best.o.was);
   const less = low.price < best.price * .995 ? [low.price, SHOPS[low.o.shop].name] : p.cheaper?.[0] < best.price * .995 ? p.cheaper : null;  // [a lower price, where]
-  return {p, o: best.o, price: best.price, pct, less, bad: doubtful(p, best.o, pct), have: sizes.size + p.others, shops: new Set(p.offers.map(o => o.shop)).size};
+  return {p, o: best.o, price: best.price, pct, less, bad: doubtful(p, best.o, pct), have: sizes.size + (bySize ? 0 : p.others), shops: new Set(p.offers.map(o => o.shop)).size};
 }
 // How many of the sizes most people wear an offer has: M, L, 32, a women's 8 shoe. -1 when it doesn't come in sizes.
 const usualSize = (p, i) => {
@@ -690,26 +694,29 @@ function shipLine(shop, o) {
 }
 
 /* ---------- one product at every shop ---------- */
-let view = null;  // {p, size: index in SIZES or null, all: shops showing every color}
+let view = null;  // {p, size: a size's "like" or null, all: shops showing every color}
 function productHtml() {
-  const {p, size} = view, byShop = new Map(), all = [...new Set(p.offers.flatMap(o => o.sizes))].filter(i => SIZES[i].label !== "One size").sort((a, b) => a - b);
+  const {p, size} = view, byShop = new Map(), names = new Map();  // names: each size, and the ways shops write it
+  for (const i of p.offers.flatMap(o => o.sizes)) if (SIZES[i].label !== "One size") names.set(SIZES[i].like, (names.get(SIZES[i].like) || new Set()).add(SIZES[i].label));
+  const all = [...names.keys()].sort((a, b) => a - b), nameOf = (k) => names.get(k).size > 1 ? SIZES[k].plain : [...names.get(k)][0];
+  const inSize = (o) => size === null ? [] : o.sizes.filter(i => SIZES[i].like === size);
   for (const o of p.offers) {
-    if (size !== null && !o.sizes.includes(size)) continue;
+    if (size !== null && !inSize(o).length) continue;
     if (!byShop.has(o.shop)) byShop.set(o.shop, []);
-    byShop.get(o.shop).push({o, price: size === null ? o.price : priceOf(o, [size])});
+    byShop.get(o.shop).push({o, price: priceOf(o, inSize(o))});
   }
   const rows = [...byShop].map(([shop, list]) => ({shop: SHOPS[shop], list: list.sort((a, b) => a.price - b.price)}))
     .sort((a, b) => a.list[0].price - b.list[0].price || !!(b.list[0].o.flags & SHIPS) - !!(a.list[0].o.flags & SHIPS));
-  const top = rows[0].list[0], o = top.o, pct = off(top.price, o.was), label = size === null ? "" : ` in ${esc(SIZES[size].label)}`;
-  const facts = [];
+  const top = rows[0].list[0], o = top.o, pct = off(top.price, o.was), label = size === null ? "" : ` in ${esc(nameOf(size))}`;
+  const facts = [], have = rows.length + (size === null ? p.others : 0);
   if (p.cheaper?.[0] < top.price * .995) facts.push(`<li class="care">${esc(p.cheaper[1])} sells it for ${money(p.cheaper[0])}, without a sale</li>`);
-  else if (rows.length + p.others > 1) facts.push(`<li>Lowest price${label} of ${rows.length + p.others} shops that have it</li>`);
+  else if (have > 1) facts.push(`<li>Lowest price${label} of ${have} shops that have it</li>`);
   if (p.usual) facts.push(`<li>Normally ${money(p.usual)}${p.agree > 1 ? ` at ${p.agree} shops${p.maker ? `, ${esc(p.brand)}'s own included` : ""}` : p.maker ? ` at ${esc(p.brand)}'s own shop` : ""}</li>`);
   if (p.low) facts.push(p.low[0] >= Math.min(...p.offers.map(x => x.price)) * .995 ? `<li>The lowest price since ${day(p.low[2])}, when Gear Deals first saw it</li>`
     : `<li class="care">It has been as low as ${money(p.low[0])}${p.low[1] ? ` (${day(p.low[1])})` : ""}</li>`);
   if (doubtful(p, o, pct)) facts.push(`<li class="care">${esc(rows[0].shop.name)}'s original price looks too high, so the real discount may be smaller</li>`);
   const line = ({o, price}) => `<li><a href="${web(o.url)}" target="_blank" rel="noopener">${photo(o, "52px", [120, 180])}
-      <span><b>${esc([o.color || p.name, o.year, o.cond].filter(Boolean).join(" · "))}</b><span class="sizes">${chipsFor(p, o, 14, size === null ? [] : [size])}</span></span>
+      <span><b>${esc([o.color || p.name, o.year, o.cond].filter(Boolean).join(" · "))}</b><span class="sizes">${chipsFor(p, o, 14, inSize(o))}</span></span>
       <span class="go"><span>${money(price)}</span>View</span></a></li>`;
   return `<div class="dhead"><h2>${new Set(p.offers.map(o => o.shop)).size > 1 ? "Compare prices" : "All options"}</h2><button class="btn" type="button" data-act="share">Copy link</button><button class="x" type="button" data-close aria-label="Close">×</button></div>
     <div class="dbody"><div class="ptop">${photo(o, "180px", [320, 480])}<div>
@@ -717,7 +724,7 @@ function productHtml() {
       <h2 id="dlgname">${esc(p.name)}</h2>
       <div class="price"><span class="now">${money(top.price)}</span><s class="was" aria-label="was ${money(o.was)}">${money(o.was)}</s><span class="off">${pct}% off</span></div>
       <ul class="facts">${facts.join("")}</ul></div></div>
-    ${all.length > 1 ? `<div class="pickrow" role="group" aria-label="Your size"><span>Your size</span><button type="button" data-size="" aria-pressed="${size === null}">Any</button>${all.map(i => `<button type="button" data-size="${i}" aria-pressed="${size === i}">${esc(SIZES[i].label)}</button>`).join("")}</div>` : ""}
+    ${all.length > 1 ? `<div class="pickrow" role="group" aria-label="Your size"><span>Your size</span><button type="button" data-size="" aria-pressed="${size === null}">Any</button>${all.map(i => `<button type="button" data-size="${i}" aria-pressed="${size === i}">${esc(nameOf(i))}</button>`).join("")}</div>` : ""}
     ${rows.map(({shop, list}, n) => {
       const best = list[0], few = view.all.has(shop.key) ? list : list.slice(0, 4), notes = [];
       const ship = shipLine(shop, best.o);
@@ -741,7 +748,7 @@ function drawProduct(focus) {
 function showProduct(id) {
   const p = BY_ID.get(id);
   if (!p) return false;
-  const mine = [...new Set(p.offers.flatMap(o => sizesHit(p, o) || []))];
+  const mine = [...new Set(p.offers.flatMap(o => sizesHit(p, o) || []).map(i => SIZES[i].like))];
   view = {p, size: mine.length === 1 ? mine[0] : null, all: new Set()};
   drawProduct();
   openDialog($("dlg"), "#" + toHash(id));
