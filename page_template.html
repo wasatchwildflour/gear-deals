@@ -44,7 +44,7 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 h1, h2, h3, p { margin: 0; }
 .wrap { max-width: 1360px; margin: 0 auto; padding: 16px 20px 60px; }
-.linkish { border: 0; background: none; padding: 0; color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.linkish { border: 0; background: none; padding: 4px 0; margin: -4px 0; color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 7px 14px; border-radius: 10px;
   border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; }
 .btn:hover { border-color: var(--muted); }
@@ -227,7 +227,7 @@ dialog::backdrop { background: rgba(10,12,14,.55); }
 .facts li.care::before { content: "–"; color: var(--deal); }
 .facts li.note::before { content: "·"; left: 5px; color: var(--muted); }
 .why details { margin-top: 9px; font-size: 13.5px; color: var(--muted); }
-.why summary { cursor: pointer; color: var(--link); font-weight: 600; }
+.why summary { padding: 5px 0; margin: -5px 0; cursor: pointer; color: var(--link); font-weight: 600; }
 .why details p { margin-top: 5px; }
 .brandline { margin-top: 8px; font-size: 14px; color: var(--muted); }
 .pickrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 18px; }
@@ -839,7 +839,7 @@ function card(r) {
   const tags = [o.flags & SHIPS && `<span class="tag ship">Free shipping</span>`, o.flags & FINAL && `<span class="tag">Final sale</span>`,
     ...p.tech.slice(0, 3).map(techTag)].filter(Boolean).join("");
   const about = [sexOf(p), p.shoe && p.shoe !== "Other shoes" ? p.shoe : "", colors > 1 ? `${colors} colors` : o.color].filter(Boolean).join(" · ");
-  const label = r.shops > 1 ? `Compare ${r.shops} shops` : colors > 1 ? colors === 2 ? "See both colors" : `See all ${colors} colors` : p.offers.length > 1 ? "See all options" : deal.level ? "Why this rating?" : "Why check the price?";
+  const label = r.shops > 1 ? `Compare ${r.shops} sales` : colors > 1 ? colors === 2 ? "See both colors" : `See all ${colors} colors` : p.offers.length > 1 ? "See all options" : deal.level ? "Why this rating?" : "Why check the price?";
   return `<article class="card">
     ${photo(o, "(max-width: 760px) 46vw, 240px", [320, 480, 720])}
     <span class="deal d${deal.level}">${DEAL_WORDS[deal.level]}</span><div class="flags">${flags}</div>
@@ -848,7 +848,7 @@ function card(r) {
       <a class="name" href="${web(o.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>
       ${about ? `<div class="meta">${esc(about)}</div>` : ""}
       <div class="price"><span class="now">${money(price)}</span><span class="off">−${pct}%</span><s class="was" aria-label="was ${money(o.was)}">${money(Math.round(o.was))}</s></div>
-      <div class="at">${esc(shop.name)}${r.less ? ` <small>· ${money(r.less[0])} at ${esc(r.less[1])}</small>` : r.have > 1 ? ` <small>· lowest of ${r.have}</small>` : ""}</div>
+      <div class="at">${esc(shop.name)}${r.less ? ` <small>· ${money(r.less[0])} at ${esc(r.less[1])}</small>` : r.have > 1 ? ` <small>· lowest of ${r.have} shops</small>` : ""}</div>
       ${sizes ? `<div class="sizes">${sizes}</div>` : ""}
       ${tags ? `<div class="tags">${tags}</div>` : ""}
       <button class="btn cmp" type="button" data-p="${esc(p.id)}">${label}</button>

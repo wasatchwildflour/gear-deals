@@ -54,7 +54,8 @@ the page looks in about a minute: it keeps the prices of the last scan and doesn
 - **Sales hidden from the catalog.** Burton, Ski Essentials and Alpenglow Sports only show sale prices on the product's own
   page. `"sale_tags"` marks those products, and their pages are read too. For Ski Essentials, `"sale_lists"` reads the sale
   prices of three whole collections from the shop's own search service, which is quicker.
-- **Price history.** The page says when a price is new, dropped, or the lowest seen so far.
+- **Price history.** The page says when a price is new, dropped, or the lowest seen so far. What the first scan of a shop or a brand
+  finds isn't marked new.
 - **The same size counts.** Price, original price and discount always come from the same size, and sizes with another price
   say so.
 
