@@ -370,7 +370,7 @@ def read_sale_pages(scan, s, products):
                 v["compare_at_price"], v["price"] = full, prices[v["id"]]
                 cheaper += 1
         items += take_product(scan, s, p)
-    log(f"{s['store']}: {min(len(products), 600)} sale pages read, {cheaper} sizes marked down")
+    log(f"{s['store']}: {min(len(products), 600)} of {len(products)} sale pages read, {cheaper} sizes marked down")
     return items
 
 
