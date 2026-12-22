@@ -292,7 +292,7 @@ dialog::backdrop { background: rgba(10,12,14,.55); }
 
   <div class="tools">
     <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search gear, brands, shops" aria-label="Search gear, brands and shops" autocomplete="off" enterkeyhint="search"></label>
+      <input id="q" type="search" placeholder="Search gear or brands" aria-label="Search gear, brands and shops" autocomplete="off" enterkeyhint="search"></label>
     <div class="seg" id="gender" role="group" aria-label="Who it's for">
       <button data-v="men" type="button">Men</button><button data-v="women" type="button">Women</button><button data-v="unisex" type="button">Unisex</button><button data-v="kids" type="button">Kids</button>
     </div>
@@ -390,7 +390,7 @@ const SIZES = D.sizes.map(label => {
   return {label, wear, shoe};
 });
 const PRODUCTS = D.products.map(p => {
-  const q = {id: p.g, name: p.n, brand: D.brands[p.b][0], tier: D.brands[p.b][1], kind: p.k, sex: p.x, shoe: p.s || "",
+  const q = {id: p.g, name: p.n, brand: D.brands[p.b][0], tier: D.brands[p.b][1], kind: p.k, sex: p.x, age: p.a || "", shoe: p.s || "",
              tech: (p.t || []).map(i => D.tech[i]), specs: p.f || [], pack: !!p.p, words: p.w || "",
              usual: p.u ? p.u[0] : 0, agree: p.u ? p.u[1] : 0, maker: !!(p.u && p.u[2]), others: p.r || 0, cheaper: p.c, low: p.l, offers: []};
   q.bkey = squash(q.brand);
@@ -484,7 +484,7 @@ const ALIKE = [["hoodie", "hoody", "hooded"], ["tee", "tshirt"], ["beanie", "toq
 const oneWord = (s) => s.replace(/\b(t|tee)[ -]shirt/gi, "tshirt").replace(/\bgore[ -]tex/gi, "goretex").replace(/\bflip[ -]flop/gi, "flipflop");
 const nameWords = (p) => p.nw ??= " " + [words(p.name), p.name.split(/\s+/).map(squash).join(" "), words(oneWord(p.name)), words(p.brand), p.bkey,
   p.bkey.replace(/^the/, ""), words(p.shoe)].join(" ") + " ";
-const hay = (p) => p.hay ??= nameWords(p) + [p.words, SEX_WORDS[p.sex], KIND_WORDS[p.kind] || "",
+const hay = (p) => p.hay ??= nameWords(p) + [p.words, SEX_WORDS[p.sex], p.age === "Baby" ? "baby toddler infant" : "", KIND_WORDS[p.kind] || "",
   /running|casual/i.test(p.shoe) ? "sneakers" : "", p.kind === "snow" ? SNOW_WORDS.filter(([, rx]) => rx.test(p.name)).map(([w]) => w).join(" ") : "",
   SWIM.test(p.name) && !NOT_SWIM.test(p.name) ? "swim trunks boardshorts swimsuit" : "", p.pack ? "backpacks packs" : "",
   p.tech.map(x => words(x) + " " + squash(x)).join(" "), p.specs.map(squash).join(" "),
@@ -565,7 +565,7 @@ function pick(p, min = st.min) {
   if (!good || !news) return null;
   const best = found.reduce((a, b) => (b.price - a.price || !!(a.o.flags & SHIPS) - !!(b.o.flags & SHIPS) || a.o.sizes.length - b.o.sizes.length) < 0 ? b : a);
   const pct = off(best.price, best.o.was);
-  const less = low.price < best.price * .995 ? [low.price, SHOPS[low.o.shop].name] : p.cheaper;  // [a lower price, where]
+  const less = low.price < best.price * .995 ? [low.price, SHOPS[low.o.shop].name] : p.cheaper?.[0] < best.price * .995 ? p.cheaper : null;  // [a lower price, where]
   return {p, o: best.o, price: best.price, pct, less, bad: doubtful(p, best.o, pct), have: sizes.size + p.others, shops: new Set(p.offers.map(o => o.shop)).size};
 }
 // How many of the sizes most people wear an offer has: M, L, 32, a women's 8 shoe. -1 when it doesn't come in sizes.
@@ -623,7 +623,7 @@ function brandPill(p) {
   return `<span class="brand" style="--b:${lookup(BRAND_COLORS, p.bkey) || PALETTE[h % PALETTE.length]}">${logo ? `<img class="logo" src="${logo}" alt="">` : `<span class="mono" aria-hidden="true">${esc(initials)}</span>`}<span>${esc(p.brand)}</span></span>`;
 }
 const SEX = {men: "Men's", women: "Women's", kids: "Kids'", unisex: "Unisex"};
-const sexOf = (p) => p.sex === "unisex" && ["packs", "snow", "camp", "helmets", "goggles", "other"].includes(p.kind) ? "" : SEX[p.sex];
+const sexOf = (p) => p.age || (p.sex === "unisex" && ["packs", "snow", "camp", "helmets", "goggles", "other"].includes(p.kind) ? "" : SEX[p.sex]);
 function techTag(x) {
   const logo = LOGOS["tech/" + (/gore|windstopper/i.test(x) ? "goretex" : /primaloft/i.test(x) ? "primaloft" : /polartec/i.test(x) ? "polartec" : /recco/i.test(x) ? "recco" : "")];
   return `<span class="tag${/gore|windstopper/i.test(x) ? " gtx" : ""}">${logo ? `<img src="${logo}" alt="">` : ""}${esc(x)}</span>`;
@@ -659,7 +659,7 @@ function card(r) {
   const tags = [o.flags & SHIPS && `<span class="tag ship">Free shipping</span>`, o.flags & FINAL && `<span class="tag">Final sale</span>`,
     ...p.tech.slice(0, 3).map(techTag)].filter(Boolean).join("");
   const about = [p.shoe && p.shoe !== "Other shoes" ? p.shoe : "", colors > 1 ? `${colors} colors` : o.color].filter(Boolean).join(" · ");
-  const label = r.shops > 1 ? `Compare ${r.shops} shops` : colors > 1 ? `See all ${colors} colors` : p.offers.length > 1 ? "See all options" : r.bad ? "Why check the price?" : "";
+  const label = r.shops > 1 ? `Compare ${r.shops} shops` : colors > 1 ? colors === 2 ? "See both colors" : `See all ${colors} colors` : p.offers.length > 1 ? "See all options" : r.bad ? "Why check the price?" : "";
   return `<article class="card">
     ${photo(o, "(max-width: 760px) 46vw, 240px", [320, 480, 720])}
     <span class="pct">−${pct}%</span><div class="flags">${flags}</div>
@@ -702,7 +702,7 @@ function productHtml() {
     .sort((a, b) => a.list[0].price - b.list[0].price || !!(b.list[0].o.flags & SHIPS) - !!(a.list[0].o.flags & SHIPS));
   const top = rows[0].list[0], o = top.o, pct = off(top.price, o.was), label = size === null ? "" : ` in ${esc(SIZES[size].label)}`;
   const facts = [];
-  if (p.cheaper) facts.push(`<li class="care">${esc(p.cheaper[1])} sells it for ${money(p.cheaper[0])}, without a sale</li>`);
+  if (p.cheaper?.[0] < top.price * .995) facts.push(`<li class="care">${esc(p.cheaper[1])} sells it for ${money(p.cheaper[0])}, without a sale</li>`);
   else if (rows.length + p.others > 1) facts.push(`<li>Lowest price${label} of ${rows.length + p.others} shops that have it</li>`);
   if (p.usual) facts.push(`<li>Normally ${money(p.usual)}${p.agree > 1 ? ` at ${p.agree} shops${p.maker ? `, ${esc(p.brand)}'s own included` : ""}` : p.maker ? ` at ${esc(p.brand)}'s own shop` : ""}</li>`);
   if (p.low) facts.push(p.low[0] >= Math.min(...p.offers.map(x => x.price)) * .995 ? `<li>The lowest price since ${day(p.low[2])}, when Gear Deals first saw it</li>`

@@ -31,12 +31,12 @@ _WORDS = {
     "mw": "midweight", "ltweight": "lightweight", "insul": "insulated", "ins": "insulated", "synch": "synchilla",
     "caps": "cap", "hats": "hat", "beanies": "beanie", "vests": "vest", "shirts": "shirt", "sweaters": "sweater",
     "tanks": "tank", "bras": "bra", "slides": "slide", "clogs": "clog", "skins": "skin", "bags": "bag", "wmn": "",
-    "responsibilitee": "responsibilitee", "sweatshirts": "sweatshirt", "trousers": "pant", "overalls": "overall",
+    "gore": "goretex", "backpack": "pack", "backpacks": "pack", "sweatshirts": "sweatshirt", "trousers": "pant", "overalls": "overall",
 }
 # Words that say nothing about which product it is.
 _DROP = set("the and with w in of for a an new mens men womens women wmns wms wmn unisex adult adults ladies past prior "
             "season seasons closeout clearance sale final outlet discontinued special tm m fall winter spring summer "
-            "fa sp all gender genders by style previous version updated model".split())
+            "fa sp all gender genders by style previous version updated model xxb".split())
 _AGE = set("kids kid youth boys boy girls girl toddler toddlers infant infants baby babies junior juniors jr child "
            "children childrens".split())
 # Words for a kind of thing. Two names whose kinds don't overlap ("Vest", "Jacket") are never the same product.
@@ -57,15 +57,16 @@ _GENERIC = _TYPES | set("longsleeve shortsleeve fullzip halfzip quarterzip pullo
 _FOR_SNOW = set("ski snowboard snow snowboarding skiing".split())
 _FOR_SHOES = _FOR_SNOW | set("shoe lifestyle casual walking athletic fashion running road racing training trainer hiking "
                              "everyday performance skate skateboarding tennis gym".split())
+_FOR_PACKS = {"pack", "backpacking", "internal", "frame"}  # "Amber 44", "Women's Amber 44 Backpacking Pack"
 # These can be left out too, but may also name another version ("Moab 3", "Moab 3 Waterproof"), so the price has to agree.
 _MAYBE_LEFT_OUT = set("boot fleece insulated shell waterproof goretex pullover down wool merino stretch softshell warm winter rain "
-                      "mips windproof lightweight".split())
+                      "mips windproof lightweight 2l 2.5l 3l ak sandal".split())
 
 
 def plain(s):
     """Lower case, no accents or trademark signs."""
     s = re.sub(r"[®™©°]", " ", html.unescape(s or "")).replace("’", "'").replace("ø", "o").replace("Ø", "o")
-    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+    return unicodedata.normalize("NFKD", s).replace("\u2044", "/").encode("ascii", "ignore").decode().lower()  # "¼" -> "1/4"
 
 
 # "2025", "24/25", "F24", "SP'25": the season a product is from.
@@ -74,8 +75,14 @@ _SEASON = re.compile(r"\b(?:20)?2\d\s?[/-]\s?(?:20)?2\d\b|\b20[12]\d\b|\b(?:fa|s
 
 def name_words(name, brand="", vocab=()):
     """The words that identify a product, spelled one way: "Men's Nano Puff® Hoody - Past Season" -> {nano, puff, hoody}."""
-    name = split_colour(name, vocab)[0]
+    if brand:  # "Gregory - Amber 68" is no Gregory in the colour Amber
+        name = re.sub(rf"^\s*{re.escape(brand)}\s*[-–—:|]\s*(?=\S)", "", name, flags=re.I)
+    return _words_of(split_colour(name, vocab)[0], brand) or _words_of(name, brand)
+
+
+def _words_of(name, brand):
     n = re.split(r"\s+(?:\||--)\s+", plain(name))[0]
+    n = re.sub(r"\s+'s\b", "'s", n.replace("[ak]", " ak "))  # "Women 's", and Burton's [ak] line
     n = re.sub(r"\((gs|ps|td)\)", r" \1 ", n)  # shoes for grade school, preschool and toddlers have prices of their own
     n = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", n)
     n = re.sub(r"(?<!\d)\.(?=\d)", "0.", n)  # a ".5" cam isn't a "5"
@@ -105,14 +112,19 @@ def name_words(name, brand="", vocab=()):
 
 
 def says_which(words):
-    """Whether the words name a particular product, not just a kind of thing."""
-    return any(w not in _GENERIC and len(w) > 1 for w in words)
+    """Whether the words name a particular product ("Nano Puff Hoody", "Trail Glove 7"), not just a kind of thing."""
+    return any(w not in _GENERIC and len(w) > 1 for w in words) or len(words) >= 3 and any(w.isdigit() for w in words)
 
 
 def key_words(words, kind):
     """The words that have to match for two shops' listings to be the same product."""
     left = words - (_FOR_SHOES if kind == "footwear" else _FOR_SNOW)
-    return left if says_which(left) and (kind in ("footwear", "snow") or left & _TYPES) else words
+    pack = kind != "footwear" and "pack" in left and not left & (_TYPES - {"pack"})  # not "6 Pack Socks"
+    if pack:
+        left = left - _FOR_PACKS
+    elif left & {"sling", "tote", "duffel"}:  # "Atom Sling Bag"
+        left = left - {"bag"}
+    return left if says_which(left) and (kind in ("footwear", "snow") or pack or left & _TYPES) else words
 
 
 _TAIL = re.compile(r"\s+[-–—/|:]+\s*|(?<=[A-Za-z0-9)\"])\s*[-–—:](?=\s*[A-Z])|/(?=\s+[A-Z])|,\s+|\s+in\s+(?=[A-Z])")
@@ -131,6 +143,11 @@ def split_colour(name, vocab):
         head, tail, mark = name[:m.start()].strip(), name[m.end():].strip(), m.group(0)
         # A dash without spaces has to come right after the kind of thing: "Trucker Hat-Light Pink", not "ATC-Guide Black".
         if mark == "-" and _WORDS.get(w := plain(head).split(" ")[-1], w) not in _TYPES:
+            continue
+        # With another dash behind it, the part in front of that has to be a colour too: not "Smith Helmet: Holt JR - Black"
+        # or "Polo in Midweight Cashmere | Navy", but "Coldpack 3 in Black - Closeout".
+        first = re.split(r"\s[-–—|]\s", tail)[0]
+        if first != tail and not (colour_key(first) in vocab or _reads_like_colour(first, mark.strip())):
             continue
         if m.start() >= 3 and tail and (colour_key(tail) in vocab or _reads_like_colour(tail, mark.strip())):
             return head, tail
@@ -233,7 +250,8 @@ def row(shop, pid, brand, brand_key, gender, title, prices, skus=(), fit="body",
     return {"shop": shop, "pid": pid, "brand": brand, "bkey": brand_key, "gender": gender, "title": title,
             "age": age_group(title), "year": model_year(title),
             # Only a price that is the same for every size says what the product usually costs.
-            "regular": next(iter(regular)) if len(regular) == 1 else None, "top": max(regular, default=None), "now": now,
+            "regular": next(iter(regular)) if len(regular) == 1 else None, "prices": tuple(sorted(regular)),
+            "top": max(regular, default=None), "now": now,
             "on_sale": any(was > p * 1.02 for p, was, ok in prices if ok and p > 0),
             "codes": {c for c in map(barcode, skus) if c}, "style": style_number(brand_key, skus, title),
             "fit": fit, "condition": condition, "in_stock": now is not None}
@@ -245,6 +263,17 @@ def age_group(title):
         if re.search(pat, title or "", re.I):
             return who
     return "kids"
+
+
+def age_label(titles):
+    """Whose size a child's product is, when the shops say: "Baby", "Boys'", "Girls'", "Little kids'", "Big kids'"."""
+    votes = collections.Counter()
+    for t in titles:
+        size = re.search(r"\b(big|little) kid|\((gs|ps|td)\)", t, re.I)
+        size = {"big": "Big kids'", "gs": "Big kids'", "little": "Little kids'", "ps": "Little kids'", "td": "Baby"}.get(
+            (size.group(1) or size.group(2)).lower()) if size else None
+        votes[size or {"baby": "Baby", "boys": "Boys'", "girls": "Girls'"}.get(age_group(t), "")] += 1
+    return votes.most_common(1)[0][0] if votes else ""
 
 
 def _fits(a, b):
@@ -315,6 +344,17 @@ def group_rows(rows, vocab=()):
     for ids in by_name.values():
         for i in ids[1:]:
             union(ids[0], i)
+    # A name made only of common words ("Classic Shorts", "Essential Cashmere Crewneck Sweater") needs the same price before
+    # any discount as well.
+    common = collections.defaultdict(list)
+    for i, r in enumerate(rows):
+        if not r["condition"] and not says_which(r["key"]) and len(r["key"]) >= (1 if r.get("kind") == "cashmere" else 2):
+            common[(r["bkey"], r["who"], r["key"])] += [(p, i) for p in r["prices"]]
+    for at in common.values():
+        at.sort()
+        for (p, a), (q, b) in zip(at, at[1:]):
+            if q <= p * 1.01:
+                union(a, b)
     # A shop that doesn't say who it's for ("Nano Puff Hoody") joins the men's or women's one when only one exists.
     for (b, who, words), ids in list(by_name.items()):
         if who == "unisex":
@@ -339,8 +379,8 @@ def group_rows(rows, vocab=()):
         words = {id(r): sorted(r.get("key", r["words"])) for r in g}
         first = min(g, key=lambda r: (not says_which(words[id(r)]), words[id(r)], r["shop"], str(r["pid"])))
         name = f"{first['bkey']}|{first.get('who', first['condition'])}|{' '.join(words[id(first)])}"
-        if not says_which(words[id(first)]) or first["condition"]:
-            name += f"|{first['shop']}|{first['pid']}"
+        if first["condition"] or not says_which(words[id(first)]):
+            name += f"|{first['shop']}|{first['pid']}" if first["condition"] or not first["regular"] else f"|{first['regular']:g}"
         gid = short_id(name)
         while gid in used:
             name += "+"

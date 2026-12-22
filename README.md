@@ -31,7 +31,8 @@ the **Actions** tab, choose **Scan deals**, and click **Run workflow**.
 
 ## Finding the best price
 - **Same product, one card.** Listings are matched by the maker's barcodes and style numbers, then by name with the brand,
-  colours, seasons and filler words taken out. Men's, women's and children's versions, and used gear, stay apart.
+  colours, seasons and filler words taken out. A name made only of common words ("Classic Shorts") needs the same full
+  price as well. Men's, women's and children's versions, and used gear, stay apart.
 - **Usual price.** What most shops charge at full price, with the maker's own shop counting double.
 - **Made-up discounts.** When a shop's "was" price is well above what other shops agree on, the discount is worked out from
   the usual price instead, and the card says so. The same when a shop marks down an already lowered price.

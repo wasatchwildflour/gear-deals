@@ -35,7 +35,7 @@ def clean_vendor(v):
 _BRAND_SUFFIX = re.compile(r"\s+(?:footwear|outerwear|equipment|apparel|clothing|outdoors?|usa|inc\.?|llc|co\.?|company|"
                            r"(?:sports? )?optics|sunglasses|eyewear|helmets|"
                            r"north america|international|sportswear|sports|gear|running|athletics?|brands?|shoes?|boots?|"
-                           r"skis?|snowboards?|snowboarding|cross country|online|utility|numeric|designs|buoyancy|one one)$", re.I)  # HOKA ONE ONE
+                           r"skis?|snowboards?|snowboarding|cross country|online|utility|numeric|designs|denim|buoyancy|one one)$", re.I)  # HOKA ONE ONE
 
 
 @functools.lru_cache(maxsize=None)
@@ -45,12 +45,21 @@ def _brand_forms(b):
     while (shorter := _BRAND_SUFFIX.sub("", b).strip()) not in ("", b):
         forms.append(shorter)
         b = shorter
+    if m := re.search(r"\bby (\S.*)", forms[0]):  # "Papillio by Birkenstock"
+        forms.append(m.group(1))
     return tuple(forms)
 
 
 # Vendor fields that name a distributor, a parent company or a stock code instead of the maker. The product's name says it.
 _NOT_A_MAKER = re.compile(r"equip outdoor|amer sports|oberalp|^deckers$|^relay$|^third party$|^(?:pata|tnf?)$", re.I)
+_ALIASES = {"casualexpressapparel": "InCashmere", "atmanthonythomasmelillo": "ATM"}
 _LEAD_GENDER = re.compile(r"\s*((?:(?:men|women|kids|boys|girls|unisex)['’]?s?['’]?|[mw])\s+)?(.*)", re.I | re.S)
+
+
+def maker_of(vendor):
+    """The maker in a vendor field, for a brand that isn't in config; "" when the field names somebody else."""
+    v = clean_vendor(vendor)
+    return "" if _NOT_A_MAKER.search(v) else _ALIASES.get(brand_key(v), v)
 
 
 class BrandBook:
@@ -114,6 +123,14 @@ class BrandBook:
                 b = self.lead(title)[0]
         return (b, brand_key(b)) if b else ("", "")
 
+    def kind_of(self, name, category, bkey):
+        """gear.kind_of, plus the packs of brands kept for their backpacks: many are named by the model alone ("Gregory
+        Maya 20", "Pac 6 H20 Pack")."""
+        kind = kind_of(name, category)
+        if kind in ("other", "camp") and bkey not in self.tiers and self.kept_kind("packs", bkey, True) and is_backpack(name, category):
+            return "packs"
+        return kind
+
     def is_excluded(self, *names):
         """Brands left out entirely (config "exclude_brands"), matched on the start of the name: "Jones" drops Jones,
         Jones Snowboards and Jones New York."""
@@ -136,8 +153,9 @@ def unify_names(counts):
     for name, n in counts.items():
         if brand_key(name):
             seen.setdefault(brand_key(name), collections.Counter())[name] += n
-    # Mixed Case over ALL CAPS, then the most common.
+    # Mixed Case over ALL CAPS, then the most common. "BRUNELLO CUCINELLI" -> "Brunello Cucinelli"; short ones (EMS) stay.
     pick = {k: max(c, key=lambda s: (s != s.upper(), c[s])) for k, c in seen.items()}
+    pick = {k: s.title().replace(" Von ", " von ") if s == s.upper() and len(k) > 4 and s.replace(" ", "").isalpha() else s for k, s in pick.items()}
     return {name: next(pick[k] for k in map(brand_key, reversed(_brand_forms(name))) if k in pick)
             for name in counts if brand_key(name)}
 
@@ -150,9 +168,9 @@ def unify_names(counts):
 _KIND_RULES = [
     # "Cap MW Bottoms" is Patagonia's Capilene Midweight, not a cap.
     ("accessories", r"\blaces\b|shoelace|insoles?\b|\bdryers?\b|footbed|\bsocks?\b|\bhats?\b|"
-                    r"\bcaps?\b(?! sleeve| mw\b| lw\b| tw\b| ew\b| sw\b| air\b| cool\b| thermal\b| midweight| lightweight)|toque|beanie|"
+                    r"\bcaps?\b(?! sleeve| rock\b| mw\b| lw\b| tw\b| ew\b| sw\b| air\b| cool\b| thermal\b| midweight| lightweight)|toque|beanie|"
                     r"bandana|neck ?gaiter|gaiters?\b|headband|headwear|balaclava|\bbuff\b|\bscarf|\bvisor\b|brimmer|"
-                    r"trucker(?! jacket)|sunglass|eyewear|\bbelts?\b|wallet|keychain|sticker|\bpatch\b|gift card|ear ?warmer|"
+                    r"trucker(?! jacket)|sunglass|eyewear|\bbelts?\b|wallet|keychain|sticker|(?<!berry )\bpatch\b|gift card|ear ?warmer|"
                     r"neck ?warmer|face ?mask|\bhijab|arm sleeves?|\bwarmers?$|(?:arm|leg) warmers?|\bpoms?$|ear ?band|\bsuspenders?\b"),
     ("camp", r"\btents?\b|sleeping|\bquilts?\b|hammock|\bbivy|\bstoves?\b|cookware|cook ?set|\bpots?\b|\bmugs?\b|\bcups?\b|"
              r"bottles?\b|headlamp|lantern|flashlight|\bchairs?\b|\btables?\b|ground ?cloth|footprint|\btarps?\b|"
@@ -166,7 +184,8 @@ _KIND_RULES = [
              r"splitboard|snowshoe|climbing skins?|\bskins\b|ski straps?|\bwax\b|tuning|\bpoles?\b|stomp pad|leash|ski lock|\bbrakes?\b|channel surfer"),
     ("gloves", r"glove|mitt(?!ed|ee)"),  # not "Committed"
     ("footwear", r"footwear|shoe|boots?\b(?! (?:pants?|cut|leg)\b)|bootie|sandal|step on\b|\bboa\b|slipper|\bclogs?\b|sneaker|\bslides?\b|"
-                 r"flip[- ]?flops?|\bmoc\b|moccasin|loafer|chukka|\bmules?\b|trainer|\bcleats?\b|\bvectiv\b|\bhoji (?:free|pro|px)\b(?!.*(?:jacket|pant))"),
+                 r"flip[- ]?flops?|\bmoc\b|moccasin|loafer|chukka|\bmules?\b|trainer|\bcleats?\b|\bvectiv\b|\bhoji (?:free|pro|px)\b(?!.*(?:jacket|pant))|"
+                 r"\bmach ?1\b|\bcochise\b|\bhawx\b|\bs/?pro (?:alpha|supra|[hlm]v)\b|\bshift (?:pro|alpha)\b"),
     ("tops", r"short[- ]sleeve|\bss\b|t-shirt|\btee\b"),
     ("pants", r"pant|\bbib|\bshorts?\b|bottom|\btights?\b|chino|jogger|legging|liner \d|skirt|skort|overalls?\b|baggies|"
               r"\btrunks?\b|boardshort|boxer|\bbriefs?\b|capri|\bjeans?\b|\blongs\b"),
@@ -555,8 +574,9 @@ _KIDS_RE = re.compile(r"(?<![a-z])(kids?|youth|juniors?|jr|boys?|girls?|toddlers
                       r"pre-?school(?:ers?)?|grade[ -]?school(?:ers?)?)(?![a-z])")
 # Sneaker shops' "(GS)", "(PS)" and "(TD)": grade school, preschool and toddler pairs, which cost less than adult ones.
 _SHOE_AGE = re.compile(r"\((?:gs|ps|td|gs/ps)\)|\b(?:grade|pre)[ -]?school\b")
-_WOMEN_RE = re.compile(r"(?<![a-z])(wom[ae]n'?s?(wear)?|wmns?|ladies|lady's)(?![a-z])|^w(?:'s)? |(?<![a-z'])w's(?![a-z])")
-_MEN_RE = re.compile(r"(?<![a-z])(men'?s?(wear)?)(?![a-z])|^m(?:'s)? |(?<![a-z'])m's(?![a-z])")
+# "Hoka - W Speedgoat 7", "Beta Jacket - W" and "Ultra 100 V3 W" are women's; an M at the end can also be the size.
+_WOMEN_RE = re.compile(r"(?<![a-z])(wom[ae]n'?s?(wear)?|wmn?s?|ladies|lady's)(?![a-z])|^(?:[\w&'. ]{2,24} - )?w(?:'s)? |(?<![a-z'])w's(?![a-z])|\sw$")
+_MEN_RE = re.compile(r"(?<![a-z])(men'?s?(wear)?)(?![a-z])|^(?:[\w&'. ]{2,24} - )?m(?:'s)? |(?<![a-z'])m's(?![a-z])")
 
 
 def gender_of(title, hint="", default="unisex"):
@@ -684,7 +704,7 @@ def clean_title(p):
             title, width = title[:w.start()] + title[w.end():], w.group(1) or w.group(2)
     if one := only(colour).strip():
         if len(one) >= 3 and title.lower().endswith(one.lower()) and re.search(r"[\s,/(-]$", title[:-len(one)]):
-            title = title[:-len(one)].rstrip(" ,/(-")
+            title = re.sub(r"\s+in$", "", title[:-len(one)].rstrip(" ,/(-"), flags=re.I)  # "Crewneck Sweater in Camel"
     return (title, width) if len(title) >= 4 else (p["title"], "")
 
 
@@ -696,7 +716,7 @@ _LETTER_SIZES = {
     "L": "L", "LG": "L", "LRG": "L", "LARG": "L", "LARGE": "L", "XL": "XL", "XLG": "XL", "XLRG": "XL", "XLARGE": "XL",
     "XTRALARGE": "XL", "EXTRALARGE": "XL", "XXL": "XXL", "2XL": "XXL", "2X": "XXL", "XXLG": "XXL", "XXLARGE": "XXL",
     "2XLARGE": "XXL", "EXTRAEXTRALARGE": "XXL", "EXTRAEXTRAEXTRALARGE": "XXXL", "XXXL": "XXXL", "3XL": "XXXL", "3X": "XXXL", "XXXLARGE": "XXXL",
-    "3XLARGE": "XXXL", "4XL": "4XL", "4X": "4XL", "5XL": "5XL", "1X": "1X"}
+    "3XLARGE": "XXXL", "4XL": "4XL", "4X": "4XL", "XXXXL": "4XL", "5XL": "5XL", "XXXXXL": "5XL", "1X": "1X"}
 _ONE_SIZE = set("ONESIZE ONESIZEFITSALL ONESIZEFITSMOST ONESIZEFITS OS OSFA OSFM OSZ OZ NA NONE DEFAULTTITLE DEFAULT ALL UNI "
                 "UNISIZE NS NOSIZE 1SIZE 1SZ ONE ONESZ 1SFM 1SFA".split()) | {""}
 # Widths and lengths that only mean "the usual one": regular length, medium width (D for men, B for women).
@@ -760,6 +780,10 @@ def _shoe_size(s, who):
         return plain(m.group(2)) if who in ("men", "women") else f"{m.group(1).upper()} {plain(m.group(2))}"
     if m := re.fullmatch(r"\d{1,2}(?:[./]5)?\s*uk\s*/\s*" + _HALF + r"\s*us", s, re.I):
         return plain(m.group(1))
+    if m := re.fullmatch(r"uk\s*[\d.]+\s*/\s*us\s*m\s*" + _HALF + r"\s*/\s*us\s*w\s*" + _HALF, s, re.I):  # "UK6/USM6.5/USW7.5"
+        return f"M {plain(m.group(1))} / W {plain(m.group(2))}"
+    if m := re.fullmatch(r"[\d.]+/" + _HALF + r"\s*uk", s, re.I):  # "6/6.5UK", one ski-boot shell
+        return f"UK {plain(m.group(1))}"
     if m := re.fullmatch(r"(?:uk\s*)?" + _HALF + r"(?:\s*[/ ]?\s*uk)?", s, re.I):
         if "uk" in s.lower():
             return f"UK {plain(m.group(1))}"
@@ -783,6 +807,10 @@ def size_label(size, extras=(), legs=False, shoes=False, who="", cm=False):
     if re.match(r"\d{4}-\d\d-\d\d", s):
         s = ""  # a size a spreadsheet turned into a date
     s = re.sub(r"^(\d?X{0,3}[SML]|\d{2})\.([RSLT])$", r"\1 \2", s)  # Half-Moon Outfitters: "XL.R"
+    s = re.sub(r"^usa?\s+(?=[a-z\d])", "", s, flags=re.I)  # "US Medium", "usa 5"
+    s = re.sub(r"^(reg(?:ular)?|short|long|tall)\s*-\s*(\S+)$", r"\2 \1", s, flags=re.I)  # "Reg - LG"
+    s = re.sub(r"^(\d?X{0,3}[SML])x(reg|short|long|tall)$", r"\1 \2", s, flags=re.I)  # "LxREG"
+    s = re.sub(r"^(\d{2})\s?w\s?x\s?(\d{2})\s?l$", r"\1x\2", s, flags=re.I)  # "38W x 32L"
     parts, base = [re.sub(r"\s+", " ", str(x)).strip() for x in extras if x], ""
     # Runners Plus has the two columns the wrong way round: "Regular" as the size, "10.5" as the width.
     if fit_word(s) is not None and _squash(s) not in _LETTER_SIZES and len(n := [x for x in parts if re.fullmatch(_HALF, x)]) == 1:
@@ -796,7 +824,7 @@ def size_label(size, extras=(), legs=False, shoes=False, who="", cm=False):
     if legs and (m := re.fullmatch(r"(\d{2})\s*/\s*(\d{1,2}(?:\.\d)?)", s)) and int(m.group(1)) >= 24:  # waist/inseam
         base = f"{m.group(1)}x{m.group(2)}" if float(m.group(2)) >= 26 else f'{m.group(1)} ({m.group(2)}")'
     m = re.fullmatch(r"(\d{2})(\s*/\s*)([A-Za-z-]+)", s)
-    if not base and m and (not legs or " " in m.group(2)) and _LETTER_SIZES.get(_squash(m.group(3))):
+    if not base and m and (not legs or " " in m.group(2) or re.search(r"small|medium|large", m.group(3), re.I)) and _LETTER_SIZES.get(_squash(m.group(3))):
         base, parts = _LETTER_SIZES[_squash(m.group(3))], [m.group(1)] + parts  # "34 / XS"
     both = re.fullmatch(r"([\w-]*[A-Za-z])\s*/\s*([\w-]*[A-Za-z])" if legs else r"([\w-]*[A-Za-z])\s*[/-]\s*([\w-]*[A-Za-z])", s)
     if not base and both and not re.fullmatch(r"\d?X+-(?:SMALL|LARGE)", s, re.I):

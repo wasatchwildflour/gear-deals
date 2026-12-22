@@ -130,15 +130,25 @@ def quick_kind(p):
     return None
 
 
+# Gregory's packs for women have names of their own, and many shops leave out who they're for.
+_GREGORY_WOMENS = re.compile(r"\b(?:amber|deva|maven|jade|kalmia|facet|juno|maya|octal|swift|sula)\b", re.I)
+
+
 def product_gender(s, p, kind):
     """men, women, kids or unisex: from the name, then the tags, the category and the URL, then the shop's own default."""
     g = gear.gender_of(p["title"], [" ".join(gear.tag_list(p.get("tags"))), p.get("product_type") or "",
                                     (p.get("handle") or "").replace("-", " ")], default=s.get("gender") or "unisex")
+    size = gear.option_columns(p)[1]
+    said = [v.get(f"option{size}") or "" for v in p.get("variants") or []] if size else []
+    if said and all(re.match(r"\d+\s*-?\s*\d*\s*(?:years?|yrs?|months?|mos?)\b", x, re.I) for x in said):
+        return "kids"  # a sweater in "3-4 years"
+    if g == "unisex" and re.search(r"\sM\s+\||\sM$" if kind == "footwear" else r"\sM\s+\|", p["title"]):
+        return "men"  # "CLOUDSOMA MOC 1 M | 1043-BLACK"; elsewhere an M at the end can be the size
+    if g == "unisex" and kind == "packs" and re.search(r"\bgregory\b", f"{p.get('vendor')} {p['title']}", re.I) and _GREGORY_WOMENS.search(p["title"]):
+        return "women"
     if g == "unisex" and (kind == "footwear" or s.get("footwear_only")):
         # Shoes that don't say, but only come in children's sizes ("9060" in 3.5 to 7).
-        size = gear.option_columns(p)[1]
-        nums = [float(m.group(1)) for v in p.get("variants") or [] if size
-                and (m := re.match(r"\s*(\d{1,2}(?:\.5)?)(?![\d.])", v.get(f"option{size}") or ""))]
+        nums = [float(m.group(1)) for x in said if (m := re.match(r"\s*(\d{1,2}(?:\.5)?)(?![\d.])", x))]
         if len(nums) >= 3 and (max(nums) <= 7 or any(1 <= n <= 3 for n in nums)):
             return "kids"
     return g
@@ -159,13 +169,15 @@ def take_product(scan, s, p):
         return []
     if scan.brands.is_excluded(vendor, brand):
         return []
-    colour, _, _, cond = gear.option_columns(p)
+    colour, size, _, cond = gear.option_columns(p)
     if colour:
         scan.colours[store].update(compare.colour_key(v[f"option{colour}"]) for v in variants if v.get(f"option{colour}"))
-    kind = hint or gear.kind_of(p["title"], p.get("product_type") or "")
+    kind = hint or scan.brands.kind_of(p["title"], p.get("product_type") or "", key)
+    if kind == "other" and size and gear.looks_like_shoe_sizes([v.get(f"option{size}") or "" for v in variants], bool(s.get("footwear_only"))):
+        kind = "footwear"  # the name doesn't say, the sizes do: "Cielo X1 2.0" in "M12"
     condition = gear.condition_of(full_title, p.get("product_type"), p.get("tags"),
                                   [v.get(f"option{cond}") for v in variants] if cond else ())
-    r = compare.row(store, p["id"], brand or gear.clean_vendor(vendor), key, product_gender(s, p, kind), p["title"],
+    r = compare.row(store, p["id"], brand or gear.maker_of(vendor), key, product_gender(s, p, kind), p["title"],
                     [(money(v.get("price")), money(v.get("compare_at_price")), bool(v.get("available"))) for v in variants],
                     [v.get("sku") for v in variants],
                     fit="body" if re.search(r"\bsocks?\b", p["title"], re.I) else _FIT.get(kind, "body"), condition=condition)

@@ -84,11 +84,7 @@ def finish(i, colours, brands):
     i["name"], i["colour"] = gear.tidy_name(i["name"], i["colour"], (r["vendor"], gear.clean_vendor(r["vendor"]), r["brand"]))
     if not i["colour"]:  # shops that list each colour as its own product: "P-6 Logo Trucker Hat-Light Star Pink"
         i["name"], i["colour"] = compare.split_colour(i["name"], colours)
-    kind = r["hint"] or gear.kind_of(i["name"], i["category"])
-    # Brands kept for their backpacks name many packs by the model alone ("Gregory Maya 20", "Pac 6 H20 Pack").
-    if kind in ("other", "camp") and gear.is_backpack(i["name"], i["category"]) and brands.kept_kind("packs", i["bkey"], True) \
-            and i["bkey"] not in brands.tiers:
-        kind = "packs"
+    kind = r["hint"] or brands.kind_of(i["name"], i["category"], i["bkey"])
     # Shops often leave the category blank: an unclassified item sold in shoe sizes is a shoe. In shoe shops that also
     # goes for names that sound like clothing ("Hood River", "Mesa Crew"). Kids' clothing comes in number sizes too.
     # A brand that makes clothing (Patagonia at Playmakers) is taken at its word there.
@@ -164,6 +160,18 @@ def correct_originals(items, groups, scan):
                 i["claimed"], i["msrp"] = i["msrp"], max(usual[0], i["price"])
                 fixed[judge.__name__] += 1
                 break
+    # One "original" price on everything a shop discounts from a brand, far above prices that differ a lot themselves, is
+    # made up: "was $400" on helmets at $65, $150 and $210.
+    alike = collections.defaultdict(list)
+    for i in items:
+        if not (i["unmarked"] or i["row"]["condition"]):
+            alike[(i["source"], i["row"]["bkey"], i["row"]["kind"])].append(i)
+    for g in alike.values():
+        prices = [i["price"] for i in g]
+        if len({i["row"]["pid"] for i in g}) >= 3 and len({i["msrp"] for i in g}) == 1 and 2 * min(prices) <= max(prices) <= 0.6 * g[0]["msrp"]:
+            for i in g:
+                i["claimed"], i["msrp"] = i["msrp"], i["price"]
+            fixed["overstated"] += len(g)
     return fixed
 
 
@@ -253,6 +261,7 @@ def short_name(name):
     out = re.sub(r"\s+([-–—|,/])(?=\s*(?:[-–—|,/+]|$))", " ", out)
     out = re.sub(r"\s{2,}", " ", out).strip(" -–—|,:/")
     out = re.sub(r"^&\s+(?=\S)", "", out)  # "Kids' & Toddlers' Midweight Set"
+    out = re.sub(r"^(?:W|M|WM)\s+(?=[A-Z0-9])|\s+W$", "", out)  # "W Speedgoat 7", "Ultra 100 V3 W"
     return out if len(out) >= 3 else name
 
 
@@ -326,8 +335,9 @@ def page_data(items, groups, scan, banners, problems, state, now):
     out = []
     for gid, offers in products.items():
         rows = groups.get(gid, [])
+        offers = sorted(offers, key=lambda i: i["price"])  # the lowest price first
         by_shop = collections.defaultdict(list)
-        for i in sorted(offers, key=lambda i: i["price"]):
+        for i in offers:
             by_shop[i["source"]].append(i)
         listing = []
         for shop, its in by_shop.items():
@@ -359,6 +369,8 @@ def page_data(items, groups, scan, banners, problems, state, now):
         st = state["products"].get(gid, {})
         name = product_name(offers, rows, scan)
         p = {"g": gid, "n": name, "b": t("brands", first["brand"]), "k": first["kind"], "x": product_gender(offers, rows), "o": listing}
+        if p["x"] == "kids" and (age := compare.age_label([r["title"] for r in rows] or [first["name"]])):
+            p["a"] = age
         if words := search_words(name, offers, rows):
             p["w"] = words
         if first["shoe_type"]:
