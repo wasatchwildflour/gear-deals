@@ -757,6 +757,15 @@ def unmarked_sale(r, group, is_maker, floor=0.2):
     return price if agree + (1 if maker else 0) >= need else None
 
 
+def one_colour_down(r, u=None):
+    """The full price of something to wear when one of its colours or sizes has a price only a sale would have: a jacket at $224.98
+    in blue and $449.95 in the rest. u: what usual_price says; the lower of the two counts."""
+    if r["kind"] not in ("tops", "cashmere", "pants", "gloves", "footwear") or r["condition"] or r["on_sale"] or r["regular"] or not r["in_stock"]:
+        return None
+    price = min(r["top"], u[0]) if u else r["top"]
+    return price if price * 0.4 <= r["now"] <= price * 0.801 and looks_normal(r["top"]) and not looks_normal(r["now"]) else None
+
+
 _VERSION = re.compile(r"(?<![\w.,/$'-])(?:v?\d{1,4}|II|III|IV|VI{0,3})(?![\w/\"'-]|\.\d|\s?(?:in|inch|l|liters?|mm|cm|oz|g)\b)", re.I)
 
 

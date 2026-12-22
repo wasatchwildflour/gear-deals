@@ -46,8 +46,8 @@ the **Actions** tab, choose **Scan deals**, and click **Run workflow**.
 - **Shops that often overstate.** Each scan checks every shop's "was" prices against the others'. When a quarter of them are
   well too high, the rest of that shop's are believed less easily.
 - **Unmarked sales.** A shop that sells at least 20% under what other shops agree on is on the page even if it doesn't call
-  it a sale. So is a shop that beats every sale price found. Not when it looks like another list price: last year's, or that
-  of goggles with a plainer lens.
+  it a sale. So is a shop that beats every sale price found, and one colour of a jacket at $224.98 when the shop asks $449.95
+  for the rest. Not when it looks like another list price: last year's, or that of goggles with a plainer lens.
 - **Sales hidden from the catalog.** Burton, Ski Essentials and Alpenglow Sports only show sale prices on the product's own
   page. `"sale_tags"` marks those products, and their pages are read too.
 - **Price history.** The page says when a price is new, dropped, or the lowest seen so far.

@@ -125,8 +125,8 @@ def shown(i, brands):
 # ---------------------------------------------------------------- comparing prices
 
 def unmarked_sales(scan, groups, items):
-    """Items for products a shop sells well below what everyone else charges, or below every sale price found, without
-    saying they're on sale."""
+    """Items for products a shop sells well below what everyone else charges, or below every sale price found, or below its
+    own price for the other colours, without saying they're on sale."""
     best, was, found = {}, {}, []  # the lowest sale price of each product, and the lowest "original" a shop gives
     for i in items:
         gid = i["row"]["gid"]
@@ -135,16 +135,17 @@ def unmarked_sales(scan, groups, items):
             if not i.get("shaky"):
                 was[gid] = min(i["msrp"], was.get(gid, 1e9))
     for gid, g in groups.items():
-        if len({r["shop"] for r in g}) < 2:
-            continue
+        several = len({r["shop"] for r in g}) > 1
         for r in g:
-            if not r.get("raw"):
+            if not r.get("raw") or not several and r["regular"]:
                 continue
-            usual = compare.unmarked_sale(r, g, scan.is_own_shop, scan.floor)
+            u = compare.usual_price(g, scan.is_own_shop, judge=r) if several else None
+            usual = compare.unmarked_sale(r, g, scan.is_own_shop, scan.floor) if several else None
             if not usual and r["now"] < best.get(gid, 0) * 0.995:
-                usual = (compare.usual_price(g, scan.is_own_shop, judge=r) or [was.get(gid)])[0]
-                if not usual or compare.another_list_price(r, g, usual):
-                    continue
+                usual = (u or [was.get(gid)])[0]
+                if usual and compare.another_list_price(r, g, usual):
+                    usual = None
+            usual = usual or compare.one_colour_down(r, u)
             if usual:
                 found += shops.product_items(scan, r["shop_cfg"], json.loads(zlib.decompress(r["raw"])), r, usual=usual)
     return found

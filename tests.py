@@ -629,6 +629,17 @@ class Comparing(Case):
             with self.subTest(first["title"], price=first["now"]):
                 self.assertEqual(compare.unmarked_sale(first, [first, *years], OWN), want)
 
+    def test_one_colour_down(self):
+        def jacket(prices, kind="tops", top_was=0):
+            return {**compare.row("Jans", "Tigard Jacket", "Dynafit", "dynafit", "women", "Tigard Jacket", [(p, top_was, True) for p in prices]), "kind": kind}
+        for prices, u, want in [((224.98, 449.95), None, 449.95), ((29.97, 38.97, 60), None, 60),
+                                ((59.97, 99.95), (89.95, 2, False, 4), 89.95),  # other shops ask less than this one
+                                ((80, 125), None, None), ((110, 160), None, None),  # two list prices
+                                ((449.97, 675), (549.99, 1, False, 3), None), ((64.98, 269), None, None), ((95.98, 110), None, None)]:
+            with self.subTest(prices):
+                self.assertEqual(compare.one_colour_down(jacket(prices), u), want)
+        self.assertIsNone(compare.one_colour_down(jacket((187, 367), "other")))  # sunglasses: the lens decides
+
     def test_shops_that_often_say_too_much(self):
         scan, rows, items = shops.Scan(CFG, {}), [], []
         for n in range(12):  # every third original of shop A is too high
