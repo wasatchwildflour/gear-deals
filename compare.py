@@ -250,6 +250,11 @@ def _reads_like_colour(text, after):
     return len(parts) == 1 and len(key.split()) <= 4 and not re.search(r"\d", text) and bool(re.search(rf"\b(?:{_COLOURS})\b", key))
 
 
+def is_colour(text, vocab):
+    """Whether a text on its own is a colour: one that listings use (vocab), or a plain one."""
+    return colour_key(text) in vocab or _reads_like_colour(text, "-")
+
+
 def colour_key(s):
     return re.sub(r"[^a-z]+", " ", plain(s)).strip()
 

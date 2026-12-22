@@ -534,9 +534,8 @@ def specs_of(description, title="", tags=""):
         out.append("gore-tex")
     # Named insulation in the description (not "layer it over insulated pieces"), or 'insulated' in the name.
     if re.search(r"\binsulated\b|thermagraph|macai|\bpuff", title) or re.search(
-            r"\d+\s?-?\s?g(ram)?s?\b[^.]{0,25}(insulation|primaloft|fill)|primaloft|thinsulate|coreloft|"
-            r"heatseeker|warmflight|thermogreen|thermo\s?\d{2,3}\b|peakfill|thermagraph|"
-            r"(synthetic|mapped|down) insulation", desc):
+            r"primaloft|thinsulate|coreloft|heatseeker|warmflight|thermogreen|thermo\s?\d{2,3}\b|peakfill|thermagraph|"
+            r"(synthetic|mapped|down) insulation", desc) or insulation_grams(desc):
         out.append("insulated")
     return out
 
@@ -551,11 +550,28 @@ _MEMBRANES = [("H2No", r"h2no"), ("FUTURELIGHT", r"futurelight"), ("DryVent", r"
               ("Stormshell", r"\bstormshell\b")]
 _INSULATION = [("PrimaLoft", r"primaloft"), ("Coreloft", r"coreloft"), ("Thinsulate", r"thinsulate"),
                ("Heatseeker", r"heatseeker"), ("Polartec Alpha", r"polartec[^a-z]{0,3}alpha"), ("Thermagraph", r"thermagraph"),
-               ("Down", r"\b\d{3}[- ]?fill|goose down|duck down|\bdown insulation")]
+               ("Down", r"\b\d{3}[- ]?fill|goose down|duck down|(?<!synthetic )(?<!faux )\bdown insulation")]
+
+
+_GRAMS = [re.compile(rx) for rx in (
+    r"(?<![\d.,])(\d{2,4})\s?-?\s?g(?:rams?|sm|s)?\b[^.|:;]{0,25}(?:insulation(?!\s*:)|primaloft|fill|coreloft|thinsulate|synthetic(?! insulation ?:))",
+    r"insulation[^.|;]{0,25}?(?<![\d.,])\b(\d{2,4})\s?-?\s?g(?:rams?|sm|s)?\b")]
+
+
+def insulation_grams(text):
+    """How heavy the insulation is, as makers say it: 40, 60 or 133 grams per square metre, up to 1000 in boots; else 0.
+    Other numbers near the word are a whole jacket's weight ("422g"), its fabric's ("215gsm. Insulation: ..."), grams per
+    square foot ("11g") or how well a shell breathes ("20,000 g")."""
+    for rx in _GRAMS:
+        for m in rx.finditer(text):
+            n = int(m.group(1))
+            if (n % 5 == 0 or n in (33, 68, 133)) and (20 <= n <= 250 or n in (300, 400, 600, 800, 1000)):
+                return n
+    return 0
 
 
 def tech_of(description, title=""):
-    """Short technology labels, e.g. ['GORE-TEX Pro', '3L', 'PrimaLoft 60g', 'RECCO']."""
+    """Short technology labels, e.g. ['GORE-TEX Pro', '3L', 'PrimaLoft 60g', 'RECCO'], ['Down 800-fill']."""
     t = f"{title} {description}".lower()
     t = re.sub(r"<[^>]+>", " ", t).replace("\u00ae", "").replace("®", "").replace("™", "").replace("\u2122", "")
     out = []
@@ -568,15 +584,40 @@ def tech_of(description, title=""):
     elif re.search(r"\b2l\b|2[- ]layer|two[- ]layer", t):
         out.append("2L")
     ins = next((lab for lab, pat in _INSULATION if re.search(pat, t)), None)
-    grams = (re.search(r"\b(\d{2,3})\s?-?\s?g(ram)?s?\b[^.]{0,25}(insulation|primaloft|fill|coreloft|thinsulate|synthetic)", t)
-             or re.search(r"insulation[^.]{0,25}?\b(\d{2,3})\s?-?\s?g(ram)?s?\b", t))
-    if ins or grams:
-        out.append(" ".join(x for x in (ins or "Insulated", f"{grams.group(1)}g" if grams else "") if x))
+    if ins == "Down":
+        fill = re.search(r"\b([4-9]\d0|1000)\+?[- ]?(?:fill|fp\b)", t)
+        out.append(f"Down {fill.group(1)}-fill" if fill else "Down")
+    elif (grams := insulation_grams(t)) or ins:
+        out.append((ins or "Insulated") + (f" {grams}g" if grams else ""))
     elif re.search(r"\binsulated\b", title.lower()):
         out.append("Insulated")
     if re.search(r"\brecco\b", t):
         out.append("RECCO")
     return out
+
+
+_TECH_ORDER = [lab for lab, _ in _GORE + _MEMBRANES] + ["3L", "2L"] + [lab for lab, _ in _INSULATION] + ["Insulated", "RECCO"]
+
+
+def merge_tech(shops, need=1):
+    """One product's technology labels from several shops' descriptions, saying each thing once and as exactly as any shop
+    does: "PrimaLoft 60g" and not "PrimaLoft" as well. At least `need` shops must mention it."""
+    said, exact = collections.Counter(), {}
+    for labels in shops:
+        for lab in labels:
+            base = re.sub(r" \d+(?:g|-fill)$", "", lab)
+            said[base] += 1
+            exact.setdefault(base, collections.Counter())[lab] += lab != base
+    def one_of(labels, plain=None):
+        """Keep the label most shops use; the plain one only if there's no other."""
+        found = sorted((x for x in labels if x in said), key=lambda x: (x != plain, said[x]), reverse=True)
+        for x in found[1:]:
+            said[found[0]] += said.pop(x)
+    one_of([lab for lab, _ in _GORE], plain="GORE-TEX")
+    one_of(["3L", "2L"])
+    if any(lab in said for lab, _ in _INSULATION):
+        said.pop("Insulated", None)
+    return [exact[x].most_common(1)[0][0] if any(exact[x].values()) else x for x in _TECH_ORDER if said[x] >= need]
 
 
 # What clothing is made for, so the page's search finds it: few ski jackets say "ski" in their name. From the name, the
@@ -610,8 +651,9 @@ def uses_of(kind, title, ptype="", tags="", body=""):
     uses = [use for use, rx in _USES.items() if rx.search(name) or rx.search(tagged)]
     if kind in ("tops", "pants", "gloves") and not _USES["ski"].search(name):
         text = re.sub(r"<[^>]+>", " ", body or "")
-        ski = bool(_SKI_PARTS.search(text)) or not _NOT_SKI_WEAR.search(name) and (
-            "ski" in uses or kind in _SKI_KIND and bool(_SKI_KIND[kind].search(title)) or len(_SKI_TALK.findall(text)) - len(_OTHER_TALK.findall(text)) >= (1 if _SKI_NAME.search(name) else 2))
+        talk = len(_SKI_TALK.findall(text)) - len(_OTHER_TALK.findall(text))
+        ski = bool(_SKI_PARTS.search(text)) or not _NOT_SKI_WEAR.search(name) and bool(
+            "ski" in uses or kind in _SKI_KIND and _SKI_KIND[kind].search(title) or talk >= (1 if _SKI_NAME.search(name) else 2))
         uses = ["ski"] * ski + [u for u in uses if u != "ski"]
     return uses
 
@@ -674,13 +716,39 @@ def _title_case_caps(name):
     return re.sub(r"[A-Za-z][A-Za-z']*(?:-[A-Za-z]+)?", fix, name)
 
 
+_COLOUR_CODE = [(re.compile(rx), to) for rx, to in (
+    (r"^(?:(?=[A-Z0-9]*\d)[A-Z0-9]{2,5}\s?-\s?|[A-Z]{2,4}-(?=[A-Z][a-z]))(?=[A-Za-z])", ""),  # "403-Seafoam", "7RC-Truffle Salt", "LW-White"
+    (r"^(?:\d{3,6}[_ ]+|(?=[A-Z0-9]*\d)[A-Z0-9]{3} (?=[A-Z][a-z]{2}))(?=[A-Za-z])", ""),       # "010_Black", "101 Carbon", "WK2 Utility Brown"
+    (r"\s?\(\d{2,4}\)$|/\d{3,4}$|:#[0-9a-fA-F]{6}\b", ""),                                     # "White (101)", "Magenta/0720", "taupe:#95836e"
+    (r"\s*\|\s*", "/"))]
+
+
+@functools.lru_cache(maxsize=None)
 def tidy_colour(colour):
-    """"403-Seafoam", "7RC-Truffle Salt", "LW-White/Jade" -> without the shop's colour code; "No Color" -> ""."""
+    """A colour without the shop's codes: "LVT Light Violet" -> "Light Violet"; "Black/Black" -> "Black"; "No Color" -> ""."""
     c = re.sub(r"\s+", " ", (colour or "").replace("\ufffd", "")).strip()
-    c = re.sub(r"^(?:(?=[A-Z0-9]*\d)[A-Z0-9]{2,5}\s?-\s?|[A-Z]{2,4}-(?=[A-Z][a-z]))(?=[A-Za-z])", "", c)
+    for rx, to in _COLOUR_CODE:
+        c = rx.sub(to, c)
+    m = re.match(r"([A-Z]{2,4}) (?=[A-Z][a-z])", c)
+    if m and re.match(r".*?".join(m.group(1)), re.sub(r"[^A-Z]", "", c[m.end():].upper())):  # the code shortens what follows
+        c = c[m.end():]
     if re.fullmatch(r"(?:no colou?r|n/?a|none|default(?: title)?|one colou?r|assorted|\d+)", c, re.I):
         return ""
+    if len({x.strip().lower() for x in c.split("/")}) == 1:
+        c = c.split("/")[0].strip()
+    if not re.search(r"[A-Z]", c):
+        return re.sub(r"(?<![a-z'’])[a-z]", lambda m: m.group(0).upper(), c)
     return _title_case_caps(c) if re.search(r"[A-Z]{4}", c) and not re.search(r"[a-z]", c) else c
+
+
+def colour_beside(tags, handle, title):
+    """Where shops without a colour option may still say it: in a tag ("Color::Black") or at the end of the web address
+    ("cashmere-stevie-polo-chocolate"). Returns what's there; finish() keeps the first that is a colour."""
+    said = {m.group(1).strip() for t in tag_list(tags)
+            if (m := re.search(r"(?:^|[^a-z])(?:filter|swatch)?colou?r ?(?:::?|[_-]) ?([a-z][a-z /&'-]*)$", t))}
+    slug = re.sub(r"[^a-z0-9]+", "-", re.sub(r"['’®™]", "", title.lower())).strip("-")
+    end = (handle or "").partition(slug + "-")[2].replace("-", " ") if len(slug) > 5 else ""
+    return [x for x in (said.pop() if len(said) == 1 else "", end) if x]
 
 
 def tidy_name(name, colour, brands):

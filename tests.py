@@ -217,6 +217,43 @@ class Names(Case):
             with self.subTest(name):
                 self.assertEqual(compare.split_colour(name, set())[0], want)
 
+    def test_materials(self):
+        self.all(gear.tech_of, [
+            ("<p>3-layer GORE-TEX® ePE shell with RECCO® reflector</p>", "Sabre SV Jacket", ["GORE-TEX ePE", "3L", "RECCO"]),
+            ("PrimaLoft® Black insulation, 60g in the body", "Solution 2.0 Jacket", ["PrimaLoft 60g"]),
+            ("Breathability 20,000 g. Insulation Shell – No Insulation", "Reserve 2L Shell Pants", ["2L"]),
+            ("PrimaLoft Gold. Weight: 422 g", "Cirrus Flex Hooded Jacket", ["PrimaLoft"]),  # the jacket's own weight
+            ("800-fill goose down, 302 g", "Ghost Whisperer Hoody", ["Down 800-fill"]),
+            ("400g Thinsulate insulation", "Bridger Boots", ["Thinsulate 400g"]),
+            ("Body: polyester (215gsm) Insulation: recycled wool", "Pacaya Insulated Jacket", ["Insulated"]),  # the fabric's
+            ("Body: ripstop, 45gsm - 100% Nylon Synthetic Insulation: Coreloft™ 60 (60 g/m²)", "Atom Hoody", ["Coreloft 60g"]),
+            ("Fleece lining and synthetic down insulation", "Firecamp Boots", []),
+        ])
+        self.assertNotIn("insulated", gear.specs_of("Breathability 20,000 g. Insulation Shell – No Insulation", "Reserve 2L Shell Pants"))
+
+    def test_colours(self):
+        self.all(gear.tidy_colour, [
+            ("403-Seafoam", "Seafoam"), ("LVT Light Violet", "Light Violet"), ("010_Black", "Black"), ("101 Carbon/Black", "Carbon/Black"),
+            ("White/Hyper Pink (101)", "White/Hyper Pink"), ("Cloud blue/0720", "Cloud blue"), ("turquoise orange:#323434", "Turquoise Orange"),
+            ("023078 Atmos|DK Arctic Silk", "Atmos/DK Arctic Silk"), ("TNF Black/TNF Black", "TNF Black"), ("TNF Black", "TNF Black"),
+            ("NB Navy", "NB Navy"), ("3D Daily Driver", "3D Daily Driver"), ("No Color", ""), ("BLACK", "Black")])
+        # Shops without a colour to choose may still name it in a tag or the web address.
+        self.assertEqual(gear.colour_beside(["SAPG::AL0A85NE ~ Color::Black"], "escalante-4-al0a85", "Escalante 4 Running Shoe"), ["black"])
+        self.assertEqual(gear.colour_beside(["main-color", "Colorado"], "cashmere-stevie-polo-chocolate", "Cashmere Stevie Polo"), ["chocolate"])
+        self.assertEqual(gear.colour_beside(["color_black", "color_red"], "stevie-polo", "Stevie Polo"), [])
+        self.assertEqual([compare.is_colour(x, {"pine"}) for x in ("pine", "light blue", "mens", "2", "past season")], [True, True, False, False, False])
+
+    def test_materials_from_several_shops(self):
+        # Each is said once, as exactly as any shop says it.
+        self.all(gear.merge_tech, [
+            ([["PrimaLoft 60g"], ["PrimaLoft"], ["PrimaLoft"]], ["PrimaLoft 60g"]),
+            ([["GORE-TEX", "3L", "RECCO"], ["GORE-TEX ePE", "3L"], ["GORE-TEX", "2L"]], ["GORE-TEX ePE", "3L", "RECCO"]),
+            ([["2L", "Insulated 60g"], ["2L", "Insulated"], ["PrimaLoft"]], ["2L", "PrimaLoft"]),
+            ([["Down 700-fill"], ["Down 700-fill", "Heatseeker"], ["Down 800-fill"]], ["Heatseeker", "Down 700-fill"]),
+            ([], []),
+        ])
+        self.assertEqual(gear.merge_tech([["Down 800-fill", "RECCO"], ["Down"], [], []], 2), ["Down 800-fill"])
+
     def test_what_its_made_for(self):
         jacket = lambda title, tags="", body="", kind="tops", ptype="": gear.uses_of(kind, title, ptype, tags, body)
         self.assertEqual(jacket("Men's Ski Jacket"), ["ski"])

@@ -85,6 +85,9 @@ def finish(i, colours, brands):
     i["name"], i["colour"] = gear.tidy_name(i["name"], i["colour"], (r["vendor"], gear.clean_vendor(r["vendor"]), r["brand"]))
     if not i["colour"]:  # shops that list each colour as its own product: "P-6 Logo Trucker Hat-Light Star Pink"
         i["name"], i["colour"] = compare.split_colour(i["name"], colours)
+    maybe = i.pop("maybe_colour", ())
+    if not i["colour"]:
+        i["colour"] = gear.tidy_colour(next((c for c in maybe if compare.is_colour(c, colours)), ""))
     kind = r["hint"] or ("pants" if r.get("legs") else brands.kind_of(i["name"], i["category"], i["bkey"]))
     # Shops often leave the category blank: an unclassified item sold in shoe sizes is a shoe. In shoe shops that also
     # goes for names that sound like clothing ("Hood River", "Mesa Crew"). Kids' clothing comes in number sizes too.
@@ -395,9 +398,8 @@ def page_data(items, groups, scan, banners, problems, state, now):
                 listing.append([t("shops", shop), url[len(home):] if url.startswith(home) else url, colours])
         first, usual = offers[0], compare.usual_price(rows, scan.is_own_shop) if rows and not offers[0]["condition"] else None
         specs = {x for i in offers for x in i["specs"]}
-        tech = collections.Counter(x for i in {i["source"]: i for i in offers}.values() for x in i["tech"])
         # One shop's description may mention another product, so with several shops a material needs two of them.
-        need = 2 if len(by_shop) >= 4 else 1
+        tech = gear.merge_tech([i["tech"] for i in {i["source"]: i for i in offers}.values()], 2 if len(by_shop) >= 4 else 1)
         # Other shops that have it at their normal price.
         full_price = [r for r in rows if r["in_stock"] and not r["condition"] and r["shop"] not in by_shop]
         cheapest = min(full_price, key=lambda r: r["now"], default=None)
@@ -411,7 +413,7 @@ def page_data(items, groups, scan, banners, problems, state, now):
         if first["shoe_type"]:
             p["s"] = first["shoe_type"]
         if tech:
-            p["t"] = [t("tech", x) for x, n in tech.items() if n >= need]
+            p["t"] = [t("tech", x) for x in tech]
         if specs:
             p["f"] = sorted(specs)
         if any(i["backpack"] for i in offers):

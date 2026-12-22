@@ -686,7 +686,7 @@ const chipsFor = (p, o, max, mine) => {
 };
 const PHONE = matchMedia("(max-width: 760px)");
 function card(r) {
-  const {p, o, price, pct} = r, shop = SHOPS[o.shop], colors = new Set(p.offers.map(x => x.color)).size;
+  const {p, o, price, pct} = r, shop = SHOPS[o.shop], colors = new Set(p.offers.map(x => words(x.color).replace(/^tnf /, ""))).size;
   const flags = [r.bad && `<span class="flag check">Check price</span>`,
     o.cond && `<span class="flag dull">${esc(o.cond)}</span>`,
     o.flags & STALE && `<span class="flag dull">Not rechecked</span>`,
@@ -750,7 +750,7 @@ function productHtml() {
     : `<li class="care">It has been as low as ${money(p.low[0])}${p.low[1] ? ` (${day(p.low[1])})` : ""}</li>`);
   if (doubtful(p, o, pct)) facts.push(`<li class="care">${esc(rows[0].shop.name)}'s original price looks too high, so the real discount may be smaller</li>`);
   const line = ({o, price}) => `<li><a href="${web(o.url)}" target="_blank" rel="noopener">${photo(o, "52px", [120, 180])}
-      <span><b>${esc([o.color || p.name, o.year, o.cond].filter(Boolean).join(" · "))}</b><span class="sizes">${chipsFor(p, o, 14, inSize(o))}</span></span>
+      <span><b>${esc([o.color || (p.offers.some(x => x !== o && x.shop === o.shop) ? "As pictured" : p.name), o.year, o.cond].filter(Boolean).join(" · "))}</b><span class="sizes">${chipsFor(p, o, 14, inSize(o))}</span></span>
       <span class="go"><span>${money(price)}</span>View</span></a></li>`;
   return `<div class="dhead"><h2>${new Set(p.offers.map(o => o.shop)).size > 1 ? "Compare prices" : "All options"}</h2><button class="btn" type="button" data-act="share">Copy link</button><button class="x" type="button" data-close aria-label="Close">×</button></div>
     <div class="dbody"><div class="ptop">${photo(o, "180px", [320, 480])}<div>

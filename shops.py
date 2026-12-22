@@ -176,7 +176,7 @@ def take_product(scan, s, p):
             v["compare_at_price"] = None
     colour, size, _, cond = gear.option_columns(p)
     if colour:
-        scan.colours[store].update(compare.colour_key(v[f"option{colour}"]) for v in variants if v.get(f"option{colour}"))
+        scan.colours[store].update(compare.colour_key(x) for v in variants if (c := v.get(f"option{colour}")) for x in (c, gear.tidy_colour(c)))
     kind = hint or scan.brands.kind_of(p["title"], p.get("product_type") or "", key)
     in_sizes = [v.get(f"option{size}") or "" for v in variants] if size else []
     if in_sizes and (kind == "other" and gear.looks_like_shoe_sizes(in_sizes, bool(s.get("footwear_only")))
@@ -248,6 +248,7 @@ def product_items(scan, s, p, r, usual=None):
         "specs": gear.specs_of(body, p["title"], tag_text), "tech": gear.tech_of(body, p["title"]),
         "shoe_type": gear.shoe_type_of(f"{p['title']} {ptype}", tag_text, body, default=s.get("default_shoe_type")),
         "url": p.get("url") or f"{s['base_url'].rstrip('/')}/products/{p['handle']}",
+        "maybe_colour": [] if colour_col else gear.colour_beside(tags, p.get("handle"), p["title"]),
     }
     items = []
     for colour, vs in by_colour.items():
