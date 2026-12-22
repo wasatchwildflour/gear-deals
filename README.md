@@ -52,7 +52,8 @@ the **Actions** tab, choose **Scan deals**, and click **Run workflow**.
   **40%+ off** shows by default; the page holds everything from 20%.
 - **A card** shows the lowest price, the shop, sizes in stock there and the tags: free shipping, new, price drop, final
   sale, used, **CHECK PRICE** (75%+ off at a reseller, often a wrong original price).
-- **Compare** opens every shop's price for the product, by size and colour, with shipping and promo codes.
+- **Compare** opens every shop's price for the product, by size and colour, with shipping and promo codes. "S" at one shop
+  and "S (51-55cm)" at another count as the same size.
 - **FREE SHIPPING** means this item alone reaches the shop's free-shipping total, as its homepage states it, or the shop tags
   the product itself. Offers for members, with codes, or for bulk orders don't count.
 - **Scan now:** anyone can start a fresh scan (at most one an hour). It counts down for as long as the last full scan took,
