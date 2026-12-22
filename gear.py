@@ -115,8 +115,10 @@ class BrandBook:
         for n in (3, 2, 1):
             k = brand_key(" ".join(words[:n])) if len(words) > n else ""
             b = self.by_key.get(k) or (extra or {}).get(k)
-            # Not a number ("100% Cashmere Crew" is a fabric, not the eyewear brand 100%), and "On" only before its shoes.
-            if b and not k.isdigit() and (k != "on" or re.match(r"cloud|(?:the )?roger", " ".join(words[1:3]), re.I)):
+            # Not a number ("100% Cashmere Crew" is a fabric, not the eyewear brand 100%), "On" only before its shoes, and the
+            # "Liberty" helmet is Smith's: Liberty makes skis.
+            if b and not k.isdigit() and (k != "on" or re.match(r"cloud|(?:the )?roger", " ".join(words[1:3]), re.I)) \
+                    and not (k == "liberty" and re.search(r"\bhelmet", rest, re.I)):
                 return b, (gender or "") + " ".join(words[n:])
         return "", title
 

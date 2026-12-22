@@ -234,11 +234,12 @@ def days_ago(iso, now):
         return 1e9
 
 
-def track(items, state, now):
-    """Marks what is new or got cheaper in the last few days, and remembers each item's lowest price."""
+def track(items, state, now, shows=None):
+    """Marks what is new or got cheaper in the last few days, and remembers each item's lowest price. shows: what the page
+    shows from each brand, {brand key: "all" or "shoes"}."""
     stamp, known = now.isoformat(timespec="seconds"), state["items"]
-    # A shop's first scan, or the first one after the scanner learned to see more, isn't news.
-    quiet_all = state["format"] < FORMAT
+    # A shop's first scan, a brand's, or the first one after the scanner learned to see more, isn't news.
+    quiet_all, added = state["format"] < FORMAT, {b for b, what in (shows or {}).items() if state["brands"].get(b) != what}
     for i in items:
         st = known.get(i["id"])
         if i.get("stale"):
@@ -246,7 +247,7 @@ def track(items, state, now):
         elif st is None or days_ago(st.get("last_seen"), now) > 7:  # new, or back after a week or more
             low = (st or {}).get("lowest_price", i["price"])
             st = known[i["id"]] = {"first_seen": stamp, "lowest_price": min(low, i["price"]), "last_price": i["price"]}
-            if quiet_all or i["source"] not in state["shops"]:
+            if quiet_all or i["source"] not in state["shops"] or i["bkey"] in added:
                 st["quiet"] = 1
         else:
             if i["price"] < st["last_price"] * 0.99:
@@ -260,7 +261,8 @@ def track(items, state, now):
         if not i.get("stale"):
             st["last_seen"] = stamp
         i["first_seen"] = st.get("first_seen") or i.get("first_seen") or stamp
-        i["is_new"] = not st.get("quiet") and days_ago(i["first_seen"], now) < NEW_DAYS
+        i["quiet"] = bool(st.get("quiet"))
+        i["is_new"] = not i["quiet"] and days_ago(i["first_seen"], now) < NEW_DAYS
         i["dropped_from"] = st.get("dropped_from") if days_ago(st.get("dropped_at"), now) < NEW_DAYS else None
 
 
@@ -464,7 +466,8 @@ def page_data(items, groups, scan, banners, problems, state, now):
                              + OWN_SHOP * scan.is_own_shop(shop, i["bkey"]) + SHAKY * bool(i.get("shaky")))
                     extra = {k: v for k, v in (("c", i["condition"]), ("y", i["year"]), ("d", i["dropped_from"]), ("w", i.get("claimed")),
                                                ("z", {sizes[s]: p for s, p in i["size_prices"].items()})) if v}
-                    first = max(0, (datetime.fromisoformat(i["first_seen"]) - day0).days)
+                    # The day it was first seen, for sorting by newest. Nobody knows how long a new shop or brand had its things.
+                    first = 0 if i["quiet"] else max(0, (datetime.fromisoformat(i["first_seen"]) - day0).days)
                     offer = [i["colour"], i["price"], i["msrp"], [sizes[s] for s in i["sizes"]], i["variant"] or 0,
                              image[len(folder):] if folder and image.startswith(folder) else image, flags, first]
                     colours.append(offer + ([extra] if extra else []))
@@ -584,7 +587,7 @@ def load_config():
 
 def load_state():
     state = load_json(STATE_PATH, {})
-    for key, empty in (("items", {}), ("products", {}), ("counts", {}), ("shops", [])):
+    for key, empty in (("items", {}), ("products", {}), ("counts", {}), ("shops", []), ("brands", {})):
         state.setdefault(key, empty)
     state.setdefault("format", 1)
     return state
@@ -652,10 +655,11 @@ def main():
         i["checked"] = now.isoformat(timespec="seconds")  # when the price was last confirmed at the shop
         del i["row"]
     items += earlier_items(problems, now)
-    track(items, state, now)
+    shows = {k: x["show"] for k, x in scan.brands.info.items() if x.get("show")}
+    track(items, state, now, shows)
     data = page_data(items, groups, scan, banners, problems, state, now)
     prune(state["items"], now), prune(state["products"], now)
-    state.update(format=FORMAT, last_scan=now.isoformat(timespec="seconds"), counts={**state["counts"], **scan.counts},
+    state.update(format=FORMAT, last_scan=now.isoformat(timespec="seconds"), counts={**state["counts"], **scan.counts}, brands=shows,
                  shops=sorted(set(state["shops"]) | {s["store"] for s in shops.all_shops(cfg)} - set(problems)))
 
     STATE_PATH.write_text(json.dumps(state, separators=(",", ":")), encoding="utf-8")

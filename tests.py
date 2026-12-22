@@ -609,6 +609,10 @@ class Comparing(Case):
         rows = [vest("A", 99), vest("B", 99, "kids"), vest("C", 149), vest("D", 149, "men")]
         self.assertEqual(together(*rows), [["A", "B"], ["C", "D"]])
         self.assertEqual([r["gender"] for r in rows], ["kids", "kids", "unisex", "men"])
+        # The kids' one is never the dearest: here the shop's tag is wrong.
+        rows = [vest("A", 149), vest("B", 149, "kids"), vest("C", 99), vest("D", 129)]
+        together(*rows)
+        self.assertEqual([r["gender"] for r in rows], ["unisex", "kids", "unisex", "unisex"])
         rows = [vest("A", 149, title="Down Sweater", skus=["68247-BLK-M"]), vest("B", 99, "kids", "Down Sweater", skus=["68247-RED-S"])]
         together(*rows)
         self.assertEqual(rows[0]["gender"], "kids")
@@ -799,7 +803,7 @@ class Comparing(Case):
 # ---------------------------------------------------------------- price history and the page
 
 def item(price, id="a:1:", gid="g1", **more):
-    return {"id": id, "gid": gid, "source": "A", "price": price, "condition": "", **more}
+    return {"id": id, "gid": gid, "source": "A", "bkey": "acme", "price": price, "condition": "", **more}
 
 
 class History(Case):
@@ -826,6 +830,17 @@ class History(Case):
     def test_a_new_shop_isnt_news(self):
         self.assertFalse(self.scan(self.state(shops=[]), 100, 0)["is_new"])
         self.assertFalse(self.scan(self.state(format=1), 100, 0)["is_new"])
+
+    def test_a_new_brand_isnt_news(self):
+        def new(before, now, brand="head"):
+            i = item(100, bkey=brand)
+            dw.track([i], self.state(brands=before), self.now, now)
+            self.assertEqual(i["is_new"], not i["quiet"])
+            return i["is_new"]
+        self.assertFalse(new({}, {"head": "all"}))
+        self.assertFalse(new({"head": "shoes"}, {"head": "all"}))  # its shoes were on the page, the rest wasn't
+        self.assertTrue(new({"head": "all"}, {"head": "all"}))
+        self.assertTrue(new({}, {"head": "all"}, "naadam"))  # not followed: on the page for its cashmere, as before
 
     def test_lowest_price_of_a_product(self):
         state = self.state()

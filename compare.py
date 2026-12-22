@@ -374,8 +374,13 @@ def say_who(rows):
         if r["fit"] == "body" and "key" in r and says_which(r["key"]):
             names[(r["bkey"], r["key"])][r["gender"]].append(r)
     for (brand, _), who in names.items():
-        # Priced like the kids' one other shops have, and not like the grown-ups': that's who it's for.
+        # Priced like the kids' one other shops have, and not like the grown-ups': that's who it's for. But a kids' one is never
+        # the dearest: then a shop put a grown-ups' boot with its kids' things.
         theirs, grown = [p for r in who["kids"] for p in r["prices"]], [p for g in ("men", "women") for r in who[g] for p in r["prices"]]
+        others = grown + [p for r in who["unisex"] for p in r["prices"]]
+        if theirs and others and min(others) < min(theirs) * 0.985 and max(others) <= max(theirs) * 1.015 \
+                and not any(gear.gender_of(r["title"]) == "kids" for r in who["kids"]):
+            theirs = []
         for r in who["unisex"] if theirs else ():
             alike = lambda prices: any(abs(p / q - 1) <= 0.015 for p in r["prices"] for q in prices)
             if alike(theirs) and not alike(grown) and r["shop"] not in {k["shop"] for k in who["kids"]} and not re.search(r"\bunisex\b|adult", r["title"], re.I):
