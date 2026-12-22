@@ -229,6 +229,9 @@ class Names(Case):
             "Women's Saucony Switchback 2", "Men's On Cloudmonster 2", "Women's New Balance 880v14", "Men's Craft Pure Trail")]
         dw.settle_brands(rows, BRANDS)
         self.assertEqual([r["bkey"] for r in rows[:3]], ["saucony", "on", "newbalance"])
+        rows = [{"shop": s, "brand": "White & Warren", "known": False, "kind": "cashmere", "title": "Crew"} for s in ("White + Warren", "Proozy")]
+        dw.settle_brands(rows, BRANDS)
+        self.assertEqual({r["brand"] for r in rows}, {"White + Warren"})
 
     def test_nameless_helmet(self):
         rows = [{"shop": s, "brand": b, "known": False, "kind": "helmets", "title": t} for s, b, t in (
@@ -655,6 +658,14 @@ class Comparing(Case):
         dw.correct_originals(items, groups, scan)
         self.assertEqual({i["msrp"] for i in items if i["row"]["title"].startswith("Thing")}, {100})
         self.assertEqual([(i["msrp"], i.get("shaky")) for i in items[-4:]], [(130, True), (130, None), (200, True), (80, None)])
+        # A few absurd originals among many good ones: only that shop's biggest discounts on what nobody else sells are in doubt.
+        for n, want in ((3, [True, None]), (2, [None, None])):
+            rows = [r for k in range(20) for r in [row("A", f"Thing {k}", 60, 400 if k < n else 100)] + [row(s, f"Thing {k}", 100) for s in "BC"]]
+            rows += [row("A", "Only here", 60, 300), row("A", "Here alone", 60, 120)]
+            groups = compare.group_rows(rows)
+            items = [{"row": {**r, "pid": r["title"]}, "source": "A", "price": 60, "msrp": r["top"], "year": "", "unmarked": False} for r in rows if r["on_sale"]]
+            dw.correct_originals(items, groups, scan)
+            self.assertEqual([i.get("shaky") for i in items[-2:]], want)
         # Whether a price is raised depends on the name of that very item: "GT-2000 13" says which version it is, a "Drift Goggle" doesn't.
         both = [("Smith Drift Goggle", 60, 80), ("GT-2000 13", 99.95, 140)]
         for names in (both, both[::-1]):

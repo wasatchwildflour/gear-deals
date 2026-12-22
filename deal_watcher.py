@@ -44,9 +44,10 @@ STALE_DAYS = 3  # how long deals from a shop that can't be read stay up
 def settle_brands(rows, brands):
     """Gives every product its maker's name, spelled one way."""
     names = gear.unify_names(collections.Counter(r["brand"] for r in rows if not r["known"]))
+    own = {gear.brand_key(r["shop"]): r["shop"] for r in rows}  # "White & Warren" -> "White + Warren", as its own store says
     for r in rows:
         if not r["known"]:
-            r["brand"] = names.get(r["brand"], r["brand"])
+            r["brand"] = own.get(gear.brand_key(r["brand"])) or names.get(r["brand"], r["brand"])
     # Some shops file products under a vendor that isn't a brand ("RELAY" at Pacers Running) and put the real one in the
     # name: "Women's Saucony Switchback 2". When most of a shop's products under one vendor start with another brand,
     # that's the maker.
@@ -154,7 +155,7 @@ def unmarked_sales(scan, groups, items):
 def correct_originals(items, groups, scan):
     """Some shops overstate what a product used to cost ("was $459.95" for an $89 shirt), and some mark down a sale price
     again. When other shops agree on a different normal price, the discount is worked out from that one instead."""
-    fixed, seen, known = collections.Counter(), {}, []
+    fixed, seen, known, absurd = collections.Counter(), {}, [], collections.defaultdict(set)
     for i in items:
         r = i["row"]
         if not r["condition"] and not scan.is_own_shop(r["shop"], r["bkey"]):
@@ -162,6 +163,8 @@ def correct_originals(items, groups, scan):
             known.append((i, usual, (r["shop"], r["kind"] == "footwear")))
             if compare.agreed(usual):
                 seen[(r["shop"], r["kind"] == "footwear", r["pid"])] = i["msrp"] >= usual[0] * 1.15
+                if i["msrp"] >= usual[0] * 1.6:
+                    absurd[r["shop"]].add(r["pid"])
     # Shops that were too high for a quarter of the products other shops have as well aren't believed as easily.
     checked = collections.Counter(k[:2] for k in seen)
     wrong = collections.Counter(k[:2] for k, high in seen.items() if high)
@@ -177,8 +180,11 @@ def correct_originals(items, groups, scan):
         if high or compare.understated(i["msrp"], usual, i["row"]["title"]) and not i["year"]:  # an older model cost less
             i["claimed"], i["msrp"] = i["msrp"], max(usual[0], i["price"])
             fixed["overstated" if high else "understated"] += 1
-        elif not backed and (shop in shaky and not compare.agreed(usual) or usual and i["msrp"] >= usual[0] * 1.5 and compare.looks_normal(usual[0])):
-            i["shaky"] = True  # nobody else has that original price, and there's reason to doubt it
+        elif not backed and (shop in shaky and not compare.agreed(usual) or usual and i["msrp"] >= usual[0] * 1.5 and compare.looks_normal(usual[0])
+                             or not usual and i["price"] <= i["msrp"] * 0.45 and len(absurd[shop[0]]) >= 3):
+            # Nobody else has that original price, and there's reason to doubt it: the shop's are often too high, the other
+            # shops say much less, or it's a big discount at a shop with several absurd ones ("$16.95, was $120" for a $25 leash).
+            i["shaky"] = True
     # One "original" price on everything a shop discounts from a brand, far above prices that differ a lot themselves, is
     # made up: "was $400" on helmets at $65, $150 and $210.
     alike = collections.defaultdict(list)
