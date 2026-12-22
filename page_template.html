@@ -745,7 +745,8 @@ function productHtml() {
   const facts = [], have = rows.length + (size === null ? p.others : 0);
   if (p.cheaper?.[0] < top.price * .995) facts.push(`<li class="care">${esc(p.cheaper[1])} sells it for ${money(p.cheaper[0])}, without a sale</li>`);
   else if (have > 1) facts.push(`<li>Lowest price${label} of ${have} shops that have it</li>`);
-  if (p.usual) facts.push(`<li>Normally ${money(p.usual)}${p.agree > 1 ? ` at ${p.agree} shops${p.maker ? `, ${esc(p.brand)}'s own included` : ""}` : p.maker ? ` at ${esc(p.brand)}'s own shop` : ""}</li>`);
+  // Last season's price can be lower: skis that were $849.95 next to this year's at $1,099.95.
+  if (p.usual) facts.push(`<li>${p.usual > o.was * 1.02 ? "Full price is now" : "Normally"} ${money(p.usual)}${p.agree > 1 ? ` at ${p.agree} shops${p.maker ? `, ${esc(p.brand)}'s own included` : ""}` : p.maker ? ` at ${esc(p.brand)}'s own shop` : ""}</li>`);
   if (p.low) facts.push(p.low[0] >= Math.min(...p.offers.map(x => x.price)) * .995 ? `<li>The lowest price since ${day(p.low[2])}, when Gear Deals first saw it</li>`
     : `<li class="care">It has been as low as ${money(p.low[0])}${p.low[1] ? ` (${day(p.low[1])})` : ""}</li>`);
   if (doubtful(p, o, pct)) facts.push(`<li class="care">${esc(rows[0].shop.name)}'s original price looks too high, so the real discount may be smaller</li>`);
