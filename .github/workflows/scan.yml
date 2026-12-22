@@ -3,11 +3,16 @@ name: Scan deals
 on:
   schedule:
     # GitHub often delays or drops scheduled runs at the top of the hour, so use odd minutes,
-    # with backups that only scan if the site hasn't been updated in the last 6 hours.
+    # with backups that only scan if the prices haven't been checked in the last 6 hours.
     - cron: "7 15 * * *"    # 8:07 AM Mountain Standard Time (9:07 AM during daylight time)
     - cron: "37 16 * * *"   # backup
     - cron: "37 18 * * *"   # second backup
-  workflow_dispatch:        # the "Run workflow" button on the Actions tab — always scans
+  workflow_dispatch:        # the "Run workflow" button on the Actions tab — always scans, unless it's only for the page
+    inputs:
+      page_only:
+        description: "Only the page: keep the prices of the last scan"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,8 +24,11 @@ concurrency:
   group: scan
   cancel-in-progress: false
 
+env:
+  SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+
 jobs:
-  # Scheduled runs skip if the site was already updated in the last 6 hours.
+  # Scheduled runs skip if the prices were already checked in the last 6 hours.
   gate:
     runs-on: ubuntu-latest
     outputs:
@@ -30,10 +38,10 @@ jobs:
         run: |
           run=true
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            lm=$(curl -sfI "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" | grep -i '^last-modified:' | cut -d' ' -f2- | tr -d '\r')
-            if [ -n "$lm" ]; then
-              age=$(( $(date -u +%s) - $(date -u -d "$lm" +%s) ))
-              echo "Site last updated $lm ($((age / 60)) min ago)"
+            last=$(curl -sf --compressed "$SITE" | grep -o '"generated":"[^"]*"' | head -n 1 | cut -d'"' -f4)
+            if [ -n "$last" ]; then
+              age=$(( $(date -u +%s) - $(date -u -d "$last" +%s) ))
+              echo "Prices last checked $last ($((age / 60)) min ago)"
               [ "$age" -lt 21600 ] && run=false
             fi
           fi
@@ -71,7 +79,11 @@ jobs:
         run: |
           mkdir -p data
           rm -f data/scan.log
-          python deal_watcher.py
+          if [ "${{ inputs.page_only }}" = "true" ]; then
+            python deal_watcher.py --page "$SITE"
+          else
+            python deal_watcher.py
+          fi
 
       - name: Save price history
         if: always()

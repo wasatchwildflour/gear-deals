@@ -8,6 +8,7 @@ deals.html, a page that works on its own.
   compare.py  finds the same product at different shops, and what it usually costs
 
 Run:  python deal_watcher.py
+      python deal_watcher.py --page https://...   puts the prices of the page at that address into the current page_template.html
 Only uses the Python standard library.
 """
 
@@ -471,6 +472,13 @@ def write_page(data):
     PAGE_PATH.write_text(page, encoding="utf-8")
 
 
+def republish(url):
+    """A change to how the page looks, without reading the shops: the prices stay the ones on the page at url."""
+    write_page(json.loads(shops.fetch(url).split('id="data">', 1)[1].split("</script>", 1)[0]))
+    log(f"page written with the prices of {url}")
+    return 0
+
+
 # ---------------------------------------------------------------- the run
 
 def load_json(path, default):
@@ -565,4 +573,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(republish(sys.argv[2]) if sys.argv[1:2] == ["--page"] else main())

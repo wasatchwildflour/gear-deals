@@ -819,6 +819,10 @@ class WholeRun(Case):
                 shops.read_shops, shops.shop_banners, shops.all_shops = read, lambda cfg: {"One": (99, [], "USD"), "Five": (None, [], "CAD")}, lambda cfg: cfg["catalog_stores"]
                 self.assertEqual(dw.main(), 0)
                 page = (tmp / "deals.html").read_text(encoding="utf-8")
+                shops.fetch = lambda url: page  # the same page again, from the prices in it
+                (tmp / "deals.html").unlink()
+                self.assertEqual(dw.republish("https://gear.example"), 0)
+                self.assertEqual((tmp / "deals.html").read_text(encoding="utf-8"), page)
             finally:
                 for k, v in keep.items():
                     setattr(dw, k, v)

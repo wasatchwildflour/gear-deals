@@ -5,7 +5,8 @@ and shows each product once, at its lowest price, with every other shop's price 
 
 GitHub runs the scan every morning (8:07 AM Mountain, with two later backup runs that only scan if the morning one
 didn't happen) and publishes the page with GitHub Pages. To scan right away, use the page's **Scan now** button, or open
-the **Actions** tab, choose **Scan deals**, and click **Run workflow**.
+the **Actions** tab, choose **Scan deals**, and click **Run workflow**. Tick **Only the page** there to publish a change to how
+the page looks in about a minute: it keeps the prices of the last scan and doesn't read any shop.
 
 ## The files
 - `deal_watcher.py`: the run itself, the price history and the page's data.
