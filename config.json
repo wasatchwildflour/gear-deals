@@ -20,7 +20,7 @@
     {"kind": "goggles", "brands": ["Smith"]},
     {"kind": "cashmere"},
     {"kind": "backpacks", "brands": ["Gregory"]},
-    {"kind": "camp", "brands": ["Kahtoola"]}
+    {"kind": "camp", "brands": ["Kahtoola", "Hillsound"]}
   ],
   "exclude_brands": ["Jones"],
   "catalog_stores": [

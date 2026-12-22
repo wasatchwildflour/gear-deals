@@ -21,7 +21,7 @@ the **Actions** tab, choose **Scan deals**, and click **Run workflow**.
 - **Arc'teryx, Arc'teryx Outlet and evo** have readers of their own. Every other shop is in `catalog_stores` in
   `config.json`. Most run on Shopify, which publishes its catalog; a few run on Lightspeed or WooCommerce (`"platform"`).
 - **What's kept:** the brands in `brand_tiers`, shoes from the brands in `footwear_brands`, and the types in `also_keep`:
-  ski helmets and cashmere sweaters from every brand, Smith goggles, Gregory backpacks and Kahtoola spikes. Shoe shops
+  ski helmets and cashmere sweaters from every brand, Smith goggles, Gregory backpacks, and Kahtoola and Hillsound spikes. Shoe shops
   (`"footwear_only": true`) keep the shoes of every brand.
 - **New Balance 9060s** come from ten sneaker shops of which only the 9060s are read (`"path"` and `"only"`), adults' sizes only.
 - **Left out:** rentals, lessons, gift cards, spare parts, and the brands in `exclude_brands`.
